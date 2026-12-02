@@ -989,6 +989,11 @@ export function makeBaseCtx(
         if (isExternalUrl(p)) {
           return p;
         }
+        // a heading on the same page: no path to resolve, nor to put a
+        // language or base path in front of
+        if (p.startsWith("#")) {
+          return p;
+        }
         if (p.endsWith(".md.hbs")) {
           p = p.slice(0, -7);
         } else if (p.endsWith(".md.json")) {

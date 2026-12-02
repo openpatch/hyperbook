@@ -40,3 +40,15 @@ describe("relative links resolve against the page's folder", () => {
     expect(makeUrl("../logo.png", "public", pageAt("glossary", "term.md", "/glossary/term"))).toBe("/logo.png");
   });
 });
+
+describe("a link to a heading on the same page", () => {
+  it("stays as it is written", () => {
+    expect(makeUrl("#downloads", "public", pageAt("book", "install.md", "/install"))).toBe("#downloads");
+    expect(makeUrl("#downloads", "public", pageAt("book", "a/b.md", "/a/b"))).toBe("#downloads");
+    expect(makeUrl("#downloads", "book")).toBe("#downloads");
+  });
+
+  it("is not confused with a page and a heading", () => {
+    expect(makeUrl("/install#downloads", "public", pageAt("book", "a/b.md", "/a/b"))).toBe("/install#downloads");
+  });
+});
