@@ -1,5 +1,12 @@
 # create-hyperbook
 
+## 0.4.10
+
+### Patch Changes
+
+- Updated dependencies [[`af1e3c7`](https://github.com/openpatch/hyperbook/commit/af1e3c703f9b10151bfeed8fbdbfe55454ca8074)]:
+  - @hyperbook/types@0.33.0
+
 ## 0.4.9
 
 ### Patch Changes
