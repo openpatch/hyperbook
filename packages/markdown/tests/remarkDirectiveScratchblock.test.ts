@@ -61,3 +61,35 @@ move (10) steps
     );
   });
 });
+
+describe("scripts", () => {
+  it("keep their lines and the blank line between two scripts", () => {
+    const { html } = toHtml(`
+:::scratchblock
+when green flag clicked
+forever
+say [*Hi* _there_]
+end
+
+when I start as a clone
+go to [random position v]
+:::
+`);
+    expect(html).toBe(
+      '<pre class="directive-scratchblock">when green flag clicked\nforever\nsay [*Hi* _there_]\nend\n\nwhen I start as a clone\ngo to [random position v]</pre>',
+    );
+  });
+
+  it("inside a list, without the list's indentation", () => {
+    const { html } = toHtml(`- A script:
+
+  :::scratchblock
+  when green flag clicked
+  move (10) steps
+  :::
+`);
+    expect(html).toContain(
+      '<pre class="directive-scratchblock">when green flag clicked\nmove (10) steps</pre>',
+    );
+  });
+});

@@ -44,6 +44,12 @@ export default (ctx: HyperbookContext) => () => {
           return;
         }
 
+        // The scripts as written: as Markdown, a blank line between two
+        // scripts became two paragraphs, which scratchblocks read as one line.
+        const source = containerSource(node, file);
+        if (source !== undefined) {
+          node.children = [{ type: "text", value: source }] as any;
+        }
         data.hName = "pre";
         data.hProperties = {
           class: "directive-scratchblock",
@@ -77,4 +83,23 @@ const inlineSource = (
     }
   }
   return undefined;
+};
+
+/** The lines between `:::scratchblock` and its closing `:::`, as they stand in the file. */
+const containerSource = (
+  node: { position?: { start: { offset?: number }; end: { offset?: number } } },
+  file: VFile,
+): string | undefined => {
+  const start = node.position?.start.offset;
+  const end = node.position?.end.offset;
+  if (start === undefined || end === undefined) return undefined;
+  const lines = String(file.value).slice(start, end).split(/\r?\n/);
+  // the opening line, and the closing fence if there is one
+  lines.shift();
+  if (lines.length > 0 && /^\s*:{3,}\s*$/.test(lines[lines.length - 1])) lines.pop();
+  // the indentation of the directive itself, e.g. inside a list
+  const indent = Math.min(
+    ...lines.filter((l) => l.trim() !== "").map((l) => l.length - l.trimStart().length),
+  );
+  return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join("\n").trim();
 };
