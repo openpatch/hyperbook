@@ -63,7 +63,16 @@ hyperbook.bootstrap = (function () {
         const id = details.getAttribute("data-id");
         if (id) {
           const shouldBeOpen = collapsibles.some((c) => c.id === id);
-          if (!id.startsWith("_nav:") && details.open !== shouldBeOpen) {
+          if (id.startsWith("_nav:")) {
+            // A reader's choice to open a navigation section is remembered,
+            // so the menu survives navigating and refreshing. Without a
+            // stored entry the server-rendered state stands: the section
+            // holding the current page opens even after a collapse, which
+            // keeps the reader oriented.
+            if (shouldBeOpen && !details.open) {
+              details.open = true;
+            }
+          } else if (details.open !== shouldBeOpen) {
             details.open = shouldBeOpen;
           }
         }
