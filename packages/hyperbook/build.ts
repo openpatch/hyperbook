@@ -71,7 +71,15 @@ function lunrLanguage(file: string): (l: typeof lunr) => void {
   try {
     return require(`./lunr-languages/${file}`);
   } catch {
-    return require(`lunr-languages/min/${file}`);
+    // A path made at runtime: bundlers (ncc, the VS Code extension's
+    // webpack) must not try to bundle the package's min/ folder, which its
+    // exports do not allow as a whole.
+    const fallback = path.join(
+      path.dirname(require.resolve("lunr-languages/package.json")),
+      "min",
+      file,
+    );
+    return require(fallback);
   }
 }
 
