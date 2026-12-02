@@ -27,6 +27,27 @@ when green flag clicked
 move (1) steps
 :::
 
+## A block inside text
+
+With one colon, a single block sits inside a sentence or a table cell:
+
+```md
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+```
+
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+
+The text between the brackets is read as scratchblocks code, not as Markdown, so
+brackets, underscores and stars stay as they are.
+
+## Languages
+
 You can add a specific language by providing a language parameter.
 
 ```md

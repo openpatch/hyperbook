@@ -38,5 +38,25 @@ gehe (1) er Schritt
 drehe dich nach rechts um (15) Grad
 :::
 
+## Ein Block im Text
+
+Mit einem Doppelpunkt steht ein einzelner Block mitten in einem Satz oder in
+einer Tabellenzelle:
+
+```md
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+```
+
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+
+Der Text zwischen den Klammern wird als scratchblocks-Code gelesen, nicht als
+Markdown. Klammern, Unterstriche und Sternchen bleiben also, wie sie sind.
+
 Welche Sprache unterstützt werden und wie die einzelnen Befehle heißen kannst
 du hier nachschauen: https://github.com/scratchblocks/scratchblocks/tree/main/locales

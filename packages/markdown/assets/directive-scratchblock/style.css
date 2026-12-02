@@ -1,0 +1,8 @@
+/* one block inside a sentence or a table cell: no gap below it as below a
+   script of its own */
+.hyperbook-markdown span.directive-scratchblock-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0;
+  line-height: 0;
+}

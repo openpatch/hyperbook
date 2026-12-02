@@ -6,10 +6,9 @@
  * @memberof hyperbook
  */
 hyperbook.scratchblock = (function () {
-  const init = () => {
-    scratchblocks.renderMatching("pre.directive-scratchblock", {
-      style: "scratch3",
-      languages: [
+  const options = {
+    style: "scratch3",
+    languages: [
         "en",
         "de",
         "es",
@@ -29,7 +28,17 @@ hyperbook.scratchblock = (function () {
         "ca",
         "id",
       ],
-      scale: 1,
+    scale: 1,
+  };
+
+  const init = () => {
+    scratchblocks.renderMatching("pre.directive-scratchblock", options);
+    // one block inside a sentence or a table cell
+    scratchblocks.renderMatching("span.directive-scratchblock-inline", {
+      ...options,
+      inline: true,
+      // about the height of a line of text
+      scale: 0.675,
     });
   };
 
@@ -41,7 +50,8 @@ hyperbook.scratchblock = (function () {
   const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
       mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1 && node.matches("pre.directive-scratchblock")) {
+        if (node.nodeType === 1 && (node.matches("pre.directive-scratchblock, span.directive-scratchblock-inline") ||
+            node.querySelector?.("pre.directive-scratchblock, span.directive-scratchblock-inline"))) {
           init();
         }
       });

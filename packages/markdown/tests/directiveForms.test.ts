@@ -46,7 +46,7 @@ const EXPECTED: Record<string, ("text" | "leaf" | "container")[]> = {
   protect: ["container"],
   pyide: ["leaf", "container"],
   qr: ["leaf"],
-  scratchblock: ["container"],
+  scratchblock: ["text", "container"],
   slideshow: ["container"],
   sqlide: ["container"],
   struktog: ["leaf"],
