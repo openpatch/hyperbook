@@ -1,5 +1,20 @@
 # @hyperbook/markdown
 
+## 0.100.0
+
+### Minor Changes
+
+- [`17b4797`](https://github.com/openpatch/hyperbook/commit/17b47975b2c40f6f88bb78bfac024ddcdebffb33) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - `:scratchblock[move (10) steps]` draws a single Scratch block inside a sentence or a table cell, for example in a table that puts Scratch blocks next to their Java code. The text between the brackets is read as scratchblocks code, not as Markdown.
+
+### Patch Changes
+
+- [`3a6f502`](https://github.com/openpatch/hyperbook/commit/3a6f502b553ed20564d5af3663cfe696d24691aa) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 46.
+
+  - Scratch for Java 7.2.0 runs in the browser: music with crossfades and music and sound volumes, input actions players can rebind, menus (buttons, sliders, toggles, choices) and pause menus.
+  - `this` inside a lambda is the enclosing object, as in Java, so `showVariable("score", () -> this.score)` compiles. A lambda may use its class's private fields and methods.
+  - Type arguments may close with `>>` or `>>>` in a local variable declaration, such as `List<List<String>> lists`.
+  - `() -> count = 7` works where nothing is returned, and a lambda returned from a method or another lambda no longer crashes when it runs.
+
 ## 0.99.0
 
 ### Minor Changes
