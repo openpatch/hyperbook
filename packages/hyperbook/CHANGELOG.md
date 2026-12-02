@@ -1,5 +1,13 @@
 # hyperbook
 
+## 0.128.1
+
+### Patch Changes
+
+- [`668e81d`](https://github.com/openpatch/hyperbook/commit/668e81da655c316b1ea0edea22a6eb8412146341) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - A link to a heading on the same page, `[Downloads](#downloads)`, stays on the page. It used to lead to the book's start page (`/#downloads`), and in a translated book to the start page of that language.
+
+- [`92bfd91`](https://github.com/openpatch/hyperbook/commit/92bfd91818564dcbfd9013d7a19510c82cb36e9d) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - `:::scratchblock` passes its scripts to scratchblocks as they are written. A blank line between two scripts used to turn them into two Markdown paragraphs, which scratchblocks read as one line, so the second script's hat block showed up as an unknown block.
+
 ## 0.128.0
 
 ### Minor Changes
