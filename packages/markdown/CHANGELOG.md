@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.100.1
+
+### Patch Changes
+
+- [`92bfd91`](https://github.com/openpatch/hyperbook/commit/92bfd91818564dcbfd9013d7a19510c82cb36e9d) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - `:::scratchblock` passes its scripts to scratchblocks as they are written. A blank line between two scripts used to turn them into two Markdown paragraphs, which scratchblocks read as one line, so the second script's hat block showed up as an unknown block.
+
 ## 0.100.0
 
 ### Minor Changes
