@@ -58,6 +58,7 @@ beforeAll(async () => {
   );
   await write("book/index.md", "---\nname: Start\n---\n\n# Welcome\n");
   await write("book/loops.md", "---\nname: Loops\n---\n\nAbout loops.\n");
+  await write("book/classes.md", "---\nname: Classes\npermaid: classes\n---\n\nAbout classes.\n");
   await write("book/picture.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>");
   await write("public/data.txt", "from public");
   // Matched by `exclude`: a build would not copy these.
@@ -146,4 +147,14 @@ test("makes llms.txt when it is asked for", async () => {
   const res = await get("/llms.txt");
   expect(res.status).toBe(200);
   expect(await res.text()).toContain("About");
+});
+
+test("leads a permalink to its page, rendered yet or not", async () => {
+  for (const pathname of ["/@/classes", "/@/classes.html"]) {
+    const res = await get(pathname);
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('<meta http-equiv="refresh" content="0; url=/classes">');
+  }
+  expect((await get("/@/nothing")).status).toBe(404);
 });

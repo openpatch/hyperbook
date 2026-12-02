@@ -39,4 +39,6 @@ Here are the properties you can set in the frontmatter:
 | styles            | Here you can add Links to custom CSS files. |
 | scripts            | Here you can add links to custom JavaScript files. |
 | qrcode | Shows an icon, which opens a qr code to this page. |
+| translate | In a book with several languages: `false` keeps the page in the source language on purpose (a changelog, say). Its translations show it without the notice that it is not translated yet. See [Translations](/configuration/translations) |
+| translationOf | On a translation: the version of the source page it translates. `hyperbook check` says what to put here and when the source page changed since. See [Translations](/configuration/translations) |
 | protect | Password-protects the whole page. Either a key from your [password registry](/configuration/passwords), or an object with `password` and `description`. See [protect](/elements/protect) |

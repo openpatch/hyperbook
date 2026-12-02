@@ -79,8 +79,15 @@ export class BookBackend implements DevBackend {
     private readonly root: string,
     private readonly rootProject: Hyperproject,
     private readonly assets: AssetManager,
+    /**
+     * In a book with several languages: the language this backend serves,
+     * and the folder below the output it writes to (its code, or "" for the
+     * source). Its methods must be called in that language's scope (see
+     * LanguagesBackend).
+     */
+    private readonly language?: { code: string; dir: string },
   ) {
-    this.rootOut = path.join(root, ".hyperbook", "out");
+    this.rootOut = path.join(root, ".hyperbook", "out", language?.dir || "");
   }
 
   async start(): Promise<void> {
@@ -90,7 +97,7 @@ export class BookBackend implements DevBackend {
     await this.reset();
     const cli = cliBundle();
     this.indexer = cli
-      ? new ProcessIndexer(cli, this.root)
+      ? new ProcessIndexer(cli, this.root, this.language?.code)
       : new InProcessIndexer(
           () => this.renderer,
           (run) => this.exclusive(run),
@@ -102,6 +109,7 @@ export class BookBackend implements DevBackend {
   private async reset(): Promise<void> {
     this.renderer = new PageRenderer(this.root, this.rootProject, this.assets, {
       keepBook: true,
+      languageDir: this.language?.dir,
     });
     await this.renderer.prepare();
     // prepare() put an empty search index in place of the real one.
@@ -124,6 +132,10 @@ export class BookBackend implements DevBackend {
     if (pageLike && !pathname.startsWith("@/")) {
       const page = await this.page("/" + pathname);
       if (page) return page;
+    }
+    if (pathname.startsWith("@/")) {
+      const permalink = await this.permalink(pathname.slice(2));
+      if (permalink) return permalink;
     }
 
     try {
@@ -150,6 +162,29 @@ export class BookBackend implements DevBackend {
       status: 200,
       type: mime.getType(file) || "application/octet-stream",
       file,
+    };
+  }
+
+  /**
+   * `@/<permaid>`: the page with that permaid, through the redirect a build
+   * writes for it (see buildSingleBookPage), whether or not the page was
+   * rendered in this session. Null for a permaid no page has.
+   */
+  private async permalink(rest: string): Promise<Served | null> {
+    const permaid = rest.replace(/\/+$/, "").replace(/\.html$/, "");
+    if (!permaid || permaid.includes("/")) return null;
+    const { json, bookFiles } = await this.exclusive(() => this.renderer.book());
+    const file = bookFiles.find((f) => f.markdown.data.permaid === permaid);
+    if (!file) return null;
+    const url = path.posix.join("/", json.basePath || "", file.path.href || "");
+    return {
+      status: 200,
+      type: "text/html; charset=utf-8",
+      body: `<!DOCTYPE html>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=${url}">
+<link rel="canonical" href="${url}">
+`,
     };
   }
 

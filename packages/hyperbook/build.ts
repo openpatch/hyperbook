@@ -10,6 +10,10 @@ import {
   VFileGlossary,
   getPasswords,
   copy,
+  withLanguage,
+  languagesOf,
+  currentLanguage,
+  languageBasePath,
 } from "@hyperbook/fs";
 import { VFile } from "vfile";
 import {
@@ -36,6 +40,7 @@ import {
   HyperbookPage,
   HyperbookSection,
   Navigation,
+  PageLanguages,
   isExternalUrl,
 } from "@hyperbook/types";
 import lunr from "lunr";
@@ -58,6 +63,18 @@ export const ASSETS_FOLDER = "__hyperbook_assets";
  * Builds the lunr index and writes search.js. Extracted so the dev server can
  * regenerate it after an incremental rebuild instead of leaving it stale.
  */
+/**
+ * A lunr language plugin: from the copy next to the bundled CLI, else from
+ * the lunr-languages package (Hyperbook run from its sources, as in tests).
+ */
+function lunrLanguage(file: string): (l: typeof lunr) => void {
+  try {
+    return require(`./lunr-languages/${file}`);
+  } catch {
+    return require(`lunr-languages/min/${file}`);
+  }
+}
+
 export async function writeSearchIndex(
   hyperbookJson: HyperbookJson,
   baseCtx: Pick<HyperbookContext, "makeUrl">,
@@ -80,8 +97,8 @@ export async function writeSearchIndex(
       }
       // Only register lunr language plugins once to avoid "Overwriting" warnings
       if (!(lunr as any)["_hyperbook_lang_loaded_" + hyperbookJson.language]) {
-        require("./lunr-languages/lunr.stemmer.support.min.js")(lunr);
-        require(`./lunr-languages/lunr.${hyperbookJson.language}.min.js`)(lunr);
+        lunrLanguage("lunr.stemmer.support.min.js")(lunr);
+        lunrLanguage(`lunr.${hyperbookJson.language}.min.js`)(lunr);
         (lunr as any)["_hyperbook_lang_loaded_" + hyperbookJson.language] =
           true;
       }
@@ -250,8 +267,18 @@ async function processPage(
   const dependencies = new Set<string>(
     (file.markdown.dependencies || []).map((d) => path.resolve(file.root, d)),
   );
+  const languages = pageLanguages(baseCtx.config, file.path.href);
   const ctx: HyperbookContext = {
     ...baseCtx,
+    ...(languages
+      ? {
+          languages,
+          config: {
+            ...baseCtx.config,
+            links: [...(baseCtx.config.links || []), languageMenu(languages)],
+          },
+        }
+      : {}),
     navigation,
     dependencies,
   };
@@ -789,18 +816,40 @@ export async function runBuildProject(
 ): Promise<void> {
   const name = hyperproject.getName(project);
   if (project.type === "book") {
-    console.log(`${chalk.cyan(`[${name}]`)} Building Book.`);
-    await runBuild(
-      project.src,
-      rootProject,
-      project.basePath,
-      name,
-      out,
-      filter,
-      onPage,
-      assets,
-      reuseCache,
-    );
+    const languages = languagesOf(await hyperbook.getJson(project.src));
+    if (languages.length === 0) {
+      console.log(`${chalk.cyan(`[${name}]`)} Building Book.`);
+      await runBuild(
+        project.src,
+        rootProject,
+        project.basePath,
+        name,
+        out,
+        filter,
+        onPage,
+        assets,
+        reuseCache,
+      );
+      return;
+    }
+    // A book in several languages: built once per language, each read in its
+    // language (see @hyperbook/fs's language.ts) and served below its code.
+    for (const language of languages) {
+      console.log(`${chalk.cyan(`[${name}]`)} Building Book (${language}).`);
+      await withLanguage(language, () =>
+        runBuild(
+          project.src,
+          rootProject,
+          project.basePath,
+          `${name} ${language}`,
+          out,
+          filter,
+          onPage,
+          assets,
+          reuseCache,
+        ),
+      );
+    }
   } else {
     console.log(`${chalk.cyan(`[${name}]`)} Building Library.`);
     if (!out) {
@@ -819,6 +868,72 @@ export async function runBuildProject(
       );
     }
   }
+}
+
+/** Each language's own name for the language menu. */
+const LANGUAGE_NAMES: Record<string, string> = {
+  de: "Deutsch",
+  en: "English",
+  es: "Español",
+  fr: "Français",
+  it: "Italiano",
+  nl: "Nederlands",
+  pt: "Português",
+};
+
+/**
+ * Where the page at `href` is in each of the book's languages, for a book with
+ * several (`config` read in the language being built, its basePath already
+ * below the language's code). Undefined for a book in one language.
+ */
+export function pageLanguages(
+  config: HyperbookJson,
+  href: string | null | undefined,
+): PageLanguages | undefined {
+  const languages = languagesOf(config);
+  // A localized config says which language it is in; else the scope does.
+  const current =
+    config.language && languages.includes(config.language)
+      ? config.language
+      : currentLanguage(config);
+  if (languages.length === 0 || !current) return undefined;
+  const source = languages[0];
+  // The book's own base path, without the current language's code.
+  let base = config.basePath || "";
+  if (current !== source && base.endsWith(`/${current}`)) {
+    base = base.slice(0, -(current.length + 1));
+  }
+  return {
+    current,
+    source,
+    storageKey: `hyperbook-language:${base || "/"}`,
+    detect: config.detectLanguage !== false,
+    alternates: languages.map((language) => ({
+      language,
+      label: LANGUAGE_NAMES[language] || language,
+      href: posix.join(
+        "/",
+        base,
+        language === source ? "" : language,
+        href || "/",
+      ),
+    })),
+  };
+}
+
+/** The language menu in the header: the same page in every language. */
+function languageMenu(languages: PageLanguages): Link {
+  return {
+    label:
+      languages.alternates.find((a) => a.language === languages.current)
+        ?.label || languages.current,
+    icon: "🌐",
+    links: languages.alternates.map((alternate) => ({
+      label: alternate.label,
+      href: alternate.href,
+      lang: alternate.language,
+    })),
+  };
 }
 
 export function makeBaseCtx(
@@ -1050,6 +1165,8 @@ async function runBuild(
     basePath = basePath.slice(0, -1);
   }
 
+  // A language other than the source is served below its code.
+  basePath = languageBasePath(basePath, hyperbookJson);
   hyperbookJson.basePath = basePath;
 
   if (!(reuseCache && (await vfile.isCacheFresh(root)))) {
@@ -1068,7 +1185,16 @@ async function runBuild(
     }
   }
 
-  let rootOut = path.join(root, ".hyperbook", "out");
+  const languages = languagesOf(hyperbookJson);
+  const language = currentLanguage(hyperbookJson);
+  let rootOut = path.join(
+    root,
+    ".hyperbook",
+    "out",
+    languages.length > 0 && language && language !== languages[0]
+      ? language
+      : "",
+  );
   if (out) {
     rootOut = path.join(out, ".hyperbook", "out", basePath || "");
   }

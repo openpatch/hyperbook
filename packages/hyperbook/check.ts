@@ -1,9 +1,13 @@
 import path from "path";
 import fs from "fs/promises";
 import chalk from "chalk";
+import { createHash } from "crypto";
 import {
+  hyperbook,
   hyperproject,
+  languagesOf,
   vfile,
+  withLanguage,
   VFile,
   VFileBook,
   VFileGlossary,
@@ -344,6 +348,123 @@ export async function checkBook(project: Hyperproject): Promise<Finding[]> {
   for (const file of [...bookFiles, ...glossaryFiles]) {
     findings.push(...(await pageLinkFindings(index, file)));
   }
+  // A translation's text has links of its own.
+  const languages = languagesOf(await hyperbook.getJson(root));
+  for (const language of languages.slice(1)) {
+    const translated = await withLanguage(language, async () => [
+      ...(await vfile.listForFolder(root, "book")),
+      ...(await vfile.listForFolder(root, "glossary")),
+    ]);
+    for (const file of translated) {
+      if (file.translation?.status !== "translated") continue;
+      const found = await withLanguage(language, () =>
+        pageLinkFindings(index, file),
+      );
+      findings.push(
+        ...found.map((f) => ({ ...f, file: file.translation!.absolute! })),
+      );
+    }
+  }
+  findings.push(...(await translationFindings(project)));
+  return findings;
+}
+
+/**
+ * The version of a source page a translation records in `translationOf`: the
+ * start of the SHA-256 of the source file. It changes with every edit of the
+ * source, which is what the check compares it with.
+ */
+export async function sourceVersion(absolute: string): Promise<string> {
+  const source = await fs.readFile(absolute);
+  return createHash("sha256").update(source).digest("hex").slice(0, 10);
+}
+
+/**
+ * In a book with several languages: translations whose source page changed
+ * since they were translated (their `translationOf` is an older version), or
+ * that do not say which version they translate, and translation files for a
+ * page that does not exist.
+ */
+export async function translationFindings(
+  project: Hyperproject,
+): Promise<Finding[]> {
+  const root = project.src;
+  const languages = languagesOf(await hyperbook.getJson(root));
+  if (languages.length === 0) return [];
+  const findings: Finding[] = [];
+
+  for (const language of languages.slice(1)) {
+    const files = await withLanguage(language, async () => [
+      ...(await vfile.listForFolder(root, "book")),
+      ...(await vfile.listForFolder(root, "glossary")),
+    ]);
+    for (const file of files) {
+      const translation = file.translation;
+      if (translation?.status !== "translated" || !translation.absolute) {
+        continue;
+      }
+      const current = await sourceVersion(file.path.absolute);
+      const recorded = (file.markdown.data as { translationOf?: unknown })
+        .translationOf;
+      const relative = path.relative(root, file.path.absolute);
+      if (recorded === undefined || recorded === null || recorded === "") {
+        findings.push({
+          file: translation.absolute,
+          reason: `Says not which version of ${relative} it translates. Add "translationOf: ${current}" to it, so a change of the page shows up here.`,
+          severity: "warning",
+          rule: "translation-untracked",
+        });
+      } else if (String(recorded) !== current) {
+        findings.push({
+          file: translation.absolute,
+          line: await frontmatterFieldLine(translation.absolute, "translationOf"),
+          reason: `${relative} changed since it was translated (translationOf: ${recorded}). Update the translation, then set "translationOf: ${current}".`,
+          severity: "warning",
+          rule: "translation-outdated",
+        });
+      }
+    }
+    findings.push(...(await orphanTranslations(root, language, languages)));
+  }
+  return findings;
+}
+
+/** Translation files (`x.de.md`) next to which there is no page (`x.md`). */
+async function orphanTranslations(
+  root: string,
+  language: string,
+  languages: string[],
+): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  const walk = async (directory: string): Promise<void> => {
+    const entries = await fs
+      .readdir(directory, { withFileTypes: true })
+      .catch(() => []);
+    const names = new Set(entries.map((e) => e.name));
+    for (const entry of entries) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        await walk(absolute);
+        continue;
+      }
+      const match = /^(.*)\.([a-z]{2,3})(\.md(?:\.(?:hbs|json|yml))?)$/.exec(
+        entry.name,
+      );
+      if (!match || match[2] !== language || !languages.includes(match[2])) {
+        continue;
+      }
+      if (!names.has(match[1] + match[3])) {
+        findings.push({
+          file: absolute,
+          reason: `Translates ${match[1] + match[3]}, which does not exist. It is not shown anywhere.`,
+          severity: "warning",
+          rule: "translation-orphan",
+        });
+      }
+    }
+  };
+  await walk(path.join(root, "book"));
+  await walk(path.join(root, "glossary"));
   return findings;
 }
 

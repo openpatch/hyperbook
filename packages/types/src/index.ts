@@ -126,6 +126,11 @@ export type LinkWithHref = {
   label: string;
   icon?: string;
   href: string;
+  /**
+   * The language the link leads to: rendered as `hreflang`, and a click on it
+   * is remembered as the reader's choice of language (see `languages`).
+   */
+  lang?: string;
 };
 
 export type Link = LinkWithHref | LinkWithLinks;
@@ -179,6 +184,18 @@ export type HyperbookPageFrontmatter = {
   breadcrumb?: boolean | BreadcrumbConfig;
   navigation?: PageNavigation;
   /**
+   * In a book with several `languages`: false keeps this page in the source
+   * language on purpose (a changelog, say). Its translations show the source
+   * page without the notice that it is not translated yet.
+   */
+  translate?: boolean;
+  /**
+   * On a translation (`page.de.md`): the version of the source page it
+   * translates, as `hyperbook check` prints it. When the source changes,
+   * `hyperbook check` lists the translation as outdated.
+   */
+  translationOf?: string;
+  /**
    * Password-protects the whole page. On a section (its index.md) this is
    * inherited by every descendant that does not set its own.
    */
@@ -210,9 +227,23 @@ export type ProtectInheritance = {
   protectSource?: string;
 };
 
+/**
+ * Where a page's text comes from in a book with several languages:
+ * - "source": the page in the book's first language
+ * - "translated": a translation (`page.de.md`) merged over the source page
+ * - "missing": no translation yet, the source page is shown with a notice
+ * - "untranslated": the source page with `translate: false`, shown as it is
+ */
+export type TranslationStatus =
+  | "source"
+  | "translated"
+  | "missing"
+  | "untranslated";
+
 export type HyperbookPage = HyperbookPageFrontmatter &
   ProtectInheritance & {
     isEmpty?: boolean;
+    translation?: TranslationStatus;
     href?: string;
     path?: {
       directory: string;
@@ -376,6 +407,26 @@ export type HyperbookJson = {
   basePath?: string;
   license?: string;
   language?: Language;
+  /**
+   * Builds the book in several languages, the first one being the source.
+   * A translation sits next to its source page with the language before the
+   * extension (`setup.de.md` next to `setup.md`, `api.de.md.json` next to
+   * `api.md.json`): its frontmatter (or data) is merged over the source's and
+   * its text replaces it. Pages without a translation show the source text.
+   * Every language but the first is served below its code (`/de/setup`).
+   */
+  languages?: Language[];
+  /**
+   * Settings that differ in a language, merged over the others when that
+   * language is built: `{ "de": { "name": "…", "links": [...] } }`.
+   */
+  translations?: Partial<Record<Language, Partial<HyperbookJson>>>;
+  /**
+   * With several `languages`: whether a page in the source language sends a
+   * reader on to the same page in the language their browser prefers, unless
+   * they chose a language with the language menu before. Default true.
+   */
+  detectLanguage?: boolean;
   repo?:
     | string
     | {
@@ -515,7 +566,23 @@ export interface HyperbookContext {
    * Only set during a build that tracks dependencies.
    */
   dependencies?: Set<string>;
+  /**
+   * The page's languages in a book with several: the language it is built in,
+   * and where the same page is in each language.
+   */
+  languages?: PageLanguages;
 }
+
+export type PageLanguages = {
+  current: Language;
+  source: Language;
+  /** Where a reader's choice of language is remembered in localStorage. */
+  storageKey: string;
+  /** Whether to send readers on to the language their browser prefers. */
+  detect: boolean;
+  /** The same page in every language, the current one included. */
+  alternates: { language: Language; label: string; href: string }[];
+};
 
 /** One entry of a navigation level, either a page or a section. */
 export type NavigationEntry =

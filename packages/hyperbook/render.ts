@@ -9,9 +9,13 @@ import {
   VFile,
   VFileBook,
   VFileGlossary,
+  languageBasePath,
+  languageDir,
+  withLanguage,
+  languagesOf,
 } from "@hyperbook/fs";
 import { clearCollectedPasswords } from "@hyperbook/markdown";
-import { elementCdn, Hyperproject, HyperbookJson } from "@hyperbook/types";
+import { elementCdn, Hyperproject, HyperbookJson, Language } from "@hyperbook/types";
 import { AssetManager } from "./helpers/assets";
 import {
   ASSETS_FOLDER,
@@ -105,12 +109,19 @@ export class PageRenderer {
        * Hyperbook's assets or the elements' runtimes.
        */
       indexOnly?: boolean;
+      /**
+       * The folder below the output a language other than the source is
+       * written to (its code, see languageDir); the renderer must run in
+       * that language's scope.
+       */
+      languageDir?: string;
     } = {},
   ) {
     this.rootOut = path.join(
       root,
       ".hyperbook",
       options.indexOnly ? "index" : "out",
+      options.languageDir || "",
     );
     this.assetsOut = path.join(this.rootOut, ASSETS_FOLDER);
   }
@@ -121,7 +132,8 @@ export class PageRenderer {
     let basePath = json.basePath;
     if (basePath && !basePath.startsWith("/")) basePath = "/" + basePath;
     if (basePath && basePath.endsWith("/")) basePath = basePath.slice(0, -1);
-    json.basePath = basePath;
+    // A language other than the source is served below its code.
+    json.basePath = languageBasePath(basePath, json);
     return json;
   }
 
@@ -446,11 +458,25 @@ export async function runRender(
   root: string,
   rootProject: Hyperproject,
   assets: AssetManager,
-  { index = false }: { index?: boolean } = {},
+  { index = false, language }: { index?: boolean; language?: Language } = {},
 ): Promise<void> {
+  // A book in several languages renders in one of them: the source unless
+  // asked for another (--language, or HYPERBOOK_LANGUAGE from the dev server).
+  const languages = languagesOf(await hyperbook.getJson(root));
+  if (language && languages.length > 0) {
+    if (!languages.includes(language)) {
+      throw new Error(
+        `The book is not in ${language}; its languages are ${languages.join(", ")}.`,
+      );
+    }
+    return withLanguage(language, () =>
+      runRender(root, rootProject, assets, { index }),
+    );
+  }
   const renderer = new PageRenderer(root, rootProject, assets, {
     keepBook: index,
     indexOnly: index,
+    languageDir: languageDir(await hyperbook.getJson(root)),
   });
   if (!index) await renderer.prepare();
   const reply = (data: object) =>

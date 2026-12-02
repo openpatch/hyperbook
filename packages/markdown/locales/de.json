@@ -241,5 +241,7 @@
     "dock-move-aside-title": "Ins Dock verschieben",
     "dock-label-struktolab": "Struktogramm",
     "dock-label-blockflow-editor": "Blockflow",
-    "dock-label-jmp": "Speicher"
+    "dock-label-jmp": "Speicher",
+    "translation-missing": "Diese Seite ist noch nicht übersetzt. Sie wird in ihrer Originalsprache angezeigt.",
+    "language-menu": "Sprache"
 }

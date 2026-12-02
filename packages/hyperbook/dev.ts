@@ -1,5 +1,5 @@
 import chokidar from "chokidar";
-import { hyperproject } from "@hyperbook/fs";
+import { hyperbook, hyperproject, languagesOf } from "@hyperbook/fs";
 import { Hyperproject } from "@hyperbook/types";
 import { AssetManager } from "./helpers/assets";
 import path from "path";
@@ -17,6 +17,7 @@ import {
   renderErrorPage,
 } from "./dev-error";
 import { BookBackend } from "./dev-book";
+import { LanguagesBackend } from "./dev-languages";
 import { DevBackend, FileEvent, LibraryBackend } from "./dev-library";
 
 const CLIENT_PATH = "/__hyperbook_dev.js";
@@ -89,7 +90,11 @@ export async function runDev({
 
   let backend: DevBackend;
   if (rootProject.type === "book") {
-    backend = new BookBackend(root, rootProject, assets);
+    const languages = languagesOf(await hyperbook.getJson(root));
+    backend =
+      languages.length > 0
+        ? new LanguagesBackend(root, rootProject, assets, languages)
+        : new BookBackend(root, rootProject, assets);
   } else {
     // Persist the vfile directory caches on disk (vdirectory.*.json,
     // vfiles.json) so a restarted dev server does not re-walk and re-read the

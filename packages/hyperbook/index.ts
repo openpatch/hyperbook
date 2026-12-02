@@ -10,7 +10,7 @@ import { runLint } from "./lint";
 import { runMigrate } from "./migrate";
 import { runDev } from "./dev";
 import { getPkgManager } from "./helpers/get-pkg-manager";
-import { hyperproject } from "@hyperbook/fs";
+import { hyperproject, languageFromEnv } from "@hyperbook/fs";
 import { runNew } from "./new";
 import { reportError } from "./helpers/report-error";
 import {
@@ -119,6 +119,10 @@ program
   )
   .option("--offline", "use cached assets without downloading")
   .option("--index", "index pages for hyperbook dev instead of rendering them")
+  .option(
+    "--language <code>",
+    "in a book with several languages: the language to render pages in",
+  )
   .action(async (options) => {
     const rootProject = await withProject();
     if (rootProject.type !== "book") {
@@ -129,7 +133,10 @@ program
       rootProject.src,
       rootProject,
       new AssetManager({ offline: options.offline }),
-      { index: !!options.index },
+      {
+        index: !!options.index,
+        language: options.language || languageFromEnv(),
+      },
     ).catch((e) => {
       reportError(e);
       process.exit(1);

@@ -48,11 +48,18 @@ export class ProcessIndexer implements Indexer {
   private exited: Error | null = null;
   private id = 0;
 
-  constructor(cli: string, root: string) {
+  /** @param language in a book with several languages: the one to index */
+  constructor(cli: string, root: string, language?: string) {
     this.child = spawn(
       process.execPath,
       [cli, "render", "--index", "--offline"],
-      { cwd: root, stdio: ["pipe", "pipe", "pipe"] },
+      {
+        cwd: root,
+        stdio: ["pipe", "pipe", "pipe"],
+        env: language
+          ? { ...process.env, HYPERBOOK_LANGUAGE: language }
+          : process.env,
+      },
     ) as ChildProcessWithoutNullStreams;
     // What the pages print (warnings) is printed when they are visited.
     this.child.stderr.resume();

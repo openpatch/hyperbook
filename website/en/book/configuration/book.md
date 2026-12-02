@@ -27,6 +27,9 @@ can and part wise must set (indicated by a \*).
 | basePath           | When deploying to a subdirectory, for example on GitHub pages, you can set a base path.                                                                         |
 | license            | License under the Hyperbook is published.                                                                                                                       |
 | language           | The language of the Hyperbook.                                                                                                                                  |
+| languages          | Builds the book in several languages, the first one being the source, e.g. `["en", "de"]`. See [Translations](/configuration/translations).                   |
+| translations       | Options that differ in a language, e.g. `{ "de": { "name": "Handbuch" } }`. See [Translations](/configuration/translations).                                  |
+| detectLanguage     | With several `languages`: whether readers are sent on to the language their browser prefers. Default `true`. See [Translations](/configuration/translations). |
 | repo               | The link to the GitHub repo. Used for showing an edit button. The %path% placeholder will be replaced by the current path or the current path will be appended. |
 | repo.url           | The link to the repo. Used for showing an edit button. The %path% placeholder will be replaced by the current path or the current path will be appended.        |
 | repo.label         | The label for the repo link.                                                                                                                                    |

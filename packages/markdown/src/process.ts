@@ -29,6 +29,7 @@ import remarkDirectiveBookmarks from "./remarkDirectiveBookmarks";
 import remarkImage from "./remarkImage";
 import remarkCode from "./remarkCode";
 import remarkDirectiveAlert from "./remarkDirectiveAlert";
+import remarkTranslationNotice from "./remarkTranslationNotice";
 import remarkDirectiveAudio from "./remarkDirectiveAudio";
 import remarkDirectiveCollapsible from "./remarkDirectiveCollapsible";
 import remarkDirectiveArchive from "./remarkDirectiveArchive";
@@ -120,6 +121,8 @@ export const remark = (
     remarkDirectiveDownload(ctx),
     remarkDirectivePdf(ctx),
     remarkDirectiveAudio(ctx),
+    /* before the alert directive, which renders the notice it adds */
+    remarkTranslationNotice(ctx),
     remarkDirectiveAlert(ctx),
     remarkDirectiveBookmarks(ctx),
     remarkDirectiveVideo(ctx),

@@ -1,0 +1,11 @@
+{
+  "name": "Handbook",
+  "languages": ["en", "de"],
+  "links": [{ "label": "Home", "href": "https://example.org" }],
+  "translations": {
+    "de": {
+      "name": "Handbuch",
+      "links": [{ "label": "Startseite", "href": "https://example.org/de" }]
+    }
+  }
+}

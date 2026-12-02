@@ -1,0 +1,16 @@
+---
+name: {{ name }}
+index: {{ index }}
+---
+
+# {{ name }}
+
+{{ description }}
+
+## {{t "examples"}}
+
+{{#each examples}}
+- `{{ this }}`
+{{/each}}
+
+{{t "language-is" language=@language}}

@@ -10,11 +10,15 @@ import {
 } from "@hyperbook/types";
 import { findUp } from "find-up";
 import { readJsonFile } from "./json";
+import { localizeJson } from "./language";
 import { vfile } from ".";
 import { VDirectoryBook, VFile } from "./vfile";
 
+/** hyperbook.json in the language being read (see language.ts). */
 export const getJson = async (root: string): Promise<HyperbookJson> => {
-  return readJsonFile<HyperbookJson>(path.join(root, "hyperbook.json"));
+  return localizeJson(
+    await readJsonFile<HyperbookJson>(path.join(root, "hyperbook.json")),
+  );
 };
 
 export const find = async (file: string): Promise<HyperbookJson> => {
@@ -181,6 +185,12 @@ export const getPagesAndSections = async (
   const directory = await vfile.getDirectory(root, "book");
   const glossary = await vfile.listForFolder(root, "glossary");
 
+  // What pages and sections are sorted by: their names in the source language,
+  // so a book lists them in the same order in every language.
+  const sortNames = new WeakMap<object, string>();
+  const sortName = (entry: HyperbookPage | HyperbookSection) =>
+    sortNames.get(entry) ?? entry.name;
+
   const getSectionsAndPages = async function ({
     directories,
     files,
@@ -212,16 +222,26 @@ export const getPagesAndSections = async (
         if (repo) {
           section.repo = repo;
         }
+        if (directory.index.translation?.status === "translated") {
+          const source = await vfile.getMarkdown({
+            ...directory.index,
+            translation: undefined,
+          });
+          sortNames.set(
+            section,
+            source.data?.name || source.data?.title || directory.name,
+          );
+        }
         if (directory.index.path.href) {
           section.href = directory.index.path.href;
         }
         const { pages, sections } = await getSectionsAndPages(directory);
 
-        arrayOfSections.push({
-          ...section,
-          pages,
-          sections,
-        });
+        const complete = { ...section, pages, sections };
+        if (sortNames.has(section)) {
+          sortNames.set(complete, sortNames.get(section)!);
+        }
+        arrayOfSections.push(complete);
       }
     }
 
@@ -245,6 +265,16 @@ export const getPagesAndSections = async (
         navigation: pageNavigation,
         path: file.path,
       };
+      if (file.translation) {
+        page.translation = file.translation.status;
+        if (file.translation.status === "translated") {
+          const source = await vfile.getMarkdown({
+            ...file,
+            translation: undefined,
+          });
+          sortNames.set(page, source.data.name || source.data.title || file.name);
+        }
+      }
       const repo = makeRepoLink(hyperbook.repo, file);
       if (repo) {
         page.repo = repo;
@@ -255,14 +285,16 @@ export const getPagesAndSections = async (
       arrayOfPages.push(page);
     }
 
-    arrayOfPages = arrayOfPages.sort((a, b) => (a.name > b.name ? 1 : -1));
+    arrayOfPages = arrayOfPages.sort((a, b) =>
+      sortName(a) > sortName(b) ? 1 : -1,
+    );
     arrayOfPages = arrayOfPages.sort((a, b) => {
       const iIndex = a.index !== undefined ? a.index : 9999;
       const eIndex = b.index !== undefined ? b.index : 9999;
       return iIndex - eIndex;
     });
     arrayOfSections = arrayOfSections.sort((a, b) =>
-      a.name > b.name ? 1 : -1,
+      sortName(a) > sortName(b) ? 1 : -1,
     );
     arrayOfSections = arrayOfSections.sort((a, b) => {
       const iIndex = a.index !== undefined ? a.index : 9999;

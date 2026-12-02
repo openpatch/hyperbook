@@ -46,6 +46,8 @@ Hier sind die Eigenschaften, die im Frontmatter gesetzt werden können:
 | toc         | Zeige ein Inhaltsverzeichnis. Diese ist standardmäßig aktiviert für Seiten und deaktiviert für Begriffe im Glossar.                            |
 | layout      | Wähle das Seitenlayout. Optionen: `default` (Standardlayout mit Seitenleiste), `wide` (Inhalt in voller Breite mit Navigation im Drawer-Modus) oder `standalone` (nur Inhalt, versteckt alle Navigation - ideal für iframe-Einbettung). Das standalone Layout kann auch über URL-Parameter aktiviert werden: `?standalone=true` |
 | qrcode | Zeigt ein Icon, um einen QR-Code zur Seite anzuzeigen |
+| translate | In einem Buch mit mehreren Sprachen: `false` lässt die Seite absichtlich in der Ausgangssprache (etwa ein Changelog). Ihre Übersetzungen zeigen sie ohne den Hinweis, dass sie noch nicht übersetzt ist. Siehe [Übersetzungen](/configuration/translations) |
+| translationOf | In einer Übersetzung: die Fassung der Ausgangsseite, die sie übersetzt. `hyperbook check` sagt, was hier stehen muss und wann sich die Ausgangsseite seitdem geändert hat. Siehe [Übersetzungen](/configuration/translations) |
 | protect | Schützt die ganze Seite mit einem Passwort. Entweder ein Name aus deiner [Passwortliste](/configuration/passwords) oder ein Objekt mit `password` und `description`. Siehe [Geschützer Bereich](/elements/protect) |
 | styles            | Hier können Links zu eigenen CSS-Styles gesetzt werden. |
 | scripts            | Hier können Links zu eigenen JavaScript-Dateien gesetzt werden. |

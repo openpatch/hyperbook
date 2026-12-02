@@ -8,6 +8,7 @@ import {
   HyperbookSection,
   sortNavigation,
 } from "@hyperbook/types";
+import type { Link } from "@hyperbook/types";
 import { ElementContent, Root } from "hast";
 import { VFile } from "vfile";
 import { i18n } from "./i18n";
@@ -17,6 +18,16 @@ import { tocEnabled } from "./rehypeTableOfContents";
 import { qrcodeEnabled } from "./rehypeQrCode";
 
 // Helper to resolve emoji shortcuts like :house: to actual emoji
+
+/**
+ * A link to the page in another language (see `languages`): `hreflang`, and
+ * the mark the language script remembers a click on as the reader's choice.
+ */
+const languageLinkProperties = (link: Link) =>
+  "lang" in link && link.lang
+    ? { hreflang: link.lang, "data-hyperbook-language": link.lang }
+    : {};
+
 const resolveEmoji = (text: string): string => {
   return text.replace(/:([+\w-]+):/g, (_, name) => {
     // @ts-ignore
@@ -871,6 +882,7 @@ const makeHeaderElements = (ctx: HyperbookContext): ElementContent[] => {
                       tagName: "a",
                       properties: {
                         href: "href" in link ? link.href : "#",
+                        ...languageLinkProperties(link),
                       },
                       children: [
                         ...icon,
@@ -1481,6 +1493,7 @@ const makeCustomLinksFooter = (ctx: HyperbookContext) => {
                   tagName: "a",
                   properties: {
                     href: "href" in link ? link.href : "#",
+                    ...languageLinkProperties(link),
                   },
                   children: [
                     ...icon,

@@ -33,6 +33,93 @@ function parseFont(font: string): [string, string] {
  * far the biggest thing on the page. `ui.js` fetches these on the first search
  * interaction instead.
  */
+/**
+ * In a book with several languages: where the page is in each language, for
+ * search engines, and the script that sends a reader on to their language.
+ *
+ * The script runs before anything is drawn. On a page in the source language
+ * it goes to the same page in the language the reader chose before with the
+ * language menu, else in the first language their browser prefers that the
+ * book has; a page in another language is never left by itself, so a link to
+ * it stays where it leads. A click on the language menu is remembered (only in
+ * the reader's browser, in localStorage).
+ */
+const makeLanguageHead = (ctx: HyperbookContext): ElementContent[] => {
+  const languages = ctx.languages;
+  if (!languages) return [];
+  const source = languages.alternates.find(
+    (a) => a.language === languages.source,
+  );
+  const settings = {
+    current: languages.current,
+    source: languages.source,
+    key: languages.storageKey,
+    detect: languages.detect,
+    pages: Object.fromEntries(
+      languages.alternates.map((a) => [a.language, a.href]),
+    ),
+  };
+  return [
+    ...languages.alternates.map(
+      (alternate) =>
+        ({
+          type: "element",
+          tagName: "link",
+          properties: {
+            rel: ["alternate"],
+            hreflang: alternate.language,
+            href: alternate.href,
+          },
+          children: [],
+        }) as ElementContent,
+    ),
+    ...(source
+      ? [
+          {
+            type: "element",
+            tagName: "link",
+            properties: {
+              rel: ["alternate"],
+              hreflang: "x-default",
+              href: source.href,
+            },
+            children: [],
+          } as ElementContent,
+        ]
+      : []),
+    {
+      type: "element",
+      tagName: "script",
+      properties: {},
+      children: [
+        {
+          type: "text",
+          value: languageScript(settings),
+        },
+      ],
+    },
+  ];
+};
+
+/** The language script, see {@link makeLanguageHead}. */
+export const languageScript = (settings: {
+  current: string;
+  source: string;
+  key: string;
+  detect: boolean;
+  pages: Record<string, string>;
+}): string =>
+  `(function(){var c=${JSON.stringify(settings).replace(/</g, "\\u003c")};` +
+  // a click on the language menu is the reader's choice, kept for next time
+  `document.addEventListener("click",function(e){` +
+  `var a=e.target&&e.target.closest&&e.target.closest("a[data-hyperbook-language]");` +
+  `if(a)try{localStorage.setItem(c.key,a.getAttribute("data-hyperbook-language"))}catch(_){}},true);` +
+  `if(!c.detect||c.current!==c.source)return;` +
+  `var want=null;try{want=localStorage.getItem(c.key)}catch(_){}` +
+  `if(!want){var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];` +
+  `for(var i=0;i<l.length;i++){var x=String(l[i]).toLowerCase().split("-")[0];if(c.pages[x]){want=x;break}}}` +
+  `if(want&&want!==c.current&&c.pages[want])location.replace(c.pages[want]+location.search+location.hash)})();`;
+
 const makeSearchScripts = (ctx: HyperbookContext): ElementContent[] => {
   if (!ctx.config.search) {
     return [];
@@ -218,6 +305,7 @@ export default (ctx: HyperbookContext) => () => {
                 },
                 children: [],
               },
+              ...makeLanguageHead(ctx),
               {
                 type: "element",
                 tagName: "meta",

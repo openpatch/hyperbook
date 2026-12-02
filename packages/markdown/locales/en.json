@@ -241,5 +241,7 @@
     "dock-move-aside-title": "Move into the dock",
     "dock-label-struktolab": "Structogram",
     "dock-label-blockflow-editor": "Blockflow",
-    "dock-label-jmp": "Memory"
+    "dock-label-jmp": "Memory",
+    "translation-missing": "This page has not been translated yet. It is shown in its original language.",
+    "language-menu": "Language"
 }

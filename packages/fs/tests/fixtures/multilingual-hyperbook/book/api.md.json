@@ -1,0 +1,7 @@
+{
+  "template": "method",
+  "name": "move",
+  "index": 4,
+  "description": "Moves the sprite.",
+  "examples": ["move(10);"]
+}

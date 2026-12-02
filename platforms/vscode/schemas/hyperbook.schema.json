@@ -49,6 +49,10 @@
                         },
                         "label": {
                             "type": "string"
+                        },
+                        "lang": {
+                            "description": "The language the link leads to: rendered as `hreflang`, and a click on it\nis remembered as the reader's choice of language (see `languages`).",
+                            "type": "string"
                         }
                     },
                     "required": [
@@ -79,6 +83,534 @@
                     "type": "object"
                 }
             ]
+        },
+        "Partial<HyperbookJson>": {
+            "properties": {
+                "allowDangerousHtml": {
+                    "type": "boolean"
+                },
+                "author": {
+                    "properties": {
+                        "name": {
+                            "type": "string"
+                        },
+                        "url": {
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "basePath": {
+                    "type": "string"
+                },
+                "breadcrumb": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "home": {
+                                    "type": "string"
+                                },
+                                "separator": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "type": "boolean"
+                        }
+                    ]
+                },
+                "cloud": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "url": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "url"
+                            ],
+                            "type": "object"
+                        },
+                        {
+                            "properties": {
+                                "sameOrigin": {
+                                    "const": true,
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "sameOrigin"
+                            ],
+                            "type": "object"
+                        }
+                    ],
+                    "description": "Hyperbook Cloud, for student logins and saving their work.\n\nA book hosted elsewhere names its address on the platform (`url`, e.g.\n\"https://physics.example.page\") and its address name there (`id`).\nBooks the platform hosts get `{ \"sameOrigin\": true }` when it builds\nthem; set it by hand only to test."
+                },
+                "colors": {
+                    "properties": {
+                        "brand": {
+                            "format": "color-hex",
+                            "type": "string"
+                        },
+                        "brandDark": {
+                            "format": "color-hex",
+                            "type": "string"
+                        },
+                        "brandText": {
+                            "format": "color-hex",
+                            "type": "string"
+                        },
+                        "inverted": {
+                            "type": "boolean"
+                        }
+                    },
+                    "type": "object"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "detectLanguage": {
+                    "description": "With several `languages`: whether a page in the source language sends a\nreader on to the same page in the language their browser prefers, unless\nthey chose a language with the language menu before. Default true.",
+                    "type": "boolean"
+                },
+                "elements": {
+                    "properties": {
+                        "blockflow": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        },
+                        "bookmarks": {
+                            "anyOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "const": false,
+                                    "type": "boolean"
+                                }
+                            ]
+                        },
+                        "code": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "bypassInline": {
+                                            "type": "boolean"
+                                        },
+                                        "showLineNumbers": {
+                                            "type": "boolean"
+                                        },
+                                        "theme": {
+                                            "anyOf": [
+                                                {
+                                                    "properties": {
+                                                        "dark": {
+                                                            "type": "string"
+                                                        },
+                                                        "light": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "dark",
+                                                        "light"
+                                                    ],
+                                                    "type": "object"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "emoji": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "style": {
+                                            "description": "How emojis are rendered.\n- \"native\": Emojis are kept as text and drawn with the emoji font of\n  the reader's operating system (default).\n- \"twemoji\": Emojis are replaced with Twemoji images, so they look the\n  same on every platform.",
+                                            "enum": [
+                                                "native",
+                                                "twemoji"
+                                            ],
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "excalidraw": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "cdn": {
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "type": [
+                                                "string",
+                                                "boolean"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "aspectRatio": {
+                                            "type": "string"
+                                        },
+                                        "autoZoom": {
+                                            "type": "boolean"
+                                        },
+                                        "center": {
+                                            "type": "boolean"
+                                        },
+                                        "edit": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "geogebra": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        },
+                        "kirimoto": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "height": {
+                                            "type": "string"
+                                        },
+                                        "settings": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "mathfield": {
+                            "$ref": "#/definitions/ElementAssetConfig",
+                            "description": "The math fields of a multievent: MathLive and the Compute Engine."
+                        },
+                        "onlineide": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "cdn": {
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "type": [
+                                                "string",
+                                                "boolean"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "height": {
+                                            "type": [
+                                                "string",
+                                                "number"
+                                            ]
+                                        },
+                                        "outputWidth": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "openscad": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        },
+                        "pdf": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        },
+                        "pyide": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        },
+                        "sqlide": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "cdn": {
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "type": [
+                                                "string",
+                                                "boolean"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "db": {
+                                            "type": "string"
+                                        },
+                                        "height": {
+                                            "type": [
+                                                "string",
+                                                "number"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
+                        "typst": {
+                            "$ref": "#/definitions/ElementAssetConfig"
+                        }
+                    },
+                    "type": "object"
+                },
+                "exclude": {
+                    "description": "Globs for files that must not reach the built site, matched against a\nfile's address in the site without the leading slash, for example\n`[\"intern/**\", \"*.draft.pdf\"]`. Applies to the files a build copies: `public/` and the\nnon-page files of `book/` and `glossary/`. Supports `*`, `**`, `?` and\n`{a,b}`.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "font": {
+                    "type": "string"
+                },
+                "fonts": {
+                    "properties": {
+                        "body": {
+                            "type": "string"
+                        },
+                        "code": {
+                            "type": "string"
+                        },
+                        "heading": {
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "importExport": {
+                    "type": "boolean"
+                },
+                "language": {
+                    "$ref": "#/definitions/Language"
+                },
+                "languages": {
+                    "description": "Builds the book in several languages, the first one being the source.\nA translation sits next to its source page with the language before the\nextension (`setup.de.md` next to `setup.md`, `api.de.md.json` next to\n`api.md.json`): its frontmatter (or data) is merged over the source's and\nits text replaces it. Pages without a translation show the source text.\nEvery language but the first is served below its code (`/de/setup`).",
+                    "items": {
+                        "$ref": "#/definitions/Language"
+                    },
+                    "type": "array"
+                },
+                "license": {
+                    "type": "string"
+                },
+                "links": {
+                    "items": {
+                        "$ref": "#/definitions/Link"
+                    },
+                    "type": "array"
+                },
+                "llms": {
+                    "type": "boolean"
+                },
+                "logo": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "protect": {
+                    "description": "Password protection behaviour. Passwords themselves live in a separate\nregistry file so this one can stay committed.",
+                    "properties": {
+                        "iterations": {
+                            "description": "PBKDF2 iterations. Defaults to 250000.",
+                            "type": "number"
+                        },
+                        "mode": {
+                            "$ref": "#/definitions/ProtectMode",
+                            "description": "Defaults to \"encrypt\"."
+                        },
+                        "passwordsFile": {
+                            "description": "Registry location, relative to the book root. Defaults to \"passwords.json\".",
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "qrcode": {
+                    "type": "boolean"
+                },
+                "repo": {
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "url": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "url"
+                            ],
+                            "type": "object"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
+                },
+                "scripts": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "search": {
+                    "type": "boolean"
+                },
+                "styles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "toc": {
+                    "type": "boolean"
+                },
+                "trailingSlash": {
+                    "type": "boolean"
+                },
+                "translations": {
+                    "$ref": "#/definitions/Partial%3CRecord%3CLanguage%2CPartial%3CHyperbookJson%3E%3E%3E",
+                    "description": "Settings that differ in a language, merged over the others when that\nlanguage is built: `{ \"de\": { \"name\": \"…\", \"links\": [...] } }`."
+                },
+                "typst": {
+                    "description": "Typst documents (`.typ`) built into PDFs, for `::pdf`.",
+                    "properties": {
+                        "fontPath": {
+                            "description": "A folder in the book with fonts for its Typst documents.",
+                            "type": "string"
+                        },
+                        "packagePath": {
+                            "description": "A folder in the book with Typst packages, laid out as\n`<namespace>/<name>/<version>/` (`local/…` for `@local` imports, and\n`preview/…` for Typst Universe packages the book carries).",
+                            "type": "string"
+                        },
+                        "version": {
+                            "description": "The Typst version the book is built with, one of those this Hyperbook\nsupports (0.15.0 and newer). Without it the newest supported version is\nused, with a warning.",
+                            "type": "string"
+                        }
+                    },
+                    "type": "object"
+                },
+                "version": {
+                    "description": "Controls how the Hyperbook version is displayed.\n- \"text\": Shows version below the \"Powered by Hyperbook\" label.\n- \"tooltip\": Shows version on hover of the \"Powered by Hyperbook\" label.\n- \"console\": Outputs version as ASCII art in the browser console (default).",
+                    "enum": [
+                        "console",
+                        "text",
+                        "tooltip"
+                    ],
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "Partial<Record<Language,Partial<HyperbookJson>>>": {
+            "properties": {
+                "de": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "en": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "es": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "fr": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "it": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "nl": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                },
+                "pt": {
+                    "$ref": "#/definitions/Partial%3CHyperbookJson%3E"
+                }
+            },
+            "type": "object"
         },
         "ProtectMode": {
             "description": "How protected content is stored in the built HTML.\n\n- \"encrypt\": AES-256-GCM, key derived from the password with PBKDF2. The\n  plaintext never leaves the build. Needs `crypto.subtle`, which browsers\n  only expose in secure contexts (https or localhost).\n- \"obfuscate\": the legacy behaviour — content and password both ship in the\n  page. Provides no protection, but works from `file://`.",
@@ -179,6 +711,10 @@
         },
         "description": {
             "type": "string"
+        },
+        "detectLanguage": {
+            "description": "With several `languages`: whether a page in the source language sends a\nreader on to the same page in the language their browser prefers, unless\nthey chose a language with the language menu before. Default true.",
+            "type": "boolean"
         },
         "elements": {
             "properties": {
@@ -338,6 +874,10 @@
                         }
                     ]
                 },
+                "mathfield": {
+                    "$ref": "#/definitions/ElementAssetConfig",
+                    "description": "The math fields of a multievent: MathLive and the Compute Engine."
+                },
                 "onlineide": {
                     "allOf": [
                         {
@@ -459,6 +999,13 @@
         "language": {
             "$ref": "#/definitions/Language"
         },
+        "languages": {
+            "description": "Builds the book in several languages, the first one being the source.\nA translation sits next to its source page with the language before the\nextension (`setup.de.md` next to `setup.md`, `api.de.md.json` next to\n`api.md.json`): its frontmatter (or data) is merged over the source's and\nits text replaces it. Pages without a translation show the source text.\nEvery language but the first is served below its code (`/de/setup`).",
+            "items": {
+                "$ref": "#/definitions/Language"
+            },
+            "type": "array"
+        },
         "license": {
             "type": "string"
         },
@@ -540,6 +1087,10 @@
         },
         "trailingSlash": {
             "type": "boolean"
+        },
+        "translations": {
+            "$ref": "#/definitions/Partial%3CRecord%3CLanguage%2CPartial%3CHyperbookJson%3E%3E%3E",
+            "description": "Settings that differ in a language, merged over the others when that\nlanguage is built: `{ \"de\": { \"name\": \"…\", \"links\": [...] } }`."
         },
         "typst": {
             "description": "Typst documents (`.typ`) built into PDFs, for `::pdf`.",

@@ -11,6 +11,7 @@ import {
   VFileGlossary,
   getPasswords,
   excludeMatcherFor,
+  languagesOf,
 } from "@hyperbook/fs";
 import {
   clearCollectedPasswords,
@@ -372,7 +373,12 @@ export class IncrementalBuilder {
     // should list, so the collected report never survives a change.
     clearCollectedPasswords(this.root);
 
-    if (!this.initialized || this.rootProject.type !== "book") {
+    // A book in several languages is built once per language; rebuilding a
+    // page here would only reach one of them, so it is rebuilt as a whole.
+    const multilingual =
+      this.rootProject.type === "book" &&
+      languagesOf(await hyperbook.getJson(this.root)).length > 0;
+    if (!this.initialized || this.rootProject.type !== "book" || multilingual) {
       // Fall back to full rebuild for libraries or uninitialized state
       await this.fullRebuild();
       await this.refreshCaches();

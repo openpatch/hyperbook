@@ -16,6 +16,18 @@ export {
 
 export { registerBasicHelpers } from "./handlebars";
 
+export {
+  withLanguage,
+  languagesOf,
+  currentLanguage,
+  languageFromEnv,
+  languageBasePath,
+  languageDir,
+  translationOf,
+  localizeJson,
+  deepMerge,
+} from "./language";
+
 export { readJsonFile, JsonParseError } from "./json";
 export { copy } from "./copy";
 export { excludeMatcher, excludeMatcherFor, globToRegExp } from "./exclude";

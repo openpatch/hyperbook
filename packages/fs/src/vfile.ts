@@ -7,7 +7,16 @@ import {
   Glossary,
   HyperbookFrontmatter,
   HyperbookJson,
+  Language,
+  TranslationStatus,
 } from "@hyperbook/types";
+import {
+  currentLanguage,
+  deepMerge,
+  languagesOf,
+  localizeJson,
+  translationOf,
+} from "./language";
 import yaml from "yaml";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { directive } from "micromark-extension-directive";
@@ -32,8 +41,8 @@ export const getJson = async (root: string): Promise<HyperbookJson> => {
     jsonSources.set(file, cached);
   }
   // Parsed per call, like an uncached read: what callers do to the object
-  // stays their own.
-  return JSON.parse(cached.source);
+  // stays their own. In the language being read (see language.ts).
+  return localizeJson(JSON.parse(cached.source));
 };
 
 export type VFileBase = {
@@ -48,6 +57,19 @@ export type VFileBase = {
   };
   name: string;
   extension: string;
+  /**
+   * In a book with several languages: where the page's text comes from in the
+   * language being read, and the translation file merged over the page.
+   */
+  translation?: VFileTranslation;
+};
+
+export type VFileTranslation = {
+  status: TranslationStatus;
+  /** The translation file (`setup.de.md`), when there is one. */
+  absolute?: string;
+  /** The source page's name: the navigation is sorted by it in every language. */
+  sourceName?: string;
 };
 
 export type VFileArchive = VFileBase & {
@@ -65,6 +87,47 @@ export const pageExtensions = [
 // this function checks if a file has a page extension. It also does work for two points like ".md.json", ".md.yml" or ".md.hbs" in the extension name, which path.extname does not.
 function hasPageExtension(file: string): boolean {
   return pageExtensions.some((ext) => file.endsWith(ext));
+}
+
+/** The book's languages and the one it is read in now (see language.ts). */
+async function readingLanguage(
+  root: string,
+): Promise<{ languages: Language[]; language: Language | undefined }> {
+  const json = await getJson(root).catch(() => ({}) as HyperbookJson);
+  return { languages: languagesOf(json), language: currentLanguage(json) };
+}
+
+/**
+ * A page of a book with several languages, as the scan finds it: null for a
+ * translation file (`setup.de.md`), which is not a page of its own, else the
+ * translation to merge over the page in the language being read, if any.
+ */
+function translationFor(
+  directory: string,
+  names: Set<string>,
+  name: string,
+  ext: string,
+  reading: { languages: Language[]; language: Language | undefined },
+): { absolute?: string } | null {
+  const { languages, language } = reading;
+  if (languages.length === 0) return {};
+  if (translationOf(name, languages)) return null;
+  if (!language || language === languages[0]) return {};
+  const file = `${name}.${language}${ext}`;
+  return names.has(file) ? { absolute: path.join(directory, file) } : {};
+}
+
+/** What a page's text is in the language being read, once its data is known. */
+function translationStatus(
+  translation: { absolute?: string },
+  data: HyperbookFrontmatter,
+  reading: { languages: Language[]; language: Language | undefined },
+): TranslationStatus | undefined {
+  const { languages, language } = reading;
+  if (languages.length === 0) return undefined;
+  if (!language || language === languages[0]) return "source";
+  if (translation.absolute) return "translated";
+  return data.translate === false ? "untranslated" : "missing";
 }
 
 export type VFileGlossary = VFileBase & {
@@ -219,12 +282,14 @@ async function getDirectoryArchives(root: string): Promise<VDirectoryArchive> {
 }
 
 async function getDirectoryBook(root: string): Promise<VDirectoryBook> {
+  const reading = await readingLanguage(root);
   async function getTree(directory: VDirectoryBook): Promise<VDirectoryBook> {
     // Dirents tell directories from files without a stat of every entry;
     // only a symlink needs one, to see what it points at.
     const files = await fs
       .readdir(path.join(directory.path.absolute), { withFileTypes: true })
       .catch(() => [] as Dirent[]);
+    const names = new Set(files.map((entry) => entry.name));
     for (const entry of files) {
       const file = entry.name;
       const stat =
@@ -260,6 +325,16 @@ async function getDirectoryBook(root: string): Promise<VDirectoryBook> {
         if (!hasPageExtension(file)) {
           continue;
         }
+        const translation = translationFor(
+          directory.path.absolute,
+          names,
+          name,
+          ext,
+          reading,
+        );
+        if (!translation) {
+          continue; // a translation, merged into its page
+        }
         let vfileBase: VFileBase = {
           folder: "book",
           path: {
@@ -272,8 +347,24 @@ async function getDirectoryBook(root: string): Promise<VDirectoryBook> {
           extension: ext,
           name,
           root,
+          ...(translation.absolute
+            ? {
+                translation: {
+                  status: "translated" as const,
+                  absolute: translation.absolute,
+                },
+              }
+            : {}),
         };
         const markdown = await getMarkdown(vfileBase);
+        const status = translationStatus(translation, markdown.data, reading);
+        if (status) {
+          vfileBase.translation = {
+            status,
+            absolute: translation.absolute,
+            sourceName: name,
+          };
+        }
         let vfile: VFileBook = {
           ...vfileBase,
           path: {
@@ -318,6 +409,7 @@ async function getDirectoryBook(root: string): Promise<VDirectoryBook> {
 }
 
 async function getDirectoryGlossary(root: string): Promise<VDirectoryGlossary> {
+  const reading = await readingLanguage(root);
   const bookFiles: VFileBook[] = (await listForFolder(root, "book")) as any;
   async function getTree(
     directory: VDirectoryGlossary,
@@ -327,6 +419,7 @@ async function getDirectoryGlossary(root: string): Promise<VDirectoryGlossary> {
     const files = await fs
       .readdir(path.join(directory.path.absolute), { withFileTypes: true })
       .catch(() => [] as Dirent[]);
+    const names = new Set(files.map((entry) => entry.name));
     for (const entry of files) {
       const file = entry.name;
       const stat =
@@ -356,6 +449,16 @@ async function getDirectoryGlossary(root: string): Promise<VDirectoryGlossary> {
         if (!hasPageExtension(file)) {
           continue;
         }
+        const translation = translationFor(
+          directory.path.absolute,
+          names,
+          name,
+          ext,
+          reading,
+        );
+        if (!translation) {
+          continue; // a translation, merged into its term
+        }
         let vfilebase: VFileBase = {
           folder: "glossary",
           path: {
@@ -368,12 +471,29 @@ async function getDirectoryGlossary(root: string): Promise<VDirectoryGlossary> {
           name,
           root,
           extension: ext,
+          ...(translation.absolute
+            ? {
+                translation: {
+                  status: "translated" as const,
+                  absolute: translation.absolute,
+                },
+              }
+            : {}),
         };
+        const markdown = await getMarkdown(vfilebase);
+        const status = translationStatus(translation, markdown.data, reading);
+        if (status) {
+          vfilebase.translation = {
+            status,
+            absolute: translation.absolute,
+            sourceName: name,
+          };
+        }
         let vfile: VFileGlossary = {
           ...vfilebase,
           folder: "glossary",
           extension: ext as (typeof pageExtensions)[number],
-          markdown: await getMarkdown(vfilebase),
+          markdown,
           references: [],
         };
         let href = "/glossary";
@@ -681,6 +801,17 @@ export async function get(
   return file;
 }
 
+/**
+ * The persisted listings of a language other than the source carry its code,
+ * so the languages of a book do not read each other's: `vfiles.de.json`.
+ */
+async function cacheSuffix(root: string): Promise<string> {
+  const { languages, language } = await readingLanguage(root);
+  return languages.length > 0 && language && language !== languages[0]
+    ? `.${language}`
+    : "";
+}
+
 export async function getDirectory(
   root: string,
   folder: "book",
@@ -713,7 +844,10 @@ export async function getDirectory(
   root: string,
   folder: VDirectory["folder"],
 ): Promise<VDirectory> {
-  const cache = path.join(root, `vdirectory.${folder}.json`);
+  const cache = path.join(
+    root,
+    `vdirectory.${folder}${await cacheSuffix(root)}.json`,
+  );
   if (process.env.HYPERBOOK_CACHE && fsD.existsSync(cache)) {
     return JSON.parse(fsD.readFileSync(cache, "utf8"));
   }
@@ -825,7 +959,7 @@ const COPIED_FOLDERS: ReadonlySet<string> = new Set([
 ]);
 
 export const list = async (root: string): Promise<VFile[]> => {
-  const cache = path.join(root, "vfiles.json");
+  const cache = path.join(root, `vfiles${await cacheSuffix(root)}.json`);
   if (process.env.HYPERBOOK_CACHE && fsD.existsSync(cache)) {
     return JSON.parse(fsD.readFileSync(cache, "utf8"));
   }
@@ -839,16 +973,15 @@ export const list = async (root: string): Promise<VFile[]> => {
 };
 
 export const clean = async (root: string): Promise<void> => {
-  const cache = path.join(root, "vfiles.json");
-  if (fsD.existsSync(cache)) {
-    fsD.rmSync(cache);
-  }
-  folders.forEach((folder) => {
-    const cache = path.join(root, `vdirectory.${folder}.json`);
-    if (fsD.existsSync(cache)) {
-      fsD.rmSync(cache);
+  // Every language's listings: vfiles.json, vfiles.de.json, vdirectory.book.json …
+  const listing = new RegExp(
+    `^(vfiles|vdirectory\\.(${folders.join("|")}))(\\.[a-z]{2,3})?\\.json$`,
+  );
+  for (const file of fsD.existsSync(root) ? fsD.readdirSync(root) : []) {
+    if (listing.test(file)) {
+      fsD.rmSync(path.join(root, file));
     }
-  });
+  }
 };
 
 /**
@@ -859,11 +992,14 @@ export const clean = async (root: string): Promise<void> => {
  * rebuilding the listings. Catches edits made while no watcher was running.
  */
 export const isCacheFresh = async (root: string): Promise<boolean> => {
+  const suffix = await cacheSuffix(root);
   const cacheFiles = [
-    path.join(root, "vfiles.json"),
-    ...folders.map((folder) => path.join(root, `vdirectory.${folder}.json`)),
+    path.join(root, `vfiles${suffix}.json`),
+    ...folders.map((folder) =>
+      path.join(root, `vdirectory.${folder}${suffix}.json`),
+    ),
   ].filter((file) => fsD.existsSync(file));
-  if (!cacheFiles.includes(path.join(root, "vfiles.json"))) return false;
+  if (!cacheFiles.includes(path.join(root, `vfiles${suffix}.json`))) return false;
 
   let cachedAt = Infinity;
   for (const file of cacheFiles) {
@@ -1097,6 +1233,80 @@ export function maskCode(content: string): {
   };
 }
 
+type RuntimeOptions = {
+  helpers: Record<string, (...args: any[]) => unknown>;
+  data: Record<string, unknown>;
+};
+
+/**
+ * `name.<language><extension>` in `folder` when there is one, else
+ * `name<extension>`: a template or snippet of a language's own.
+ */
+async function localized(
+  folder: string,
+  name: string,
+  extension: string,
+  language: Language | undefined,
+): Promise<string> {
+  if (language) {
+    const own = path.join(folder, `${name}.${language}${extension}`);
+    if (await fs.stat(own).then((s) => s.isFile(), () => false)) {
+      return own;
+    }
+  }
+  return path.join(folder, name + extension);
+}
+
+/**
+ * The words templates use, for the `t` helper: `templates/strings.json`, with
+ * `templates/strings.<language>.json` over it. Both are optional.
+ */
+async function templateStrings(
+  root: string,
+  language: Language | undefined,
+  addDependency: (absolute: string) => void,
+): Promise<Record<string, string>> {
+  const read = async (absolute: string): Promise<Record<string, string>> => {
+    const source = await fs.readFile(absolute, "utf8").catch(() => null);
+    if (source === null) return {};
+    addDependency(absolute);
+    try {
+      return JSON.parse(source);
+    } catch (e) {
+      throw new Error(`${absolute} is not valid JSON: ${(e as Error).message}`);
+    }
+  };
+  const folder = path.join(root, "templates");
+  const strings = await read(path.join(folder, "strings.json"));
+  if (!language) return strings;
+  return { ...strings, ...(await read(path.join(folder, `strings.${language}.json`))) };
+}
+
+/**
+ * `{{t "key"}}`: the word for `key` in the language being read, the key itself
+ * when there is none. `{{t "greeting" name=user}}` fills `{name}` in it.
+ */
+function makeTranslate(strings: Record<string, string>) {
+  return (key: unknown, options?: { hash?: Record<string, unknown> }) => {
+    const text = typeof key === "string" ? (strings[key] ?? key) : "";
+    const hash = options?.hash || {};
+    return text.replace(/\{(\w+)\}/g, (match, name) =>
+      name in hash ? String(hash[name]) : match,
+    );
+  };
+}
+
+/** A data page's (or its translation's) data: yml or json. */
+async function readData(absolute: string, extension: string): Promise<any> {
+  const source = await fs.readFile(absolute).then((f) => f.toString());
+  if (extension === ".md.yml") return yaml.parse(source) ?? {};
+  try {
+    return JSON.parse(source);
+  } catch {
+    return {};
+  }
+}
+
 export const getMarkdown = async (
   file: VFileBase,
 ): Promise<VFileBook["markdown"]> => {
@@ -1108,10 +1318,20 @@ export const getMarkdown = async (
 
   registerHelpers(handlebars, { file });
 
+  // The language the page is read in: a page of a book with several languages
+  // is cached once per language, with its translation among its dependencies.
+  const reading = await readingLanguage(file.root);
+  const language = reading.language;
+  const translation = file.translation?.absolute;
+  const cacheKey =
+    reading.languages.length > 0
+      ? `${file.path.absolute}#${language}${translation ? "+translation" : ""}`
+      : file.path.absolute;
+
   // The page, statted: an unchanged page with unchanged dependencies is not
   // read again. Like a fresh parse, the caller gets its own copy.
   const stat = await fs.stat(file.path.absolute);
-  const cached = markdownCache.get(file.path.absolute);
+  const cached = markdownCache.get(cacheKey);
   if (
     cached &&
     cached.mtimeMs === stat.mtimeMs &&
@@ -1131,55 +1351,64 @@ export const getMarkdown = async (
   const dependencies: string[] = [];
   const addDependency = (absolute: string) =>
     dependencies.push(path.relative(file.root, absolute));
+  if (translation) addDependency(translation);
+
+  // What every template, page template and snippet of the page renders with:
+  // `{{t "key"}}` and `{{@language}}`. Passed per call rather than registered,
+  // so pages read in different languages at the same time do not mix them.
+  const runtime: RuntimeOptions = {
+    helpers: {
+      t: makeTranslate(
+        await templateStrings(file.root, language, addDependency),
+      ),
+    },
+    data: { language },
+  };
+
+  /** Renders a data file (yml or json) through the template it names. */
+  const renderData = async (j: any, source: string): Promise<string> => {
+    if (!j.template) {
+      console.log(
+        `${file.extension === ".md.yml" ? "Yaml" : "JSON"} files need a template. You need to define a template property in your ${file.extension === ".md.yml" ? "yaml" : "json"} file: ${source}`,
+      );
+      return "";
+    }
+    const templatePath = await localized(
+      path.join(file.root, "templates"),
+      j.template,
+      ".md.hbs",
+      language,
+    );
+    addDependency(templatePath);
+    const templateSource = await fs.readFile(templatePath);
+    return handlebars.compile(templateSource.toString())(j, runtime);
+  };
 
   let markdown = "";
-  if (file.extension === ".md.yml") {
-    const j = await fs
-      .readFile(file.path.absolute)
-      .then((f) => yaml.parse(f.toString()));
-    if (!j.template) {
-      console.log(
-        `Yaml files need a template. You need to define a template property in your yaml file: ${file.path.absolute}`,
-      );
-    } else {
-      const templatePath = path.join(
-        file.root,
-        "templates",
-        j.template + ".md.hbs",
-      );
-      addDependency(templatePath);
-      const templateSource = await fs.readFile(templatePath);
-      const template = handlebars.compile(templateSource.toString());
-      markdown = template(j);
+  // The translation's text, when it replaces the page's (all but data files).
+  let translated: string | undefined;
+  if (file.extension === ".md.yml" || file.extension === ".md.json") {
+    // A translation's data is merged over the page's before the template
+    // runs: what it does not say (template, permaid, examples) stays the page's.
+    let j = await readData(file.path.absolute, file.extension);
+    if (translation) {
+      j = deepMerge(j, await readData(translation, file.extension));
     }
-  } else if (file.extension === ".md.json") {
-    const j = await fs
-      .readFile(file.path.absolute)
-      .then((f) => JSON.parse(f.toString()))
-      .catch(() => ({}));
-    if (!j.template) {
-      console.log(
-        `JSON files need a template. You need to define a template property in your json file: ${file.path.absolute}`,
-      );
-    } else {
-      const templatePath = path.join(
-        file.root,
-        "templates",
-        j.template + ".md.hbs",
-      );
-      addDependency(templatePath);
-      const templateSource = await fs.readFile(templatePath);
-      const template = handlebars.compile(templateSource.toString());
-      markdown = template(j);
-    }
+    markdown = await renderData(j, file.path.absolute);
   } else if (file.extension === ".md") {
     markdown = await fs.readFile(file.path.absolute).then((f) => f.toString());
+    if (translation) {
+      translated = await fs.readFile(translation).then((f) => f.toString());
+    }
   } else if (file.extension === ".md.hbs") {
-    const templateString = await fs
-      .readFile(file.path.absolute)
-      .then((f) => f.toString());
-    const template = handlebars.compile(templateString);
-    markdown = template({});
+    const render = (absolute: string) =>
+      fs
+        .readFile(absolute)
+        .then((f) => handlebars.compile(f.toString())({}, runtime));
+    markdown = await render(file.path.absolute);
+    if (translation) {
+      translated = await render(translation);
+    }
   } else {
     console.log(
       `Unsupported file extension ${file.extension}. Only .md, .md.yml, .md.json and .md.hbs files are supported.`,
@@ -1190,6 +1419,17 @@ export const getMarkdown = async (
     file.path.absolute,
     file.extension === ".md",
   );
+  if (translation && translated !== undefined) {
+    // The translation's frontmatter over the page's, its text instead of the
+    // page's: a translated page keeps the page's index, permaid and scripts.
+    const parsed = parseFrontmatter(
+      translated,
+      translation,
+      file.extension === ".md",
+    );
+    data = deepMerge(data, parsed.data);
+    content = parsed.content;
+  }
   // apply Snippets, leaving code alone
   const code = maskCode(content);
   content = code.masked;
@@ -1202,7 +1442,12 @@ export const getMarkdown = async (
   for (const snippet of snippets) {
     const dots = snippet[2];
     const snippetId = snippet[3];
-    const snippetPath = path.join(file.root, "snippets", snippetId + ".md.hbs");
+    const snippetPath = await localized(
+      path.join(file.root, "snippets"),
+      snippetId,
+      ".md.hbs",
+      language,
+    );
     addDependency(snippetPath);
     const snippetFile = await fs.readFile(snippetPath, { encoding: "utf8" });
     const template = handlebars.compile(snippetFile);
@@ -1240,11 +1485,11 @@ export const getMarkdown = async (
         vars["content"] = m[1];
         // A replacer function inserts the result literally. A replacement
         // string would expand $`, $&, $' and $$ inside the snippet.
-        const rendered = template(vars);
+        const rendered = template(vars, runtime);
         content = content.replace(m[0], () => rendered);
       }
     } else {
-      const rendered = template(vars);
+      const rendered = template(vars, runtime);
       content = content.replace(snippet[0], () => rendered);
     }
   }
@@ -1270,7 +1515,7 @@ export const getMarkdown = async (
     dependencies,
     data: { ...data } as HyperbookFrontmatter,
   };
-  markdownCache.set(file.path.absolute, {
+  markdownCache.set(cacheKey, {
     mtimeMs: stat.mtimeMs,
     size: stat.size,
     dependencies: dependencyStats,
