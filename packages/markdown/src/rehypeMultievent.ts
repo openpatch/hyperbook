@@ -447,7 +447,7 @@ const buildMarker = (
                 "td",
                 {
                   class: "multieventBlende",
-                  onclick: "multievent.blende(this.id)",
+                  onclick: "multievent.blende(this)",
                   style: "cursor:pointer;",
                   valign: "top",
                 },

@@ -1693,13 +1693,15 @@ var multievent = {
   },
   gesamtwertung: [],
   gewertet: [],
-  blende: function (BlID) {
-    var Auge = document.getElementById(BlID);
-    if (Auge.nextSibling.style.display == "table-cell") {
-      Auge.nextSibling.style.display = "none";
-    } else {
-      Auge.nextSibling.style.display = "table-cell";
-    }
+  blende: function (Auge) {
+    // Pages built before the element was passed hand over its id.
+    if (typeof Auge === "string") Auge = document.getElementById(Auge);
+    // The element, not nextSibling: formatted HTML puts whitespace between
+    // the two cells.
+    var Inhalt = Auge && Auge.nextElementSibling;
+    if (!Inhalt) return;
+    Inhalt.style.display =
+      Inhalt.style.display == "table-cell" ? "none" : "table-cell";
   },
   suAn: function () {
     multievent.suAnAus = 1;
