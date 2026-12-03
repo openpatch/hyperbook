@@ -445,6 +445,8 @@ Syntax: {w{ (small w)
 
 Result: Word search (The vertical bar | separates the cells. The double tilde ~~ separates the rows. Uppercase letters - correct; lowercase letters - incorrect.)
 
+Letters are marked by tapping them or by dragging across them, with a mouse, a finger or a pen; a drag marks or unmarks every letter it passes, depending on the first one. Letters can also be marked with Tab and Space. On evaluation, letters marked right are locked and letters marked wrong are shown as wrong.
+
 ```md
 :::multievent
 {w{
@@ -470,6 +472,8 @@ Solve the crossword puzzle.
 Syntax: {W{ (capital W)
 
 Result: Crossword puzzle (The vertical bar | separates the cells. The double tilde ~~ separates the rows.)
+
+Typing fills a cell and moves on along the word, which is highlighted. The arrow keys move between cells, Backspace goes back, and clicking the cell in focus again switches between across and down.
 
 ```md
 :::multievent

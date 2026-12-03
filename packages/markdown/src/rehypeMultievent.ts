@@ -339,11 +339,6 @@ const buildMarker = (
         "button",
         {
           class: "butAnAus",
-          // the declaration order of the old pass, which differed for `{k{!…}}`
-          style:
-            kind === "k" && correct
-              ? "border:1px solid silver;text-align:center;border-radius:3px;font-size:1em;font-weight:bold;"
-              : "border:1px solid silver;border-radius:3px;text-align:center;font-size:1em;font-weight:bold;",
           onclick: "multievent.butAnAus(this.id)",
           value: correct ? "1" : "0",
           "data-gruppe": gruppe + (kind === "k" ? "a" : "b"),
@@ -507,7 +502,6 @@ const buildMarker = (
                 {
                   valign: "middle",
                   align: "center",
-                  style: "min-width:10em;font-family:sans-serif;",
                   class: "MulEvHaManTd",
                 },
                 [
@@ -525,8 +519,6 @@ const buildMarker = (
                   "span",
                   {
                     class: "MulEvHaManFehl",
-                    style:
-                      "text-decoration:line-through;color:#e00;font-size:smaller;font-family:sans-serif;",
                   },
                   [text(" ")],
                 ),
@@ -543,8 +535,6 @@ const buildMarker = (
                   "data-BuchstSind": "",
                   "data-Fehler": "1",
                   "data-BegriffeSind": "",
-                  style:
-                    "text-align:center;font-size:1em;width:2.4em;font-family:sans-serif;padding:2px;border:1px solid #999;border-radius:3px;background-color:#eee;",
                 }),
               ]),
             ]),

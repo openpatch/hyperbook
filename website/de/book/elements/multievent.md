@@ -450,6 +450,8 @@ Syntax: {w{ (kleines w)
 
 Ergebnis: Suchsel (Der senkrechte Strich | trennt die Zellen. Die doppelte Tilde ~~ die Zeilen. Großbuchstaben - richtig; Kleinbuchstaben - falsch)
 
+Buchstaben werden durch Antippen oder Darüberziehen markiert, mit Maus, Finger oder Stift; ein Ziehen markiert oder entfernt die Markierung bei jedem überstrichenen Buchstaben, je nach dem ersten. Mit Tab und Leertaste geht es auch per Tastatur. Bei der Auswertung werden richtig markierte Buchstaben gesperrt und falsch markierte als falsch angezeigt.
+
 ```md
 :::multievent
 {w{
@@ -475,6 +477,8 @@ Löse das Kreuzworträtsel.
 Syntax: {W{ (großes W)
 
 Ergebnis: Kreuzworträtsel(Der senkrechte Strich | trennt die Zellen. Die doppelte Tilde ~~ die Zeilen.)
+
+Ein getippter Buchstabe füllt die Zelle und springt im Wort weiter; das Wort wird hervorgehoben. Mit den Pfeiltasten geht es von Zelle zu Zelle, die Rücktaste geht zurück, und ein erneuter Klick auf die aktive Zelle wechselt zwischen waagerecht und senkrecht.
 
 ```md
 :::multievent

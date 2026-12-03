@@ -262,6 +262,7 @@ var multievent = {
           backgroundColor: inputs[i].style.backgroundColor,
           backgroundImage: inputs[i].style.backgroundImage,
           backgroundSize: inputs[i].style.backgroundSize,
+          borderColor: inputs[i].style.borderColor,
           color: inputs[i].style.color
         },
         parentStyle: inputs[i].parentNode ? {
@@ -305,6 +306,7 @@ var multievent = {
         markiert: suchButtons[i].getAttribute("data-markiert"),
         gewertet: suchButtons[i].getAttribute("data-gewertet"),
         spielAus: suchButtons[i].getAttribute("data-spielAus"),
+        falsch: suchButtons[i].getAttribute("data-falsch"),
         style: {
           backgroundColor: suchButtons[i].style.backgroundColor,
           fontWeight: suchButtons[i].style.fontWeight,
@@ -396,6 +398,7 @@ var multievent = {
           backgroundColor: selects[i].style.backgroundColor,
           backgroundImage: selects[i].style.backgroundImage,
           backgroundSize: selects[i].style.backgroundSize,
+          borderColor: selects[i].style.borderColor,
           color: selects[i].style.color
         }
       });
@@ -409,6 +412,7 @@ var multievent = {
           backgroundColor: mathFields[i].style.backgroundColor,
           backgroundImage: mathFields[i].style.backgroundImage,
           backgroundSize: mathFields[i].style.backgroundSize,
+          borderColor: mathFields[i].style.borderColor,
           color: mathFields[i].style.color
         }
       });
@@ -470,6 +474,7 @@ var multievent = {
             if (state.inputs[i].style.backgroundColor) inputs[i].style.backgroundColor = state.inputs[i].style.backgroundColor;
             if (state.inputs[i].style.backgroundImage) inputs[i].style.backgroundImage = state.inputs[i].style.backgroundImage;
             if (state.inputs[i].style.backgroundSize) inputs[i].style.backgroundSize = state.inputs[i].style.backgroundSize;
+            if (state.inputs[i].style.borderColor) inputs[i].style.borderColor = state.inputs[i].style.borderColor;
             if (state.inputs[i].style.color) inputs[i].style.color = state.inputs[i].style.color;
           }
           
@@ -538,6 +543,7 @@ var multievent = {
             if (state.selects[i].style.backgroundColor) selects[i].style.backgroundColor = state.selects[i].style.backgroundColor;
             if (state.selects[i].style.backgroundImage) selects[i].style.backgroundImage = state.selects[i].style.backgroundImage;
             if (state.selects[i].style.backgroundSize) selects[i].style.backgroundSize = state.selects[i].style.backgroundSize;
+            if (state.selects[i].style.borderColor) selects[i].style.borderColor = state.selects[i].style.borderColor;
             if (state.selects[i].style.color) selects[i].style.color = state.selects[i].style.color;
           }
         }
@@ -556,6 +562,7 @@ var multievent = {
             if (state.mathFields[i].style.backgroundColor) mathFields[i].style.backgroundColor = state.mathFields[i].style.backgroundColor;
             if (state.mathFields[i].style.backgroundImage) mathFields[i].style.backgroundImage = state.mathFields[i].style.backgroundImage;
             if (state.mathFields[i].style.backgroundSize) mathFields[i].style.backgroundSize = state.mathFields[i].style.backgroundSize;
+            if (state.mathFields[i].style.borderColor) mathFields[i].style.borderColor = state.mathFields[i].style.borderColor;
             if (state.mathFields[i].style.color) mathFields[i].style.color = state.mathFields[i].style.color;
           }
         }
@@ -580,15 +587,10 @@ var multievent = {
             suchButtons[i].setAttribute("data-markiert", state.suchButtons[i].markiert);
             suchButtons[i].setAttribute("data-gewertet", state.suchButtons[i].gewertet);
             suchButtons[i].setAttribute("data-spielAus", state.suchButtons[i].spielAus);
+            if (state.suchButtons[i].falsch == "1") suchButtons[i].setAttribute("data-falsch", "1");
             
             // Restore word search button styles
             if (state.suchButtons[i].style) {
-              if (state.suchButtons[i].style.backgroundColor) suchButtons[i].style.backgroundColor = state.suchButtons[i].style.backgroundColor;
-              if (state.suchButtons[i].style.fontWeight) suchButtons[i].style.fontWeight = state.suchButtons[i].style.fontWeight;
-              if (state.suchButtons[i].style.border) suchButtons[i].style.border = state.suchButtons[i].style.border;
-              if (state.suchButtons[i].style.outline) suchButtons[i].style.outline = state.suchButtons[i].style.outline;
-              if (state.suchButtons[i].style.outlineOffset) suchButtons[i].style.outlineOffset = state.suchButtons[i].style.outlineOffset;
-              if (state.suchButtons[i].style.borderRadius) suchButtons[i].style.borderRadius = state.suchButtons[i].style.borderRadius;
             }
             
             // Restore parent styles
@@ -678,8 +680,8 @@ var multievent = {
 
     if (gewertet == 0) {
       if (markiert == "0") {
-        but.style.outline = "4px dotted green";
-        but.style.outlineOffset = "-3px";
+        but.style.outline = "2px solid var(--me-mark)";
+        but.style.outlineOffset = "1px";
         but.setAttribute("data-markiert", "1");
       } else {
         but.style.outline = "none";
@@ -699,8 +701,8 @@ var multievent = {
     document.getElementsByTagName("body")[0].style.fontFamily = "sans-serif";
     var Ergebnisse = document.createElement("div");
     Ergebnisse.id = "MultieventErgebnisse";
-    Ergebnisse.style =
-      "font-family:sans-serif;position:fixed; top:1em;right:1em;background-color:white;border:2px solid silver;text-align:center;padding:0.5em;border-radius:6px;display:none;z-index:1000;";
+    // Its look (book colours) comes from style.css.
+    Ergebnisse.style = "display:none;";
     var first = document.getElementsByTagName("body")[0].firstChild;
     document.getElementsByTagName("body")[0].insertBefore(Ergebnisse, first);
 
@@ -727,7 +729,7 @@ var multievent = {
       multievent.orig[clNr] +
       "<p id='MuEvAuswButP" +
       clNr +
-      "' align='center'><button id='MuEvAuswButB" +
+      "' class='multiEvButtons' align='center'><button class='multiEvBut' id='MuEvAuswButB" +
       clNr +
       "' onclick='multievent.Auswertung(\"" +
       clNr +
@@ -735,7 +737,7 @@ var multievent = {
       clNr +
       "'>0</small></button> <span id='MuEvNeuButP" +
       clNr +
-      "' align='center'><button onclick='multievent.los(" +
+      "' align='center'><button class='multiEvBut' onclick='multievent.los(" +
       clNr +
       ")' title='Neu'>&crarr;</button></span></p>";
     var Inp = SK[clNr].getElementsByTagName("input");
@@ -783,7 +785,7 @@ var multievent = {
       var BegrGem = BegrGemischt.join("|");
       var BegrAusg = "";
       for (var k = 0; k < BegrGemischt[0].length; k++) {
-        BegrAusg += "<span style='color:#555'>&diams;</span>";
+        BegrAusg += "<span class='MulEvRaute'>&diams;</span>";
       }
       MuEvHaMaA[j].innerHTML = "<strong>" + BegrAusg + "</strong>";
       MuEvHaMaI[j].setAttribute("data-MulEvHaMan", BegrGem);
@@ -819,20 +821,20 @@ var multievent = {
       var BuchstGrSuche = TdText.search(/[A-ZÄÖÜ]/);
       if (BuchstGrSuche != -1) {
         MuSuTd[j].innerHTML =
-          "<button class='MuEvSuBut' onmousedown='multievent.suAn(); multievent.suchselAnAus(this.id)' onmouseover='multievent.suchselAnAus(this.id)' id='SuchselButton_" +
+          "<button type='button' class='MuEvSuBut' id='SuchselButton_" +
           clNr +
           "_" +
           j +
-          "' data-richtig='1' data-markiert='0' data-gewertet='0' data-spielAus='0' data-move='1' style='width:1.8em;height:1.8em;font-size:1em;border:1px solid silver;border-radius:3px;padding:2px;'>" +
+          "' data-richtig='1' data-markiert='0' data-gewertet='0' data-spielAus='0' data-move='1'>" +
           TdText +
           "</button>";
       } else {
         MuSuTd[j].innerHTML =
-          "<button class='MuEvSuBut' onmousedown='multievent.suAn(); multievent.suchselAnAus(this.id)' onmouseover='multievent.suchselAnAus(this.id)' id='SuchselButton_" +
+          "<button type='button' class='MuEvSuBut' id='SuchselButton_" +
           clNr +
           "_" +
           j +
-          "' data-richtig='0' data-markiert='0' data-gewertet='0' data-spielAus='0' data-move='1' style='width:1.8em;height:1.8em;font-size:1em;border:1px solid silver;border-radius:3px;padding:2px;'>" +
+          "' data-richtig='0' data-markiert='0' data-gewertet='0' data-spielAus='0' data-move='1'>" +
           TdText.toUpperCase() +
           "</button>";
       }
@@ -870,7 +872,7 @@ var multievent = {
         var TdText = MuKwTd[k].textContent.trim();
         var BuchstSuche = TdText.search(/[a-zA-ZÄÖÜäöüß]/);
         if (BuchstSuche != -1) {
-          MuKwTd[k].style.backgroundColor = "white";
+          MuKwTd[k].classList.add("MultiKwrFeld");
           MuKwTd[k].innerHTML =
             "<input class='MultiKwrInp' data-Sprungmarke='" +
             clNr +
@@ -878,20 +880,13 @@ var multievent = {
             j +
             "-" +
             k +
-            "' onkeyup='multievent.tastensprung(\"" +
-            clNr +
-            "-" +
-            j +
-            "-" +
-            k +
-            "\",this.value)' data-wert='" +
+            "' data-wert='" +
             TdText +
-            "' data-style='loesungklein' maxlength='1' style='width:1.2em;font-size:1em;text-align:center;padding:2px;border:1px solid #999;border-radius:3px;'/>";
-          MuKwTd[k].style.border = "1px solid black";
+            "' data-style='loesungklein' autocomplete='off' autocorrect='off' autocapitalize='characters' spellcheck='false'/>";
         }
         var ZahlenSuche = TdText.search(/[0-9]/);
         if (ZahlenSuche != -1) {
-          MuKwTd[k].style.backgroundColor = "white";
+          MuKwTd[k].classList.add("MultiKwrNummer");
         }
       }
     }
@@ -1052,7 +1047,7 @@ var multievent = {
             }
           }
 
-          if (Inp[j].parentNode.className != "MultiKwrTd") {
+          if (!Inp[j].parentNode.classList.contains("MultiKwrTd")) {
             Inp[j].value = InpLoesGemWert;
           }
           Inp[j].setAttribute("data-gemischt", Inp[j].value);
@@ -1088,6 +1083,9 @@ var multievent = {
       MERa[j].id = "MERadio" + clNr + "" + j;
       MERaLa[j].setAttribute("for", "MERadio" + clNr + "" + j);
     }
+
+    multievent.suchselEinrichten(SK[clNr]);
+    multievent.kreuzwortEinrichten(SK[clNr]);
 
     SK[clNr].style.display = "block";
     SK[clNr].style.visibility = "visible";
@@ -1172,8 +1170,17 @@ var multievent = {
   auswerten: async function (classNr) {
     multievent.ErgAus();
     if (multievent.gewertet[classNr] == 0) {
+      // A wrong answer is marked with a light orange tint and faint
+      // diagonal stripes, so the answer given stays readable in light and
+      // dark books; fields also take an orange border. The colours are the
+      // --me-* variables of style.css.
+      var HgFarbe = "var(--me-wrong-bg)";
+      var HgStreifen = "var(--me-wrong-stripe)";
       var HgF =
-        "linear-gradient(90deg, transparent 50%, rgba(255,255,255,.8) 50%)";
+        "linear-gradient(135deg, " + HgStreifen + " 25%, transparent 25%, " +
+        "transparent 50%, " + HgStreifen + " 50%, " + HgStreifen + " 75%, " +
+        "transparent 75%)";
+      var RandF = "var(--me-wrong)";
       var F = 0;
 
       var But = document
@@ -1210,10 +1217,10 @@ var multievent = {
 
             if (ButGruppen[i] == Gruppe) {
               if (ButMarkiert == 1) {
-                But[j].style.backgroundColor = "#9f0";
+                But[j].style.backgroundColor = "var(--me-right-bg)";
                 But[j].style.backgroundImage = "none";
-                But[j].style.color = "black";
-                But[j].style.border = "1px solid silver";
+                But[j].style.border = "1px solid var(--me-right)";
+                But[j].style.outline = "none";
               } else {
                 if (Typ == 0) {
                   But[j].style.display = "none";
@@ -1251,13 +1258,15 @@ var multievent = {
         var S = Sel[i].style;
         if (WertIst == 1) {
           Sel[i].disabled = true;
-          Sel[i].style.backgroundColor = "#9f0";
+          S.backgroundColor = "var(--me-right-bg)";
           S.backgroundImage = "none";
-          Sel[i].style.color = "black";
+          S.borderColor = "var(--me-right)";
+          S.color = "";
         } else {
-          S.backgroundColor = "#f90";
+          S.backgroundColor = HgFarbe;
           S.backgroundImage = HgF;
           S.backgroundSize = "8px 8px";
+          S.borderColor = RandF;
           F++;
         }
       }
@@ -1276,16 +1285,14 @@ var multievent = {
         if (Inp[i].type == "radio") {
           iP.backgroundColor = "transparent";
           iP.backgroundImage = "none";
-          InpIS.color = "black";
           InpIS;
         }
 
         if (WertIst == 1 && Inp[i].type == "radio" && Inp[i].checked == true) {
           //richtig
           Inp[i].disabled = true;
-          iP.backgroundColor = "#9f0";
+          iP.backgroundColor = "var(--me-right-bg)";
           iP.backgroundImage = "none";
-          InpIS.color = "black";
 
           var checkName = Inp[i].getAttribute("name");
           for (var j = 0; j < Inp.length; j++) {
@@ -1295,10 +1302,9 @@ var multievent = {
           }
         }
         if (WertIst == 0 && Inp[i].type == "radio" && Inp[i].checked == true) {
-          iP.backgroundColor = "#f90";
+          iP.backgroundColor = HgFarbe;
           iP.backgroundImage = HgF;
           iP.backgroundSize = "8px 8px";
-          InpIS.color = "black";
           InpIS;
           F++;
         }
@@ -1392,8 +1398,7 @@ var multievent = {
                 var ChBoWertIst = Inp[j].value;
                 if (ChBoWertIst == 1) {
                   Inp[j].parentNode.style.backgroundImage = "none";
-                  Inp[j].parentNode.style.backgroundColor = "#9f0";
-                  Inp[j].style.color = "black";
+                  Inp[j].parentNode.style.backgroundColor = "var(--me-right-bg)";
                 }
                 Inp[j].disabled = true;
               }
@@ -1426,36 +1431,40 @@ var multievent = {
               wSA[j] = wSA[j].replace(/,/, ".");
               if (parseFloat(wSA[j]) == parseFloat(WertIst)) {
                 Inp[i].disabled = true;
-                InpIS.backgroundColor = "#9f0";
+                InpIS.backgroundColor = "var(--me-right-bg)";
                 InpIS.backgroundImage = "none";
-                InpIS.color = "black";
+                InpIS.borderColor = "var(--me-right)";
+                InpIS.color = "";
               }
             } else {
               if (InpStil == "klein" || InpStil == "loesungklein") {
                 if (wSA[j].toLowerCase() == WertIst.toLowerCase()) {
                   Inp[i].disabled = true;
                   Inp[i].value = wSA[j];
-                  InpIS.backgroundColor = "#9f0";
+                  InpIS.backgroundColor = "var(--me-right-bg)";
                   InpIS.backgroundImage = "none";
-                  InpIS.color = "black";
+                  InpIS.borderColor = "var(--me-right)";
+                  InpIS.color = "";
                 }
               }
 
               if (InpStil == "gross" || InpStil == "loesunggross") {
                 if (wSA[j] == WertIst) {
                   Inp[i].disabled = true;
-                  InpIS.backgroundColor = "#9f0";
+                  InpIS.backgroundColor = "var(--me-right-bg)";
                   InpIS.backgroundImage = "none";
-                  InpIS.color = "black";
+                  InpIS.borderColor = "var(--me-right)";
+                  InpIS.color = "";
                 }
               }
             }
           }
           if (Inp[i].disabled != true) {
-            InpIS.backgroundColor = "#f90";
+            InpIS.backgroundColor = HgFarbe;
             InpIS.backgroundImage = HgF;
             InpIS.backgroundSize = "8px 8px";
-            InpIS.color = "black";
+            InpIS.borderColor = RandF;
+            InpIS.color = "";
             F++;
           }
         }
@@ -1491,14 +1500,16 @@ var multievent = {
         var matheStil = MatheFeld[i].style;
         if (matheOk) {
           MatheFeld[i].readOnly = true;
-          matheStil.backgroundColor = "#9f0";
+          matheStil.backgroundColor = "var(--me-right-bg)";
           matheStil.backgroundImage = "none";
-          matheStil.color = "black";
+          matheStil.borderColor = "var(--me-right)";
+          matheStil.color = "";
         } else {
-          matheStil.backgroundColor = "#f90";
+          matheStil.backgroundColor = HgFarbe;
           matheStil.backgroundImage = HgF;
           matheStil.backgroundSize = "8px 8px";
-          matheStil.color = "black";
+          matheStil.borderColor = RandF;
+          matheStil.color = "";
           F++;
         }
       }
@@ -1512,53 +1523,29 @@ var multievent = {
         [classNr].getElementsByClassName("MultiEvSuchTable");
 
       for (var k = 0; k < SuchselTabelle.length; k++) {
-        var TabButton = SuchselTabelle[k].getElementsByTagName("button");
-        var SuchselFehler = 0;
+        // A letter marked right is locked, one marked wrong is shown as
+        // wrong (until it is unmarked); when every letter is right, the
+        // puzzle is over.
+        var TabButton = SuchselTabelle[k].getElementsByClassName("MuEvSuBut");
+        var offen = 0;
         for (var l = 0; l < TabButton.length; l++) {
           var markiertIst = TabButton[l].getAttribute("data-markiert");
           var richtig = TabButton[l].getAttribute("data-richtig");
-          if (richtig == 0 && markiertIst == 1) {
-            SuchselFehler = 1;
+          if (markiertIst == 1 && richtig == 1) {
+            TabButton[l].setAttribute("data-gewertet", "1");
+          }
+          if (markiertIst == 1 && richtig == 0) {
+            TabButton[l].setAttribute("data-falsch", "1");
+            offen++;
             F++;
           }
-          if (richtig == 1 && markiertIst == 0) {
+          if (markiertIst == 0 && richtig == 1) {
+            offen++;
             F++;
           }
         }
-
-        if (SuchselFehler == 0) {
+        if (offen == 0) {
           for (var l = 0; l < TabButton.length; l++) {
-            var markiertIst = TabButton[l].getAttribute("data-markiert");
-            var richtig = TabButton[l].getAttribute("data-richtig");
-            if (markiertIst == 1 && richtig == 1) {
-              TabButton[l].setAttribute("data-gewertet", "1");
-              TabButton[l].style.backgroundColor = "#9f0";
-              TabButton[l].style.fontWeight = "bold";
-              TabButton[l].parentNode.style.backgroundColor = "#9f0";
-              TabButton[l].style.border = "none";
-            }
-          }
-        } else {
-          alert(
-            "Im Suchsel ist mindestens ein Buchstabe markiert, der nicht markiert sein darf.",
-          );
-        }
-
-        var fehlendeRichtig = 0;
-
-        for (var l = 0; l < TabButton.length; l++) {
-          var markiertIst = TabButton[l].getAttribute("data-markiert");
-          var richtig = TabButton[l].getAttribute("data-richtig");
-          if (
-            (markiertIst == 0 && richtig == 1) ||
-            (markiertIst == 1 && richtig == 0)
-          ) {
-            fehlendeRichtig++;
-          }
-        }
-
-        for (var l = 0; l < TabButton.length; l++) {
-          if (fehlendeRichtig == 0) {
             TabButton[l].setAttribute("data-spielAus", "1");
           }
         }
@@ -1595,9 +1582,9 @@ var multievent = {
           "MultieventVersuche" + classNr,
         ).style.fontWeight = "bold";
         document.getElementById("MuEvAuswButB" + classNr).style.border =
-          "2px solid green";
+          "1px solid var(--me-right)";
         document.getElementById("MuEvAuswButB" + classNr).style.borderRadius =
-          "5px";
+          "4px";
         if (typeof HinweisFalsch[0] != "undefined") {
           for (var HF = 0; HF < HinweisFalsch.length; HF++) {
             HinweisFalsch[HF].style.display = "none";
@@ -1618,43 +1605,43 @@ var multievent = {
       }
     } else {
       var GesWert =
-        "<table border='1' cellspacing='0' cellpadding='4' rules='all' align='center'><tr><td colspan='10' style='background-color:silver;'><button onclick='multievent.ErgAus();' style='color:red;border:1px solid #555;float:right;border-radius:3px;background-color:#ddd;cursor:pointer;'>X</button>Versuche</td></tr><tr>";
+        "<table class='MuEvErgTab' cellspacing='0' cellpadding='4' align='center'><tr><td colspan='10' class='MuEvErgKopf'><button class='multiEvBut' onclick='multievent.ErgAus();' title='Schließen'>&times;</button>Versuche</td></tr><tr>";
       var GW = multievent.gesamtwertung;
       var GesVersuche = 0;
       var min1Zaehler = 0;
       for (var i = 0; i < GW.length; i++) {
         if (min1Zaehler % 10 == 4) {
-          var RahmenRechts = "3px double black";
+          var RahmenRechts = "3px double var(--color-nav-border, #999)";
         } else {
-          var RahmenRechts = "1px solid black";
+          var RahmenRechts = "1px solid var(--color-nav-border, #999)";
         }
         if (GW[i] == 0) {
           GesWert +=
             "<td style='border-right:" +
             RahmenRechts +
-            "'><span style='color:#999;'>\u2717</span></td>";
+            "'><span class='MuEvErgOffen'>\u2717</span></td>";
         }
         if (GW[i] > 0) {
           if (i == classNr) {
             GesWert +=
-              "<td style='background-color:#ffe680;border-right:" +
+              "<td class='MuEvErgGeloest' style='border-right:" +
               RahmenRechts +
-              "'><span style='color:#007000;font-weight:bold;'>" +
+              "'><span class='MuEvErgHier'>" +
               GW[i] +
               "</span></td>";
           } else {
             if (multievent.gewertet[i] == 1) {
               GesWert +=
-                "<td style='background-color:#ffe680;border-right:" +
+                "<td class='MuEvErgGeloest' style='border-right:" +
                 RahmenRechts +
-                "'><span style='color:#000'>" +
+                "'><span>" +
                 GW[i] +
                 "</span></td>";
             } else {
               GesWert +=
                 "<td style='border-right:" +
                 RahmenRechts +
-                "'><span style='color:#999'>" +
+                "'><span class='MuEvErgOffen'>" +
                 GW[i] +
                 "</span></td>";
             }
@@ -1678,7 +1665,7 @@ var multievent = {
         "MultieventVersuche" + classNr,
       ).innerHTML;
       document.getElementById("MultieventErgebnisse").innerHTML =
-        "<div style='font-size:large;'>" + GesWert + "</div>";
+        "<div>" + GesWert + "</div>";
       multievent.ErgAn();
     }
     
@@ -1703,143 +1690,213 @@ var multievent = {
     Inhalt.style.display =
       Inhalt.style.display == "table-cell" ? "none" : "table-cell";
   },
-  suAn: function () {
-    multievent.suAnAus = 1;
-  },
-  suAus: function () {
-    multievent.suAnAus = 0;
-    var SuBut = document.getElementsByClassName("MuEvSuBut");
-    for (var i = 0; i < SuBut.length; i++) {
-      SuBut[i].setAttribute("data-move", "1");
+  // Word search: letters are marked by tapping or dragging, with a mouse,
+  // a finger or a pen, or with the keyboard. A drag paints: it marks (or
+  // unmarks) every letter it passes, as decided by the letter it starts on.
+  // The look of a letter follows its data-markiert, data-falsch,
+  // data-gewertet and data-spielAus attributes (style.css).
+  suchselEinrichten: function (SK) {
+    var tabellen = SK.getElementsByClassName("MultiEvSuchTable");
+    var speichern = function () {
+      var index = Array.prototype.indexOf.call(
+        document.getElementsByClassName("multievent"),
+        SK,
+      );
+      if (index > -1) multievent.saveState(index);
+    };
+    for (var t = 0; t < tabellen.length; t++) {
+      (function (tabelle) {
+        var malen = null;
+        var setze = function (but, wert) {
+          if (!but || !tabelle.contains(but)) return;
+          if (
+            but.getAttribute("data-gewertet") == "1" ||
+            but.getAttribute("data-spielAus") == "1" ||
+            but.getAttribute("data-markiert") == wert
+          )
+            return;
+          but.setAttribute("data-markiert", wert);
+          but.removeAttribute("data-falsch");
+        };
+        var buchstabe = function (el) {
+          return el && el.closest ? el.closest(".MuEvSuBut") : null;
+        };
+        tabelle.addEventListener("pointerdown", function (e) {
+          var but = buchstabe(e.target);
+          if (!but || e.button > 0) return;
+          // No text selection, and the pointer stays with the grid, so the
+          // drag goes on over every letter.
+          e.preventDefault();
+          malen = but.getAttribute("data-markiert") == "1" ? "0" : "1";
+          setze(but, malen);
+          if (tabelle.setPointerCapture) {
+            try {
+              tabelle.setPointerCapture(e.pointerId);
+            } catch (err) {}
+          }
+        });
+        tabelle.addEventListener("pointermove", function (e) {
+          if (malen === null) return;
+          setze(buchstabe(document.elementFromPoint(e.clientX, e.clientY)), malen);
+        });
+        var ende = function () {
+          if (malen === null) return;
+          malen = null;
+          speichern();
+        };
+        tabelle.addEventListener("pointerup", ende);
+        tabelle.addEventListener("pointercancel", ende);
+        tabelle.addEventListener("lostpointercapture", ende);
+        // Enter or Space on a focused letter (a click with no pointer).
+        tabelle.addEventListener("click", function (e) {
+          var but = buchstabe(e.target);
+          if (!but || e.detail !== 0) return;
+          setze(but, but.getAttribute("data-markiert") == "1" ? "0" : "1");
+          speichern();
+        });
+      })(tabellen[t]);
     }
   },
-  suAnAus: 0,
-  suchselAnAus: function (SuID) {
-    var move = document.getElementById(SuID).getAttribute("data-move");
-    if (multievent.suAnAus == 1 && move == 1) {
-      var gewertet = document
-        .getElementById(SuID)
-        .getAttribute("data-gewertet");
-      var spielAus = document
-        .getElementById(SuID)
-        .getAttribute("data-spielAus");
-
-      if (gewertet == 0 && spielAus == 0) {
-        var markiert = document
-          .getElementById(SuID)
-          .getAttribute("data-markiert");
-        if (markiert == 0) {
-          document.getElementById(SuID).style.outline = "3px dotted green";
-          document.getElementById(SuID).style.outlineOffset = "-1px";
-          document.getElementById(SuID).style.borderRadius = "3px";
-          document.getElementById(SuID).setAttribute("data-markiert", "1");
-        } else {
-          document.getElementById(SuID).style.outline = "none";
-          document.getElementById(SuID).style.borderRadius = "3px";
-          document.getElementById(SuID).setAttribute("data-markiert", "0");
+  // Crossword: a cell takes one letter (typing replaces it) and moves on
+  // along the word; the arrow keys move between cells, Backspace goes back,
+  // and a click on the cell in focus turns the direction between across and
+  // down. The word being written is highlighted. Cells answered right are
+  // locked and skipped.
+  kreuzwortEinrichten: function (SK) {
+    var tabellen = SK.getElementsByClassName("MultiKwrTable");
+    var speichern = function () {
+      var index = Array.prototype.indexOf.call(
+        document.getElementsByClassName("multievent"),
+        SK,
+      );
+      if (index > -1) multievent.saveState(index);
+    };
+    for (var t = 0; t < tabellen.length; t++) {
+      (function (tabelle) {
+        var zellen = {};
+        var felder = tabelle.getElementsByClassName("MultiKwrInp");
+        for (var i = 0; i < felder.length; i++) {
+          var marke = felder[i].getAttribute("data-Sprungmarke").split("-");
+          felder[i].multiKwr = { z: parseInt(marke[1]), s: parseInt(marke[2]) };
+          zellen[marke[1] + "-" + marke[2]] = felder[i];
         }
-      }
-      document.getElementById(SuID).setAttribute("data-move", "0");
-      
-      // Save state after marking word search letters
-      var clIndex = document.getElementById(SuID).closest(".multievent");
-      if (clIndex) {
-        var index = Array.from(document.getElementsByClassName("multievent")).indexOf(clIndex);
-        multievent.saveState(index);
-      }
-    }
-  },
-  tastensprung: function (Kennung, Wert) {
-    if (Wert != "") {
-      var kennungAlt = Kennung;
-      var kennung = Kennung.split("-");
-
-      var untenMoeglich = 0;
-      var rechtsMoeglich = 0;
-
-      var obenBuchstabe = 0;
-      var untenBuchstabe = 0;
-      var linksBuchstabe = 0;
-      var rechtsBuchstabe = 0;
-
-      var kSollUnten =
-        kennung[0] + "-" + (parseInt(kennung[1]) + 1) + "-" + kennung[2];
-      var kSollRechts =
-        kennung[0] + "-" + kennung[1] + "-" + (parseInt(kennung[2]) + 1);
-
-      var kSollOben =
-        kennung[0] + "-" + (parseInt(kennung[1]) - 1) + "-" + kennung[2];
-      var kSollLinks =
-        kennung[0] + "-" + kennung[1] + "-" + (parseInt(kennung[2]) - 1);
-
-      var Multi = document.getElementsByClassName("multievent")[kennung[0]];
-      var Inp = Multi.getElementsByTagName("input");
-
-      for (var i = 0; i < Inp.length; i++) {
-        var Sprungmarke = Inp[i].getAttribute("data-sprungmarke");
-
-        if (Sprungmarke == kennungAlt) {
-          Inp[i].value = Inp[i].value.toUpperCase();
-        }
-
-        if (kSollUnten == Sprungmarke) {
-          untenMoeglich = 1;
-
-          var WertUnBu = Inp[i].value.length;
-          if (WertUnBu > 0) {
-            untenBuchstabe = 1;
+        var zelle = function (z, s) {
+          return zellen[z + "-" + s] || null;
+        };
+        var schritt = { rechts: [0, 1], unten: [1, 0] };
+        var richtung = "rechts";
+        var andere = function (r) {
+          return r == "rechts" ? "unten" : "rechts";
+        };
+        var wort = function (feld, r) {
+          var d = schritt[r];
+          var liste = [feld];
+          var p = feld.multiKwr;
+          var c;
+          for (var z = p.z - d[0], s = p.s - d[1]; (c = zelle(z, s)); z -= d[0], s -= d[1])
+            liste.unshift(c);
+          for (var z = p.z + d[0], s = p.s + d[1]; (c = zelle(z, s)); z += d[0], s += d[1])
+            liste.push(c);
+          return liste;
+        };
+        var markiere = function (feld) {
+          var alt = tabelle.getElementsByClassName("MultiKwrAktiv");
+          while (alt.length) alt[0].classList.remove("MultiKwrAktiv");
+          if (!feld) return;
+          var w = wort(feld, richtung);
+          for (var i = 0; i < w.length; i++) {
+            w[i].parentNode.classList.add("MultiKwrAktiv");
           }
-        }
-
-        if (kSollRechts == Sprungmarke) {
-          rechtsMoeglich = 1;
-          var WertReBu = Inp[i].value.length;
-          if (WertReBu > 0) {
-            rechtsBuchstabe = 1;
+        };
+        // The next cell along the word, back (-1) or on (1), skipping
+        // locked cells; null at the word's end.
+        var naechste = function (feld, um) {
+          var d = schritt[richtung];
+          var p = feld.multiKwr;
+          var c;
+          for (
+            var z = p.z + um * d[0], s = p.s + um * d[1];
+            (c = zelle(z, s));
+            z += um * d[0], s += um * d[1]
+          ) {
+            if (!c.disabled) return c;
           }
-        }
-
-        if (kSollOben == Sprungmarke) {
-          var WertObBu = Inp[i].value.length;
-          if (WertObBu > 0) {
-            obenBuchstabe = 1;
+          return null;
+        };
+        // The next open cell in a line, across gaps (for the arrow keys).
+        var inZeile = function (feld, dz, ds) {
+          var p = feld.multiKwr;
+          for (var n = 1; n < 100; n++) {
+            var c = zelle(p.z + n * dz, p.s + n * ds);
+            if (c && !c.disabled) return c;
           }
-        }
+          return null;
+        };
+        var istFeld = function (el) {
+          return el && el.classList && el.classList.contains("MultiKwrInp");
+        };
 
-        if (kSollLinks == Sprungmarke) {
-          var WertLiBu = Inp[i].value.length;
-          if (WertLiBu > 0) {
-            linksBuchstabe = 1;
+        tabelle.addEventListener("focusin", function (e) {
+          var feld = e.target;
+          if (!istFeld(feld)) return;
+          if (wort(feld, richtung).length < 2 && wort(feld, andere(richtung)).length > 1)
+            richtung = andere(richtung);
+          markiere(feld);
+          feld.select();
+        });
+        tabelle.addEventListener("focusout", function (e) {
+          if (!tabelle.contains(e.relatedTarget)) markiere(null);
+        });
+        // A click on the cell already in focus turns the direction.
+        tabelle.addEventListener("pointerdown", function (e) {
+          var feld = e.target;
+          if (!istFeld(feld) || document.activeElement !== feld) return;
+          if (wort(feld, andere(richtung)).length > 1) {
+            richtung = andere(richtung);
+            markiere(feld);
           }
-        }
-      }
-
-      var Sprungziel = kennungAlt;
-
-      if (rechtsMoeglich == 1) {
-        Sprungziel = kSollRechts;
-      }
-
-      if (untenMoeglich == 1) {
-        if (rechtsMoeglich == 0) {
-          Sprungziel = kSollUnten;
-        }
-
-        if (rechtsBuchstabe == 1) {
-          Sprungziel = kSollUnten;
-        }
-
-        if (linksBuchstabe == 0 && untenBuchstabe == 0) {
-          Sprungziel = kSollUnten;
-        }
-      }
-
-      for (var i = 0; i < Inp.length; i++) {
-        var Sprungmarke = Inp[i].getAttribute("data-sprungmarke");
-        if (Sprungmarke == Sprungziel) {
-          Inp[i].focus();
-        }
-      }
+        });
+        tabelle.addEventListener("input", function (e) {
+          var feld = e.target;
+          if (!istFeld(feld)) return;
+          // Whatever was typed last is the letter, wherever the caret was.
+          var neu = (e.data || feld.value || "").slice(-1);
+          feld.value = neu.toUpperCase();
+          speichern();
+          if (feld.value != "") {
+            var weiter = naechste(feld, 1);
+            if (weiter) weiter.focus();
+          }
+        });
+        tabelle.addEventListener("keydown", function (e) {
+          var feld = e.target;
+          if (!istFeld(feld) || e.altKey || e.ctrlKey || e.metaKey) return;
+          var pfeile = {
+            ArrowRight: ["rechts", 0, 1],
+            ArrowLeft: ["rechts", 0, -1],
+            ArrowDown: ["unten", 1, 0],
+            ArrowUp: ["unten", -1, 0],
+          };
+          var pfeil = pfeile[e.key];
+          if (pfeil) {
+            e.preventDefault();
+            richtung = pfeil[0];
+            var ziel = inZeile(feld, pfeil[1], pfeil[2]);
+            if (ziel) ziel.focus();
+            else markiere(feld);
+            return;
+          }
+          if (e.key == "Backspace" && feld.value == "") {
+            var zurueck = naechste(feld, -1);
+            if (zurueck) {
+              e.preventDefault();
+              zurueck.value = "";
+              zurueck.focus();
+              speichern();
+            }
+          }
+        });
+      })(tabellen[t]);
     }
   },
   MulEvHaMan: function (ManID) {
@@ -1891,7 +1948,7 @@ var multievent = {
         if (vorhanden == 1) {
           Ausgabe = Ausgabe + BuchstAkt;
         } else {
-          Ausgabe = Ausgabe + "<span style='color:#555'>&diams;</span>";
+          Ausgabe = Ausgabe + "<span class='MulEvRaute'>&diams;</span>";
         }
       }
 
@@ -1916,7 +1973,7 @@ var multievent = {
 
           BegrAusg = "";
           for (var j = 0; j < WerteArr[WerteNr].length; j++) {
-            BegrAusg += "<span style='color:#555'>&diams;</span>";
+            BegrAusg += "<span class='MulEvRaute'>&diams;</span>";
           }
           document.getElementById(AusgID).innerHTML = BegriffeSind + BegrAusg;
         } else {
@@ -1943,6 +2000,4 @@ var multievent = {
   },
 };
 
-window.addEventListener("mousedown", multievent.suAn);
-window.addEventListener("mouseup", multievent.suAus);
 window.addEventListener("load", multievent.init);

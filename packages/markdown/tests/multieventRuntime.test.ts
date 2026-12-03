@@ -294,5 +294,162 @@ describe("multievent.js over compiled pages", () => {
       "1",
     );
   });
-});
 
+  describe("word search", () => {
+    const grid = ":::multievent\n{w{\na|M|p~~\nH|A|H}}\n:::\n";
+    const letters = () =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>(".MuEvSuBut"));
+    const pointer = (type: string, target: Element, init: object = {}) =>
+      target.dispatchEvent(
+        new window.PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          button: 0,
+          ...init,
+        }),
+      );
+
+    it("paints the letters a drag passes with the state of the first", async () => {
+      await page(grid);
+      const [a, m, p] = letters();
+      const table = document.querySelector(".MultiEvSuchTable")!;
+      const over: Element[] = [m, p];
+      (document as any).elementFromPoint = () => over.shift() ?? null;
+
+      pointer("pointerdown", a);
+      pointer("pointermove", table);
+      pointer("pointermove", table);
+      pointer("pointerup", table);
+      expect([a, m, p].map((b) => b.getAttribute("data-markiert"))).toEqual([
+        "1",
+        "1",
+        "1",
+      ]);
+
+      // A drag from a marked letter unmarks, and leaves unmarked ones be.
+      p.setAttribute("data-markiert", "0");
+      const back: Element[] = [p];
+      (document as any).elementFromPoint = () => back.shift() ?? null;
+      pointer("pointerdown", m);
+      pointer("pointermove", table);
+      pointer("pointerup", table);
+      expect([a, m, p].map((b) => b.getAttribute("data-markiert"))).toEqual([
+        "1",
+        "0",
+        "0",
+      ]);
+    });
+
+    it("toggles a letter from the keyboard", async () => {
+      await page(grid);
+      const [a] = letters();
+      const click = () =>
+        a.dispatchEvent(
+          new window.MouseEvent("click", { bubbles: true, detail: 0 }),
+        );
+      click();
+      expect(a.getAttribute("data-markiert")).toBe("1");
+      click();
+      expect(a.getAttribute("data-markiert")).toBe("0");
+    });
+
+    it("shows wrong marks instead of an alert, and locks right ones", async () => {
+      const { multievent } = await page(grid);
+      const [a, m] = letters();
+      a.setAttribute("data-markiert", "1"); // lowercase: not part of a word
+      m.setAttribute("data-markiert", "1");
+      await multievent.Auswertung(0);
+      expect(a.getAttribute("data-falsch")).toBe("1");
+      expect(m.getAttribute("data-gewertet")).toBe("1");
+      expect(m.getAttribute("data-spielAus")).toBe("0");
+
+      // Unmarking takes the wrong mark away; a locked letter stays.
+      pointer("pointerdown", a);
+      pointer("pointerdown", m);
+      expect(a.hasAttribute("data-falsch")).toBe(false);
+      expect(m.getAttribute("data-markiert")).toBe("1");
+    });
+
+    it("ends the puzzle when every letter is right", async () => {
+      const { multievent } = await page(grid);
+      for (const b of letters()) {
+        if (b.getAttribute("data-richtig") === "1")
+          b.setAttribute("data-markiert", "1");
+      }
+      await multievent.Auswertung(0);
+      expect(
+        letters().every((b) => b.getAttribute("data-spielAus") === "1"),
+      ).toBe(true);
+    });
+  });
+
+  describe("crossword", () => {
+    const puzzle = [
+      ":::multievent",
+      "{W{",
+      " | |1~~",
+      "2|D|U~~",
+      " | |G}}",
+      ":::",
+    ].join("\n");
+    const cell = (row: number, col: number) =>
+      document.querySelector<HTMLInputElement>(
+        `.MultiKwrInp[data-Sprungmarke="0-${row}-${col}"]`,
+      )!;
+    const type = (field: HTMLInputElement, letter: string) => {
+      field.value += letter;
+      field.dispatchEvent(
+        new window.InputEvent("input", { bubbles: true, data: letter }),
+      );
+    };
+    const key = (field: HTMLInputElement, name: string) =>
+      field.dispatchEvent(
+        new window.KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          key: name,
+        }),
+      );
+
+    it("moves on along the word and replaces a letter typed over", async () => {
+      await page(puzzle);
+      const d = cell(1, 1);
+      d.focus();
+      type(d, "d");
+      expect(d.value).toBe("D");
+      expect(document.activeElement).toBe(cell(1, 2));
+
+      // Typed over, a cell takes the new letter.
+      d.focus();
+      type(d, "x");
+      expect(d.value).toBe("X");
+    });
+
+    it("goes back with Backspace and between cells with the arrows", async () => {
+      await page(puzzle);
+      const d = cell(1, 1);
+      const u = cell(1, 2);
+      d.focus();
+      type(d, "D");
+      expect(document.activeElement).toBe(u);
+      key(u, "Backspace");
+      expect(document.activeElement).toBe(d);
+      expect(d.value).toBe("");
+
+      key(d, "ArrowRight");
+      expect(document.activeElement).toBe(u);
+      key(u, "ArrowDown");
+      expect(document.activeElement).toBe(cell(2, 2));
+      key(cell(2, 2), "ArrowUp");
+      expect(document.activeElement).toBe(u);
+    });
+
+    it("highlights the word being written", async () => {
+      await page(puzzle);
+      cell(1, 1).focus();
+      const active = Array.from(document.querySelectorAll(".MultiKwrAktiv"));
+      expect(active).toEqual([cell(1, 1).parentNode, cell(1, 2).parentNode]);
+    });
+  });
+});

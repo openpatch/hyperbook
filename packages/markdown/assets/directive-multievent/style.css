@@ -1,72 +1,432 @@
-.directive-multievent table {
-  width: auto;
-}
-
-.directive-multievent table td {
-  display: table-cell;
-  vertical-align: middle;
+/* Multievent takes its look from the book: its fields, buttons and grids use
+   the book's colour tokens, so they follow light and dark mode. The marks of
+   an evaluation are the --me-* variables below; multievent.js writes them
+   into inline styles (which are saved with the state) as var(--me-…). */
+.directive-multievent,
+#MultieventErgebnisse {
+  --me-border: var(--color-nav-border, #999);
+  --me-field-bg: var(--color-background, #fff);
+  --me-surface: var(--color-nav, #f5f5f5);
+  --me-mark: var(--color-brand, #007864);
+  --me-right: #3fa34d;
+  --me-right-bg: rgba(63, 163, 77, 0.16);
+  --me-wrong: #f90;
+  --me-wrong-bg: rgba(255, 153, 0, 0.1);
+  --me-wrong-stripe: rgba(255, 153, 0, 0.22);
+  --me-radius: 4px;
 }
 
 .directive-multievent {
   transition: opacity 0.2s ease-in;
-
-  .MECheckbox:not(first-child),
-  .MERadio:not(first-child) {
-    margin-left: 8px;
-  }
-
-  .MECheckbox,
-  .MERadio {
-    margin-right: 4px;
-  }
-
-  .MeChLabel~.MECheckbox,
-  .MeRaLabel~.MERadio {
-    margin-right: 8px;
-  }
-
-  .MeChLabel~.MECheckbox:not(first-child),
-  .MeRaLabel~.MERadio:not(first-child) {
-    margin-left: 4px;
-  }
-
-  table.MultiKwrTable,
-  table.MultiEvSuchTable {
-    background-color: transparent;
-    border: none;
-  }
-
-  table.MultiKwrTable *,
-  table.MultiEvSuchTable * {
-    line-height: 1;
-  }
-
-  .MultiKwrTable tr,
-  .MultiEvSuchTable tr {
-    background-color: transparent;
-    border: none;
-  }
-
-  .MultiKwrTable td,
-  .MultiEvSuchTable td {
-    padding: 0;
-  }
 }
 
-/* A math field ({m{…}}) is MathLive's <math-field>; sized by multievent.js to
-   its solution, invisible as an empty box until it takes an answer. */
-.directive-multievent math-field {
-  display: inline-block;
-  vertical-align: middle;
-  min-height: 2.4em;
-  font-size: 1em;
-  border: 1px solid #999;
-  border-radius: 3px;
-  padding: 0 0.3em;
+/* ---------------------------------------------------------------------------
+   Tables. The book draws its tables as bordered grey grids; the multievent
+   tables are layout (blinds, hangman, word search, crossword), so they drop
+   that. The selectors outrank the book's table rules. */
+.hyperbook-markdown .directive-multievent.multievent table {
+  display: table;
+  width: auto;
+  border: none;
   background-color: transparent;
+}
+
+.hyperbook-markdown .directive-multievent.multievent table tr {
+  background-color: transparent;
+  border: none;
+}
+
+.hyperbook-markdown .directive-multievent.multievent table td {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------------------
+   Answer fields: text, number, select, free text and math share one look. */
+.directive-multievent input.multiEvInp,
+.directive-multievent input.multiEvInpYZ,
+.directive-multievent select.multiEvSel,
+.directive-multievent textarea,
+.directive-multievent input.MulEvHaManInp,
+.directive-multievent math-field {
+  /* multievent.js sizes the fields to their solution; the padding comes on
+     top of that width. */
+  box-sizing: content-box;
+  margin: 1px 0;
+  padding: 0.15em 0.35em;
+  vertical-align: middle;
+  font: inherit;
+  font-size: 1em;
+  line-height: 1.4;
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  background-color: var(--me-field-bg);
   /* MathLive paints the field in the system colour `fieldtext`, which stays
      black when the book is switched to dark; take the book's text colour. */
   color: var(--color-text);
+}
+
+.directive-multievent textarea {
+  max-width: 100%;
+}
+
+/* A select ignores line-height; give it the others' height. */
+.directive-multievent select.multiEvSel {
+  min-height: 1.4em;
+}
+
+/* A field answered right is locked; it keeps the book's text colour rather
+   than the browser's greyed-out one. */
+.directive-multievent input:disabled,
+.directive-multievent select:disabled {
+  color: var(--color-text);
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text);
+}
+
+.directive-multievent :is(input, select, textarea, button):focus-visible,
+.directive-multievent math-field:focus-within {
+  outline: 2px solid var(--me-mark);
+  outline-offset: 1px;
+}
+
+.directive-multievent .MultiKwrTd input.multiEvInp {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Radio buttons and checkboxes take the book's brand colour; the option
+   around them carries the mark of an evaluation. */
+.directive-multievent .MECheckbox,
+.directive-multievent .MERadio {
+  accent-color: var(--me-mark);
+  width: 1em;
+  height: 1em;
+  margin: 0 4px 0 0;
+  vertical-align: -0.1em;
+  cursor: pointer;
+}
+
+.directive-multievent .MeChLabel ~ .MECheckbox,
+.directive-multievent .MeRaLabel ~ .MERadio {
+  margin: 0 0 0 4px;
+}
+
+.directive-multievent .MeChLabel,
+.directive-multievent .MeRaLabel {
+  cursor: pointer;
+}
+
+.directive-multievent span:has(> .MECheckbox),
+.directive-multievent span:has(> .MERadio) {
+  display: inline-block;
+  margin: 1px 0.25em 1px 0;
+  padding: 0.1em 0.4em;
+  border-radius: var(--me-radius);
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons: evaluate, new round, the results box, and the words to mark. */
+.directive-multievent .multiEvButtons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.directive-multievent button.multiEvBut,
+#MultieventErgebnisse button.multiEvBut,
+.directive-multievent button.butAnAus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 2em;
+  padding: 0.25em 0.9em;
+  font: inherit;
+  font-size: 1em;
+  line-height: 1.2;
+  color: var(--color-text);
+  background-color: var(--me-surface);
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    border-color 0.15s ease-in,
+    background-color 0.15s ease-in;
+}
+
+.directive-multievent button.butAnAus {
+  margin: 1px 0.25em 1px 0;
+  padding: 0.15em 0.6em;
+  min-height: 0;
+  font-weight: bold;
+}
+
+.directive-multievent button.multiEvBut:hover,
+#MultieventErgebnisse button.multiEvBut:hover,
+.directive-multievent button.butAnAus:hover {
+  border-color: var(--me-mark);
+}
+
+.directive-multievent button.multiEvBut small {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+/* The blind: a click on the eye shows what it covers. */
+.directive-multievent .multieventBlende {
+  padding: 0.2em 0.4em;
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  background-color: var(--me-surface);
+}
+
+/* ---------------------------------------------------------------------------
+   Hangman. */
+.hyperbook-markdown .directive-multievent.multievent table.MulEvHaManTab {
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  background-color: var(--me-surface);
+}
+
+.directive-multievent .MulEvHaManTd {
+  min-width: 10em;
+  letter-spacing: 0.1em;
+}
+
+.directive-multievent .MulEvHaManFehl {
+  text-decoration: line-through;
+  color: var(--me-wrong);
+  font-size: smaller;
+}
+
+.directive-multievent .MulEvRaute {
+  opacity: 0.5;
+}
+
+.directive-multievent input.MulEvHaManInp {
+  width: 2.4em;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Word search: a grid of letter buttons, marked by tapping or dragging. The
+   grid takes the pointer (no scrolling, no text selection) while marking. */
+.hyperbook-markdown .directive-multievent.multievent table.MultiEvSuchTable {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hyperbook-markdown .directive-multievent.multievent .MultiEvSuchTable td {
+  padding: 3px;
+  line-height: 1;
+}
+
+.directive-multievent button.MuEvSuBut {
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  font: inherit;
+  font-size: 1em;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--color-text);
+  background-color: var(--me-field-bg);
+  border: 1px solid var(--me-border);
+  border-radius: var(--me-radius);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.1s ease-in,
+    border-color 0.1s ease-in;
+}
+
+.directive-multievent button.MuEvSuBut:hover {
+  border-color: var(--me-mark);
+}
+
+.directive-multievent button.MuEvSuBut[data-markiert="1"] {
+  color: var(--me-field-bg);
+  background-color: var(--me-mark);
+  border-color: var(--me-mark);
+}
+
+.directive-multievent button.MuEvSuBut[data-falsch="1"] {
+  color: var(--color-text);
+  background-color: var(--me-wrong-bg);
+  background-image: linear-gradient(
+    135deg,
+    var(--me-wrong-stripe) 25%,
+    transparent 25%,
+    transparent 50%,
+    var(--me-wrong-stripe) 50%,
+    var(--me-wrong-stripe) 75%,
+    transparent 75%
+  );
+  background-size: 8px 8px;
+  border-color: var(--me-wrong);
+}
+
+.directive-multievent button.MuEvSuBut[data-gewertet="1"] {
+  color: var(--color-text);
+  background-color: var(--me-right-bg);
+  border-color: var(--me-right);
+  cursor: default;
+}
+
+/* Solved: the letters left over step back. */
+.directive-multievent button.MuEvSuBut[data-spielaus="1"] {
+  cursor: default;
+}
+
+.directive-multievent button.MuEvSuBut[data-spielaus="1"]:not([data-gewertet="1"]) {
+  opacity: 0.45;
+  border-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   Crossword: letter cells are fields, number cells name the word. The word
+   being written is highlighted. */
+.hyperbook-markdown .directive-multievent.multievent .MultiKwrTable td {
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  line-height: 1;
+}
+
+.hyperbook-markdown .directive-multievent.multievent .MultiKwrTable td.MultiKwrFeld {
+  border: 1px solid var(--me-border);
+  background-color: var(--me-field-bg);
+}
+
+.hyperbook-markdown .directive-multievent.multievent .MultiKwrTable td.MultiKwrAktiv {
+  background-color: color-mix(in srgb, var(--me-mark) 16%, var(--me-field-bg));
+}
+
+.directive-multievent td.MultiKwrNummer {
+  font-size: 0.8em;
+  font-weight: bold;
+  color: var(--me-mark);
+}
+
+.directive-multievent input.MultiKwrInp {
+  box-sizing: border-box;
+  display: block;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  font: inherit;
+  font-size: 1em;
+  font-weight: bold;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  caret-color: transparent;
+  cursor: pointer;
+}
+
+.directive-multievent input.MultiKwrInp:focus,
+.directive-multievent input.MultiKwrInp:focus-visible {
+  outline: 2px solid var(--me-mark);
+  outline-offset: -2px;
+}
+
+.directive-multievent input.MultiKwrInp:disabled {
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------------------
+   The results box, fixed at the top right of the page. */
+#MultieventErgebnisse {
+  position: fixed;
+  top: 1em;
+  right: 1em;
+  z-index: 1000;
+  padding: 0.5em;
+  text-align: center;
+  color: var(--color-text);
+  background-color: var(--color-background, #fff);
+  border: 1px solid var(--me-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+#MultieventErgebnisse table.MuEvErgTab {
+  border-collapse: collapse;
+}
+
+#MultieventErgebnisse table.MuEvErgTab td {
+  min-width: 1.6em;
+  border-top: 1px solid var(--me-border);
+}
+
+#MultieventErgebnisse td.MuEvErgKopf {
+  padding: 0.3em 0.3em 0.3em 0.6em;
+  text-align: left;
+  font-weight: bold;
+  background-color: var(--me-surface);
+  border-top: none;
+}
+
+#MultieventErgebnisse td.MuEvErgKopf button.multiEvBut {
+  float: right;
+  min-height: 0;
+  padding: 0 0.5em;
+}
+
+#MultieventErgebnisse td.MuEvErgGeloest {
+  background-color: var(--me-right-bg);
+}
+
+#MultieventErgebnisse .MuEvErgHier {
+  font-weight: bold;
+  color: var(--me-mark);
+}
+
+#MultieventErgebnisse .MuEvErgOffen {
+  opacity: 0.5;
+}
+
+/* ---------------------------------------------------------------------------
+   Math fields ({m{…}}) are MathLive's <math-field>; sized by multievent.js to
+   their solution. Math type has a smaller x-height than the text fields'
+   type, so it is set a little larger, with less padding to keep the height.
+   The keyboard toggle is shrunk and the menu toggle hidden, so a field is no
+   taller than the others. */
+.directive-multievent math-field {
+  display: inline-block;
+  min-height: 1.2em;
+  padding: 0.05em 0.2em;
+  font-size: 1.15em;
+}
+
+.directive-multievent math-field::part(container) {
+  padding: 0;
+  align-items: center;
+}
+
+.directive-multievent math-field::part(content) {
+  padding: 0 0.1em;
+}
+
+.directive-multievent math-field::part(virtual-keyboard-toggle) {
+  width: 1.2em;
+  height: 1.2em;
+  padding: 0;
+}
+
+.directive-multievent math-field::part(menu-toggle) {
+  display: none;
 }
 
 /* A formula with blanks carries its LaTeX as text until MathLive has drawn
@@ -78,4 +438,5 @@
 
 .directive-multievent math-field.multiEvLuecken {
   border-color: transparent;
+  background-color: transparent;
 }
