@@ -1,5 +1,15 @@
 # hyperbook
 
+## 0.128.3
+
+### Patch Changes
+
+- [`127e3fe`](https://github.com/openpatch/hyperbook/commit/127e3fe29407e64b4cbde0609e6e79b715f9cf17) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 48. Buttons, toggles, sliders and choices of Scratch for Java react to the mouse again and show their panels: a sprite without a costume keeps the size set on it.
+
+- [`0935060`](https://github.com/openpatch/hyperbook/commit/093506062ce0439a252c4b6391f1a8d18f77fb47) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Fix the eye toggle of a multievent hint (`{b{...}}`) throwing "Auge.nextSibling.style is undefined" instead of showing the hint.
+
+- [`c28665d`](https://github.com/openpatch/hyperbook/commit/c28665dd5453abf76d8525279c0b57b5dc986a6b) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Fix the text of a multievent math field (`{m{...}}`) staying black in dark mode: the field now takes the book's text colour and the dark colour scheme.
+
 ## 0.128.2
 
 ### Patch Changes
