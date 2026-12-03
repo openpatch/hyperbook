@@ -1,5 +1,11 @@
 # hyperbook
 
+## 0.128.2
+
+### Patch Changes
+
+- [`ff2734e`](https://github.com/openpatch/hyperbook/commit/ff2734ef08de37993eb3e654256792f5581b142b) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 47. An anonymous class with constructor arguments, such as `new Slider("Music", 0, 100, 50) { … }` in a stage, gets its arguments again instead of the surrounding object, so menus no longer show "[object Object]".
+
 ## 0.128.1
 
 ### Patch Changes
