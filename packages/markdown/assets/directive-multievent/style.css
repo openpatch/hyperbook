@@ -64,6 +64,9 @@
   border-radius: 3px;
   padding: 0 0.3em;
   background-color: transparent;
+  /* MathLive paints the field in the system colour `fieldtext`, which stays
+     black when the book is switched to dark; take the book's text colour. */
+  color: var(--color-text);
 }
 
 /* A formula with blanks carries its LaTeX as text until MathLive has drawn

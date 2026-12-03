@@ -66,6 +66,12 @@ code[data-theme*=" "] span {
   color: rgb(233, 213, 255) !important;
 }
 
+/* A multievent math field ({m{…}}) is MathLive's <math-field>; `color-scheme`
+   gives its native parts (caret, blanks, menu) the dark system colours. */
+.directive-multievent math-field {
+  color-scheme: dark;
+}
+
 /* bitflow's tokens are light-dark() pairs and follow the book's colour tokens;
    `color-scheme` is the switch that gives it, and its native controls, the dark
    values. The surface and border are the book's own. */
