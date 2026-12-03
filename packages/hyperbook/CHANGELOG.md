@@ -1,5 +1,19 @@
 # hyperbook
 
+## 0.128.4
+
+### Patch Changes
+
+- [`a4645d7`](https://github.com/openpatch/hyperbook/commit/a4645d7c922730d5889449b5ed24363439348a9d) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 49. A short tap of Escape, Enter, Backspace or an arrow key reaches Scratch for Java's actions again, so Escape opens and closes a pause menu every time and menus no longer miss arrow and Enter presses.
+
+- [`b436bfa`](https://github.com/openpatch/hyperbook/commit/b436bfa3ce53f3249c1560e0d55e82e8ec3a1a8a) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Give multievent one look that follows the book's colours in light and dark mode. Text, number, dropdown, free-text and math fields share the same border, height and background, and math fields set their formulas at the size of the text around them. The evaluate and new-round buttons, the words to mark, the radio buttons and checkboxes, the hangman, word search and crossword grids, and the results box all take the book's colours. A wrong answer gets a light orange tint with faint stripes and an orange border, so the answer stays readable. A right answer gets a light green tint and a green border in place of the bright green fill.
+
+- [`b436bfa`](https://github.com/openpatch/hyperbook/commit/b436bfa3ce53f3249c1560e0d55e82e8ec3a1a8a) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Make the multievent word search and crossword easier to use.
+
+  Word search (`{w{…}}`): letters are marked by tapping or dragging with a mouse, a finger or a pen, and with the keyboard. A drag marks or unmarks every letter it passes, depending on the letter it starts on, instead of flipping each one. Marked letters are filled in the book's brand colour. On evaluation, letters marked wrong are shown as wrong instead of a blocking alert, letters marked right are locked, and once the puzzle is solved the letters left over fade.
+
+  Crossword (`{W{…}}`): typing into a filled cell replaces its letter, and focus moves on along the word, which is highlighted. The arrow keys move between cells, Backspace goes back, and clicking the cell in focus switches between across and down. Cells answered right are skipped, and the mobile keyboard no longer autocorrects or lowercases.
+
 ## 0.128.3
 
 ### Patch Changes
