@@ -82,6 +82,7 @@ var multievent = {
               mathlive.MathfieldElement.decimalSeparator = teil.value;
             }
           } catch (e) {}
+          multievent.tastaturAnheften();
           return true;
         })
         .catch(function (e) {
@@ -90,6 +91,32 @@ var multievent = {
         });
     }
     return multievent._matheFeld;
+  },
+  /**
+   * MathLive's virtual keyboard is a fixed layer the size of the layout
+   * viewport, with its keys at the bottom. On a phone, a page that is wider
+   * than the screen anywhere (a long formula, a wide table) makes Chrome
+   * widen the layout viewport, and taller by the same ratio: the keys then sit
+   * below the screen, and only their top row shows. The layer is pinned to
+   * the visual viewport instead, the part of the page actually on screen.
+   */
+  tastaturAnheften: function () {
+    var vv = window.visualViewport;
+    var tastatur = window.mathVirtualKeyboard;
+    if (multievent._tastaturAngeheftet || !vv || !tastatur) return;
+    multievent._tastaturAngeheftet = true;
+    var anheften = function () {
+      var el = document.querySelector("body > .ML__keyboard");
+      if (!el) return;
+      el.style.left = vv.offsetLeft + "px";
+      el.style.top = vv.offsetTop + "px";
+      el.style.width = vv.width + "px";
+      el.style.height = vv.height + "px";
+    };
+    tastatur.addEventListener("virtual-keyboard-toggle", anheften);
+    tastatur.addEventListener("geometrychange", anheften);
+    vv.addEventListener("resize", anheften);
+    vv.addEventListener("scroll", anheften);
   },
   /**
    * The Compute Engine decides whether an answer is the same maths as the
