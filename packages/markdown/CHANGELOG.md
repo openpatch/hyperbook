@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.100.5
+
+### Patch Changes
+
+- [#1262](https://github.com/openpatch/hyperbook/pull/1262) [`c212429`](https://github.com/openpatch/hyperbook/commit/c2124294a66c493b9510032a930242a748d9eafa) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Keep the virtual keyboard of multievent math fields on screen on phones. When anything on a page was wider than the screen, Chrome on Android placed the keyboard partly below the bottom of the screen, so only its top row of keys showed. The keyboard now stays within the part of the page that is on screen.
+
 ## 0.100.4
 
 ### Patch Changes
