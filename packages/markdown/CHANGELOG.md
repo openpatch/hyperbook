@@ -1,5 +1,15 @@
 # @hyperbook/markdown
 
+## 0.101.0
+
+### Minor Changes
+
+- [`94ea113`](https://github.com/openpatch/hyperbook/commit/94ea1133689e216100b8ae7d6e474547b494d7e7) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - The Online IDE takes a new attribute `assets`, for example `assets="assets"`: the files of that folder next to the page appear in the IDE's file list, in their folders, and the project export takes all of them along, not just the ones the program already loads. The list is written into the page once, however many IDEs on the page share the folder, and a file is only downloaded when it is opened. Needs an Online IDE runtime that reads `assetFilesFrom`.
+
+### Patch Changes
+
+- [`f7ca2f0`](https://github.com/openpatch/hyperbook/commit/f7ca2f0ef08e1ca9e7ab82b8e913ab427022150c) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 50. It reads the file list the new `assets` attribute writes into the page, so the folder's files appear in the IDE's file list and go into the export. Inside a string the editor now completes the paths of pictures, sounds and maps, and Scratch for Java programs get a warning when a named picture or sound does not exist.
+
 ## 0.100.5
 
 ### Patch Changes
