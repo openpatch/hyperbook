@@ -19,12 +19,21 @@ Java-like programming language (compiler, interpreter, debugger) with IDE that r
 | `speed` | Execution speed | `1000` |
 | `libraries` | Comma-separated list of libraries to preload, for example `nrw` | - |
 | `outputWidth` | Width of the output panel next to the editor, as CSS, for example `60%` or `520px`. Useful for large Scratch stages. Can also be set for the whole book in `hyperbook.json` under `elements.onlineide.outputWidth`. | `300px` |
+| `assets` | Comma-separated folders next to the page, for example `assets`. Their files appear in the file list, in their folders, and the export takes all of them along. See [Relative paths](#relative-paths). | - |
 
 (See: https://github.com/martin-pabst/Online-IDE-new-compiler).
 
 ## Relative paths
 
 A relative path in a program, such as `addCostume("hero", "assets/hero.png")`, starts from the folder of the page's Markdown file, just as it starts from the project folder on the desktop. Put an `assets` folder next to the page, and the same program runs in the book and in a desktop Java IDE with the same folder next to it. Every page in that folder shares it.
+
+With `assets="assets"` readers also see that folder in the file list: its files, in their folders, read-only, and a click shows a picture or plays a sound. Nothing is downloaded before it is opened, so a folder of a thousand pictures does not slow the page down. When the reader exports the project, every file of the folder goes into the ZIP, not just the ones the program already uses, so the game can keep growing on the desktop.
+
+```md
+:::onlineide{libraries="scratch" assets="assets"}
+...
+:::
+```
 
 ## Load files
 

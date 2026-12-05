@@ -1,5 +1,8 @@
 import { HyperbookContext } from "@hyperbook/types";
 import { describe, expect, it } from "vitest";
+import fs from "fs";
+import os from "os";
+import path from "path";
 import rehypeStringify from "rehype-stringify";
 import remarkToRehype from "remark-rehype";
 import rehypeFormat from "rehype-format";
@@ -239,6 +242,79 @@ new Stage();
       ctx,
     ).value as string;
     expect(html).toMatch(/'assetBaseUrl': '[^']*\/'/);
+  });
+
+  it("should list the files of an assets folder once per page", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "onlineide-assets-"));
+    try {
+      const folder = path.join(root, "book", "kapitel", "assets");
+      fs.mkdirSync(path.join(folder, "figuren"), { recursive: true });
+      fs.writeFileSync(path.join(folder, "figuren", "held.png"), "");
+      fs.writeFileSync(path.join(folder, "lizenz.txt"), "");
+      fs.writeFileSync(path.join(folder, ".DS_Store"), "");
+      fs.writeFileSync(path.join(folder, "notizen.md"), "");
+      fs.mkdirSync(path.join(root, "public", "kapitel", "assets"), {
+        recursive: true,
+      });
+      fs.writeFileSync(path.join(root, "public", "kapitel", "assets", "musik.ogg"), "");
+      const pageCtx: HyperbookContext = {
+        ...ctx,
+        root,
+        navigation: {
+          ...ctx.navigation,
+          current: {
+            ...ctx.navigation.current!,
+            path: {
+              directory: "kapitel",
+              relative: "kapitel/seite.md",
+              absolute: path.join(root, "book", "kapitel", "seite.md"),
+              href: "/kapitel/seite",
+              permalink: null,
+            },
+          },
+        },
+      };
+      const ide = (id: string) => `:::onlineide{#${id} libraries="scratch" assets="assets"}
+
+\`\`\`java
+new Stage();
+\`\`\`
+
+:::
+`;
+      const result = toHtml(ide("eins") + "\n" + ide("zwei"), pageCtx);
+      const html = result.value as string;
+      const lists = [
+        ...html.matchAll(
+          /<script type="application\/json" id="([^"]+)">([^<]*)<\/script>/g,
+        ),
+      ];
+      expect(lists).toHaveLength(1);
+      expect(JSON.parse(lists[0][2])).toEqual([
+        "assets/figuren/held.png",
+        "assets/lizenz.txt",
+        "assets/musik.ogg",
+      ]);
+      expect(html.split(`'assetFilesFrom': '${lists[0][1]}'`)).toHaveLength(3);
+      expect(result.messages.map((m) => m.reason)).toEqual([]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("should warn about an assets folder that does not exist", async () => {
+    const result = toHtml(
+      `:::onlineide{assets="fehlt"}
+
+\`\`\`java
+void main() {}
+\`\`\`
+
+:::
+`,
+      ctx,
+    );
+    expect(result.messages.map((m) => m.reason).join()).toContain('"fehlt"');
   });
 
   it("should hide and lock files marked in the code block's meta", async () => {

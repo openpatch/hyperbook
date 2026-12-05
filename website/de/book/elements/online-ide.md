@@ -17,12 +17,21 @@ Das Online-IDE element akzeptiert folgende Parameter:
 - **speed**: Geschwindigkeit in Steps/s. Standardwert 1000.
 - **libraries**: Komma-getrennte Liste der zu ladenden Bibliotheken, z.B. `scratch`.
 - **outputWidth**: Breite der Ausgabe neben dem Editor als CSS-Angabe, z.B. `60%` oder `520px`. Standardwert 300px. Hilfreich für große Scratch-Bühnen. Lässt sich auch für das ganze Buch in der `hyperbook.json` unter `elements.onlineide.outputWidth` setzen.
+- **assets**: Ordner neben der Seite, durch Kommas getrennt, z.B. `assets`. Ihre Dateien erscheinen in der Dateiliste in ihren Ordnern, und der Export nimmt sie alle mit. Siehe [Relative Pfade](#relative-pfade).
 
 (See: https://github.com/martin-pabst/Online-IDE-new-compiler).
 
 ## Relative Pfade
 
 Ein relativer Pfad im Programm, z.B. `addCostume("held", "assets/held.png")`, beginnt beim Ordner der Markdown-Datei der Seite – so wie er auf dem Rechner beim Projektordner beginnt. Liegt ein Ordner `assets` neben der Seite, läuft dasselbe Programm im Buch und in einer Java-IDE auf dem Rechner, wenn dort derselbe Ordner neben dem Projekt liegt. Alle Seiten in diesem Ordner teilen ihn sich.
+
+Mit `assets="assets"` sehen die Lesenden diesen Ordner auch in der Dateiliste: seine Dateien in ihren Ordnern, schreibgeschützt; ein Klick zeigt ein Bild oder spielt einen Klang ab. Geladen wird eine Datei erst, wenn sie geöffnet wird, daher bremst auch ein Ordner mit tausend Bildern die Seite nicht. Beim Export des Projekts kommen alle Dateien des Ordners in die ZIP-Datei, nicht nur die, die das Programm schon verwendet – so lässt sich das Spiel auf dem Rechner weiterbauen.
+
+```md
+:::onlineide{libraries="scratch" assets="assets"}
+...
+:::
+```
 
 ## Dateien laden
 

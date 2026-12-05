@@ -5,6 +5,8 @@ import { HyperbookContext, elementCdn, hostedRuntime } from "@hyperbook/types";
 import { elementAssetUrl } from "./elementAssets";
 import { Code, Root, Text } from "mdast";
 import path from "path";
+import fs from "fs";
+import { createHash } from "crypto";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 import { scriptFlagsAttribute, splitScriptFlags } from "./ideWorkspace";
@@ -35,6 +37,63 @@ function workspaceFileDataType(dest: string): string {
   return "java";
 }
 
+/**
+ * The files in the folders `assets` names ("assets", or "assets,levels"),
+ * which lie next to the page, as paths from the page's folder
+ * ("assets/actor/held.png") - the paths a program loads them by. A folder is
+ * looked for in book/ and in public/, which are both served from the site's
+ * root, so the files of both are there to be loaded.
+ */
+function listAssetFiles(
+  assets: string,
+  ctx: HyperbookContext,
+): { paths: string[]; missing: string[] } {
+  const directory = ctx.navigation.current?.path?.directory || "";
+  const paths = new Set<string>();
+  const missing: string[] = [];
+  for (const folder of assets.split(",").map((f) => f.trim()).filter(Boolean)) {
+    // from the page's folder, and never above the book's root
+    const fromRoot = path.posix.resolve("/", directory, folder);
+    let found = false;
+    for (const base of ["book", "public"]) {
+      const absolute = path.join(ctx.root, base, fromRoot);
+      ctx.dependencies?.add(absolute);
+      let stat: fs.Stats | undefined;
+      try {
+        stat = fs.statSync(absolute);
+      } catch {
+        continue;
+      }
+      if (!stat.isDirectory()) continue;
+      found = true;
+      const walk = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          // hidden files, and the pages and templates a book folder may hold
+          if (entry.name.startsWith(".")) continue;
+          const child = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            walk(child);
+          } else if (entry.isFile() && !/\.(md|hbs)$/i.test(entry.name)) {
+            const site = path.posix.join(
+              fromRoot,
+              path.relative(absolute, child).split(path.sep).join("/"),
+            );
+            const relative = path.posix.relative(
+              path.posix.resolve("/", directory),
+              site,
+            );
+            // the list is JSON inside a <script>
+            if (!/[<>]/.test(relative)) paths.add(relative);
+          }
+        }
+      };
+      walk(absolute);
+    }
+    if (!found) missing.push(folder);
+  }
+  return { paths: [...paths].sort(), missing };
+}
+
 export default (ctx: HyperbookContext) => () => {
   const name = "onlineide";
   const cdn = elementCdn(ctx.config, name, hostedRuntime(ctx, name));
@@ -56,6 +115,7 @@ export default (ctx: HyperbookContext) => () => {
           errorList = true,
           speed = 1000,
           outputWidth = ctx.config.elements?.onlineide?.outputWidth,
+          assets,
           id = resolveDirectiveId(file, node),
         } = attributes;
         recordStoredElement(file, name, id, node);
@@ -80,6 +140,44 @@ export default (ctx: HyperbookContext) => () => {
         const assetBaseConfig = assetBase
           ? `, 'assetBaseUrl': '${assetBase.replace(/['"\\]/g, "")}'`
           : "";
+
+        // assets="assets" shows the files of that folder next to the page in
+        // the IDE's file list, and its export takes all of them along. The
+        // list is written into the page once, however many IDEs share it: a
+        // folder of a thousand pictures would otherwise be repeated in each.
+        let assetFilesConfig = "";
+        const assetListElements: ElementContent[] = [];
+        if (assets) {
+          const { paths, missing } = listAssetFiles(String(assets), ctx);
+          for (const folder of missing) {
+            fileWarning(
+              file,
+              "missing-file",
+              `The folder "${folder}" that assets="…" names does not exist next to this page.`,
+              node as never,
+            );
+          }
+          const listId =
+            "onlineide-assets-" +
+            createHash("sha1")
+              .update(
+                (page?.path?.directory || "") + "\n" + paths.join("\n"),
+              )
+              .digest("hex")
+              .slice(0, 12);
+          const written: string[] = ((file.data as Record<string, unknown>)
+            .onlineideAssetLists ||= []) as string[];
+          if (!written.includes(listId)) {
+            written.push(listId);
+            assetListElements.push({
+              type: "element",
+              tagName: "script",
+              properties: { type: "application/json", id: listId },
+              children: [{ type: "text", value: JSON.stringify(paths) }],
+            });
+          }
+          assetFilesConfig = `, 'assetFilesFrom': '${listId}'`;
+        }
 
         // Collect the files the program works with: ::file directives, and
         // the @file lines the directive read before ::file existed. A ::file
@@ -227,10 +325,13 @@ export default (ctx: HyperbookContext) => () => {
             properties: {
               class: "java-online",
               style: `padding: 0; margin: 0;`,
-              "data-java-online": `{'id': '${id}', 'speed': ${speed}, 'withBottomPanel': ${bottomPanel},'withPCode': ${pCode},'withConsole': ${con},'withFileList': ${fileList},'withErrorList': ${errorList}, 'libraries': [${libraries?.split(",").map((lib) => `'${lib.trim()}'`)}], 'binaryFiles': ${JSON.stringify(binaryFiles)}${outputWidthConfig}${assetBaseConfig}}`,
+              "data-java-online": `{'id': '${id}', 'speed': ${speed}, 'withBottomPanel': ${bottomPanel},'withPCode': ${pCode},'withConsole': ${con},'withFileList': ${fileList},'withErrorList': ${errorList}, 'libraries': [${libraries?.split(",").map((lib) => `'${lib.trim()}'`)}], 'binaryFiles': ${JSON.stringify(binaryFiles)}${outputWidthConfig}${assetBaseConfig}${assetFilesConfig}}`,
             },
             children: [...codes, ...fileElements],
           },
+          // beside the IDE's div, not in it: the IDE reads every <script>
+          // inside as a file of the workspace
+          ...assetListElements,
         ];
       }
     });

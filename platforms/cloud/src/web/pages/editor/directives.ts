@@ -534,6 +534,7 @@ export const DIRECTIVES: readonly Directive[] = [
       { name: "speed", description: "Execution speed (default 1000)" },
       { name: "libraries", description: "Libraries to preload", values: ["nrw", "gng", "niedersachsen", "scratch", "zeichnen"] },
       { name: "outputWidth", description: "Width of the output panel, e.g. `60%`" },
+      { name: "assets", description: "Folders next to the page to list in the file list and export, e.g. `assets`" },
       dock,
     ],
     snippet: 'onlineide\n```java Main.java\n${System.out.println("Hello");}\n```\n:::',

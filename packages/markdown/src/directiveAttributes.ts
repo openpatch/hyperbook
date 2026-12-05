@@ -143,6 +143,7 @@ const ELEMENTS: Record<string, ElementSpec> = {
       "errorList",
       "speed",
       "outputWidth",
+      "assets",
     ),
   },
   openscad: {
