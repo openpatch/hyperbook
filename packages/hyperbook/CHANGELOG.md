@@ -1,5 +1,11 @@
 # hyperbook
 
+## 0.129.1
+
+### Patch Changes
+
+- [`a82677f`](https://github.com/openpatch/hyperbook/commit/a82677ffba33161b2eb3f21865d9f086a0670f05) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 51. The spacebar types into the editor again while a program runs on the page: in Chrome the IDE took the editor for something other than a text field and swallowed the space so the page would not scroll. It also brings the Scratch for Java 7.2.1 catalogs.
+
 ## 0.129.0
 
 ### Minor Changes
