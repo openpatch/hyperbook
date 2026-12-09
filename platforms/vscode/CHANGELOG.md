@@ -1,5 +1,12 @@
 # @hyperbook/vscode-extension
 
+## 0.60.8
+
+### Patch Changes
+
+- Updated dependencies [[`a82677f`](https://github.com/openpatch/hyperbook/commit/a82677ffba33161b2eb3f21865d9f086a0670f05)]:
+  - @hyperbook/markdown@0.101.1
+
 ## 0.60.7
 
 ### Patch Changes
