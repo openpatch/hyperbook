@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.101.2
+
+### Patch Changes
+
+- [`59a8661`](https://github.com/openpatch/hyperbook/commit/59a86613e2aa8a75f97d9615e8b0802824de5ae9) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 52, on version 2.3.1 of the Online-IDE: generics that follow the JLS, class diagrams that lay themselves out, and a new look for the console and dialogs. It brings Scratch for Java 7.3.0: drag and drop, mouse releases, typed characters, a clipboard, screenshots and pens that draw into the world.
+
 ## 0.101.1
 
 ### Patch Changes
