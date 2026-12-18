@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.101.3
+
+### Patch Changes
+
+- [`02da205`](https://github.com/openpatch/hyperbook/commit/02da2055a9c35ce528071e4d99e32b7c845ae706) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Updates the Online IDE runtime to build 54. It brings Scratch for Java 7.4.0: groups, snapshots of the world, pen canvases of their own, measuring texts, the brightness effect, clicks with a particular mouse button, costumes from pixels and a text field in the ui extension.
+
 ## 0.101.2
 
 ### Patch Changes
