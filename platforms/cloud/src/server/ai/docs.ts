@@ -64,6 +64,7 @@ export const DOCUMENTATION = {
   excalidraw: { file: "excalidraw.md", sections: ["Excalidraw"] },
   geogebra: { sections: ["GeoGebra"] },
   h5p: { sections: ["H5P"] },
+  codebude: { file: "codebude.md", sections: ["Codebude"] },
   jmp: { file: "jmp.md", sections: ["Java Memory Playground"] },
   /** The official JMP llms.txt, vendored. */
   "jmp-full": { file: "jmp-llms.txt" },

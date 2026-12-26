@@ -619,6 +619,7 @@ const RUNTIME_ELEMENTS: { element: ElementRuntime; label: string }[] = [
   { element: "blockflow", label: "Blockflow" },
   { element: "excalidraw", label: "Excalidraw" },
   { element: "geogebra", label: "GeoGebra" },
+  { element: "codebude", label: "Codebude" },
   { element: "onlineide", label: "Online IDE" },
   { element: "openscad", label: "OpenSCAD" },
   { element: "pyide", label: "Python (PyIDE)" },

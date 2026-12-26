@@ -36,7 +36,7 @@ const contentTypes = {
 
 export function releasePrefix(element, version) {
   if (
-    !["onlineide", "sqlide", "openscad"].includes(element) ||
+    !["onlineide", "codebude", "sqlide", "openscad"].includes(element) ||
     !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(version) ||
     version === "latest"
   ) {

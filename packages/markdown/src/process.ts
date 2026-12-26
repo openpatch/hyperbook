@@ -44,6 +44,7 @@ import remarkDirectiveExcalidraw from "./remarkDirectiveExcalidraw";
 import remarkDirectiveScratchblock from "./remarkDirectiveScratchblock";
 import remarkDirectiveMermaid from "./remarkDirectiveMermaid";
 import remarkDirectivePlantuml from "./remarkDirectivePlantuml";
+import remarkDirectiveCodebude from "./remarkDirectiveCodebude";
 import remarkDirectiveOnlineIde from "./remarkDirectiveOnlineIde";
 import remarkDirectiveStruktog from "./remarkDirectiveStruktog";
 import remarkDirectiveTerm from "./remarkDirectiveTerm";
@@ -106,6 +107,7 @@ export const remark = (
     remarkDirectiveWebide(ctx),
     ...(withoutP5 ? [] : [remarkDirectiveP5(ctx)]),
     remarkDirectiveOnlineIde(ctx),
+    remarkDirectiveCodebude(ctx),
     remarkDirectivePagelist(ctx),
     remarkDirectivePasswordlist(ctx),
     remarkLink(ctx),

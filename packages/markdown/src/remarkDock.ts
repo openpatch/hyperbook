@@ -7,6 +7,7 @@ import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 import { i18n } from "./i18n";
 import { isDirective, requestCSS, requestJS } from "./remarkHelper";
+import { codebudeType } from "./remarkDirectiveCodebude";
 
 /**
  * The dock: a drawer at the screen edge that a reader can move a working
@@ -37,6 +38,7 @@ export const DOCKABLE: Record<string, string> = {
   openscad: "dock-label-openscad",
   typst: "dock-label-typst",
   onlineide: "dock-label-onlineide",
+  codebude: "dock-label-codebude",
   sqlide: "dock-label-sqlide",
   excalidraw: "dock-label-excalidraw",
   textinput: "dock-label-textinput",
@@ -53,11 +55,25 @@ const dockLabel = (value: unknown): string | null => {
   return text;
 };
 
+/** Codebude is one element for all of them; its tab says which one it is. */
+const CODEBUDE_LABELS: Record<string, string> = {
+  python: "dock-label-pyide",
+  web: "dock-label-webide",
+  p5: "dock-label-p5",
+  sql: "dock-label-sqlide",
+  typst: "dock-label-typst",
+  openscad: "dock-label-openscad",
+  pythonscad: "dock-label-pythonscad",
+  ev3: "dock-label-ev3",
+};
+
 export default (_ctx: HyperbookContext) => () => {
   return (tree: Root, file: VFile) => {
     visit(tree, (node) => {
       if (!isDirective(node)) return;
-      const key = DOCKABLE[node.name];
+      const key =
+        (node.name === "codebude" && CODEBUDE_LABELS[codebudeType(node)]) ||
+        DOCKABLE[node.name];
       if (!key) return;
 
       const label = dockLabel(node.attributes?.dock);

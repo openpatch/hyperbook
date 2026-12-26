@@ -9,6 +9,9 @@ import { extract } from "tar";
 import {
   elementCoreFiles,
   elementRuntimeFiles,
+  isAboveRuntimePart,
+  isInRuntimePart,
+  runtimePart,
   DownloadableElement,
 } from "@hyperbook/types";
 import { copy } from "./copy";
@@ -131,7 +134,8 @@ export class AssetManager {
   }
 
   /** Directives without any assets are valid; missing remote bundles are errors. */
-  async ensure(directive: string, cdn = false): Promise<string | undefined> {
+  async ensure(name: string, cdn = false): Promise<string | undefined> {
+    const directive = runtimePart(name).element;
     const bundled = path.join(this.assetsPath, `directive-${directive}`);
     try {
       if ((await fs.stat(bundled)).isDirectory()) {
@@ -174,18 +178,25 @@ export class AssetManager {
   ): Promise<void> {
     const source = await this.ensure(directive, cdn);
     if (!source) return;
-    const destination = path.join(assetsOut, `directive-${directive}`);
+    const { element, part } = runtimePart(directive);
+    // The integration files come with the element itself.
+    if (cdn && part) return;
+    const destination = path.join(assetsOut, `directive-${element}`);
     await fs.mkdir(destination, { recursive: true });
     await copy(source, destination, {
       filter(file) {
-        if (!cdn) return true;
         const relative = path.relative(source, file).split(path.sep).join("/");
+        if (!relative) return true;
+        if (cdn)
+          return (
+            elementCoreFiles[element as DownloadableElement]?.includes(
+              relative,
+            ) ?? false
+          );
         return (
-          !relative ||
-          (elementCoreFiles[directive as DownloadableElement]?.includes(
-            relative,
-          ) ??
-            false)
+          isInRuntimePart(element, part, relative) ||
+          // a folder on the way to a part's files
+          (!!part && isAboveRuntimePart(element, part, relative))
         );
       },
     });

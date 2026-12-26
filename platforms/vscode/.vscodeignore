@@ -17,6 +17,10 @@ screenshots/**
 assets/hyperbook/directive-blockflow/**
 assets/hyperbook/directive-onlineide/**
 !assets/hyperbook/directive-onlineide/style.css
+assets/hyperbook/directive-codebude/**
+!assets/hyperbook/directive-codebude/client.js
+!assets/hyperbook/directive-codebude/legacy.js
+!assets/hyperbook/directive-codebude/style.css
 assets/hyperbook/directive-sqlide/**
 !assets/hyperbook/directive-sqlide/client.js
 !assets/hyperbook/directive-sqlide/style.css

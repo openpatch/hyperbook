@@ -114,6 +114,7 @@ export const entitlementOverridesInput = z
 export const ELEMENT_RUNTIMES = [
   "blockflow",
   "onlineide",
+  "codebude",
   "sqlide",
   "excalidraw",
   "openscad",

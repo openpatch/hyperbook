@@ -85,6 +85,9 @@
       "include": "#directive-onlineide"
     },
     {
+      "include": "#directive-codebude"
+    },
+    {
       "include": "#directive-sqlide"
     },
     {
@@ -1252,6 +1255,91 @@
               "captures": {
                 "1": {
                   "name": "keyword.parameter.directive.onlineide.hyperbook"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "endCaptures": {
+        "2": {
+          "name": "punctuation.definition.directive.level.hyperbook"
+        }
+      },
+      "patterns": [
+        {
+          "include": "text.html.markdown"
+        }
+      ]
+    },
+    "directive-codebude": {
+      "name": "meta.directive.codebude.hyperbook",
+      "begin": "(^|\\G)(:{3,})(codebude)({.*})?\\s*$",
+      "end": "(^|\\G)(\\2|:{3,})\\s*$",
+      "beginCaptures": {
+        "2": {
+          "name": "punctuation.definition.directive.level.hyperbook"
+        },
+        "3": {
+          "name": "entity.name.function.directive.codebude.hyperbook"
+        },
+        "4": {
+          "patterns": [
+            {
+              "match": "([a-zA-Z][\\w-]*)=\"([^\"]*)\"",
+              "captures": {
+                "1": {
+                  "name": "keyword.parameter.directive.codebude.hyperbook"
+                },
+                "2": {
+                  "name": "string.quoted.double.untitled"
+                }
+              }
+            },
+            {
+              "match": "([a-zA-Z][\\w-]*)=(?:(false)|(true))(?![\\w-])",
+              "captures": {
+                "1": {
+                  "name": "keyword.parameter.directive.codebude.hyperbook"
+                },
+                "2": {
+                  "name": "constant.language.boolean.false"
+                },
+                "3": {
+                  "name": "constant.language.boolean.true"
+                }
+              }
+            },
+            {
+              "match": "([a-zA-Z][\\w-]*)=([0-9][0-9.]*)(px|%|em|rem|vh|dvh|vw)?(?![\\w-])",
+              "captures": {
+                "1": {
+                  "name": "keyword.parameter.directive.codebude.hyperbook"
+                },
+                "2": {
+                  "name": "constant.numeric"
+                },
+                "3": {
+                  "name": "keyword.other.unit"
+                }
+              }
+            },
+            {
+              "match": "([a-zA-Z][\\w-]*)=([^\\s\"}]+)",
+              "captures": {
+                "1": {
+                  "name": "keyword.parameter.directive.codebude.hyperbook"
+                },
+                "2": {
+                  "name": "string.unquoted"
+                }
+              }
+            },
+            {
+              "match": "(?<![\\w=\"#.:/-])([a-zA-Z][\\w-]*)(?![\\w=-])",
+              "captures": {
+                "1": {
+                  "name": "keyword.parameter.directive.codebude.hyperbook"
                 }
               }
             }

@@ -50,6 +50,7 @@ export const FILE_DIRECTIVE_ATTRIBUTES: Readonly<Record<string, readonly string[
   jmp: ["src"],
   struktolab: ["src"],
   sqlide: ["db"],
+  codebude: ["db"],
   file: ["src"],
   geogebra: ["src"],
   h5p: ["src", "download-url"],

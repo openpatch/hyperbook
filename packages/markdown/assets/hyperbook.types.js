@@ -193,6 +193,11 @@
  */
 
 /**
+ * @typedef {Object} HyperbookCodebude
+ * @property {(root: Document | HTMLElement) => void} init - Initialize Codebude elements.
+ */
+
+/**
  * @typedef {Object} HyperbookTextinput
  * @property {(root: HTMLElement) => void} init - Initialize text input elements.
  */
@@ -232,6 +237,7 @@
  *   geogebra?: HyperbookGeogebra,
  *   h5p?: HyperbookH5p,
  *   bitflow?: HyperbookBitflow,
+ *   codebude?: HyperbookCodebude,
  *   jmp?: HyperbookJmp,
  *   learningmap?: HyperbookLearningmap,
  *   mermaid?: HyperbookMermaid,

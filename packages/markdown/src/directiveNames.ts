@@ -29,6 +29,7 @@ export const DIRECTIVE_NAMES: readonly string[] = [
   "mermaid",
   "multievent",
   "onlineide",
+  "codebude",
   "openscad",
   "p5",
   "pagelist",

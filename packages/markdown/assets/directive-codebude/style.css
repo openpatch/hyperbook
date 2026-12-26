@@ -1,0 +1,39 @@
+.directive-codebude {
+  height: var(--codebude-height, 500px);
+  margin-block: 16px;
+}
+
+/* Only the result: as high as it is, or as the page says. */
+.directive-codebude.preview {
+  height: auto;
+}
+
+.directive-codebude.preview:not(:has(codebude-ide)) {
+  min-height: 200px;
+}
+
+.directive-codebude:not(:has(codebude-ide)) {
+  border: 1px solid var(--color-spacer);
+  border-radius: 8px;
+}
+
+.directive-codebude > codebude-ide {
+  height: 100%;
+  /* Codebude's colours follow the book's theme; the editor has its own. */
+  --codebude-background: var(--color-background);
+  --codebude-panel: var(--color-nav);
+  --codebude-text: var(--color-text);
+  --codebude-line: var(--color-spacer);
+  --codebude-accent: var(--color-brand);
+  --codebude-on-accent: var(--color-brand-text);
+}
+
+.directive-codebude.preview > codebude-ide {
+  height: auto;
+  --codebude-stage-height: var(--codebude-height, 65vh);
+}
+
+.directive-codebude > .error {
+  margin: 0;
+  padding: 16px;
+}

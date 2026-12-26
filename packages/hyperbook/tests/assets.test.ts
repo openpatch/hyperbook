@@ -137,6 +137,68 @@ describe("on-demand assets", () => {
     expect(download).not.toHaveBeenCalled();
   });
 
+  it("copies only the parts of a runtime that pages use", async () => {
+    const source = path.join(options.assetsPath!, "directive-codebude");
+    for (const file of [
+      "client.js",
+      "style.css",
+      "legacy.js",
+      "include/codebude-ide.js",
+      "include/jaja/part.js",
+      "include/jaja/compiler.wasm",
+      "include/python/index.js",
+      "include/python/pyodide/pyodide.wasm",
+      "include/typst/index.js",
+      "include/codebude-edit-blocks.js",
+    ]) {
+      await fs.mkdir(path.dirname(path.join(source, file)), {
+        recursive: true,
+      });
+      await fs.writeFile(path.join(source, file), file);
+    }
+    const manager = new AssetManager(options);
+    const list = async (out: string) =>
+      (await fs.readdir(out, { recursive: true, withFileTypes: true }))
+        .filter((entry) => entry.isFile())
+        .map((entry) =>
+          path
+            .relative(
+              path.join(out, "directive-codebude"),
+              path.join(entry.parentPath, entry.name),
+            )
+            .split(path.sep)
+            .join("/"),
+        )
+        .sort();
+
+    const local = path.join(root, "local");
+    await manager.copyDirective("codebude", local);
+    const always = [
+      "client.js",
+      "include/codebude-ide.js",
+      "include/jaja/part.js",
+      "legacy.js",
+      "style.css",
+    ];
+    expect(await list(local)).toEqual(always);
+    await manager.copyDirective("codebude-python", local);
+    await manager.copyDirective("codebude-java", local);
+    expect(await list(local)).toEqual(
+      [
+        ...always,
+        "include/jaja/compiler.wasm",
+        "include/python/index.js",
+        "include/python/pyodide/pyodide.wasm",
+      ].sort(),
+    );
+
+    const cdn = path.join(root, "cdn");
+    await manager.copyDirective("codebude", cdn, true);
+    await manager.copyDirective("codebude-python", cdn, true);
+    expect(await list(cdn)).toEqual(["client.js", "legacy.js", "style.css"]);
+    expect(download).not.toHaveBeenCalled();
+  });
+
   it("downloads on first use and reuses the complete cache in a new offline process", async () => {
     const manager = new AssetManager(options);
     const output = path.join(root, "out");

@@ -55,7 +55,7 @@ import {
 } from "@hyperbook/markdown";
 import packageJson from "./package.json";
 import { AssetManager } from "./helpers/assets";
-import { HostedRuntime, elementCdn } from "@hyperbook/types";
+import { HostedRuntime, elementCdn, runtimePart } from "@hyperbook/types";
 
 export const ASSETS_FOLDER = "__hyperbook_assets";
 
@@ -1078,7 +1078,7 @@ function hostCdnElements(): readonly string[] {
  * element's public CDN ("cdn"), or nothing (no host).
  */
 export function hostedRuntimeFor(element: string): HostedRuntime {
-  if (hostCdnElements().includes(element)) return "cdn";
+  if (hostCdnElements().includes(runtimePart(element).element)) return "cdn";
   return sharedAssetsBase();
 }
 

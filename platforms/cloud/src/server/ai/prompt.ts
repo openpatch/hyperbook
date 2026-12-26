@@ -34,7 +34,7 @@ Available:
 \`alert\`, \`audio\`, \`archive\` (files to browse),
 \`bitflow\` (assessments), \`blockflow-editor\`, \`blockflow-player\` (Scratch-like),
 \`bookmarks\`, \`collapsible\`, \`download\`, \`embed\`, \`excalidraw\` (drawings),
-\`file\`, \`geogebra\`, \`h5p\`, \`jmp\` (Java memory diagrams),
+\`file\`, \`geogebra\`, \`h5p\`, \`codebude\` (one IDE for Java, Python, websites, SQL, p5.js, Typst and OpenSCAD, with tests), \`jmp\` (Java memory diagrams),
 \`jsxgraph\`, \`kirimoto\` (3D models), \`learningmap\`, \`mermaid\` (diagrams),
 \`multievent\`, \`onlineide\`, \`openscad\`, \`p5\`, \`pagelist\`, \`passwordlist\`,
 \`pdf\` (PDF documents, also built from Typst),
@@ -49,7 +49,7 @@ name before you write one you have not seen in this book, and never invent an
 attribute or a directive.
 
 The elements readers work in (\`pyide\`, \`webide\`, \`p5\`, \`openscad\`,
-\`typst\`, \`onlineide\`, \`sqlide\`, \`excalidraw\`, \`textinput\`,
+\`typst\`, \`onlineide\`, \`codebude\`, \`sqlide\`, \`excalidraw\`, \`textinput\`,
 \`struktolab\`, \`blockflow-editor\`, \`jmp\`) take
 \`dock\`, which keeps the element in view beside tasks that follow it; see the
 \`dock\` topic of \`read_docs\`.
@@ -63,6 +63,9 @@ code inside the directive renders nothing. One block per file:
   \`\`\`python file="helpers.py"\`, \`\`\`css file="style.css"\`. Never put a bare
   file name after the language (\`\`\`python main.py\`): that is the old syntax,
   and the block is ignored.
+- \`:::codebude\`: every file is named with \`file="…"\`, e.g.
+  \`\`\`java file="Main.java"\`; tests are files with \`hidden\`. The first
+  block's language is the type of the project.
 - \`:::onlineide\` → \`\`\`java Main.java\` and \`:::sqlide\` →
   \`\`\`mysql Statements.sql\`: these two still take the file name after the
   language.

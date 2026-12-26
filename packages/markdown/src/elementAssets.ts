@@ -45,7 +45,7 @@ export function elementAssetUrl(
       cdn,
     ).href;
   }
-  if (element === "onlineide" || element === "sqlide") {
+  if (element === "onlineide" || element === "sqlide" || element === "codebude") {
     return new URL(
       file,
       `https://cdn.openpatch.org/${element}/${ideReleases[element]}/`,

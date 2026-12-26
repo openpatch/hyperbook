@@ -18,6 +18,7 @@ const elements: [DownloadableElement, string][] = [
   ["openscad", "::openscad"],
   ["excalidraw", "::excalidraw"],
   ["onlineide", ":::onlineide\n```java\nprintln(1);\n```\n:::"],
+  ["codebude", ":::codebude\n```java\nclass Main {}\n```\n:::"],
   ["sqlide", ":::sqlide\n```sql\nselect 1;\n```\n:::"],
   ["blockflow", '::blockflow-player{src="/game.sb3"}'],
   ["pdf", '::pdf[Script]{src="/script.pdf"}'],
@@ -83,6 +84,7 @@ describe.each(elements)(
                 excalidraw:
                   "https://unpkg.com/@hyperbook/web-component-excalidraw@",
                 onlineide: `https://cdn.openpatch.org/onlineide/${ideReleases.onlineide}/`,
+                codebude: `https://cdn.openpatch.org/codebude/${ideReleases.codebude}/`,
                 sqlide: `https://cdn.openpatch.org/sqlide/${ideReleases.sqlide}/`,
                 openscad: `https://cdn.openpatch.org/openscad/${openscadConfig.wasmBuild.cdnVersion}/`,
                 pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@",
