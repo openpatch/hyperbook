@@ -2,9 +2,14 @@
 name: Web IDE
 permaid: webide
 lang: de
+navigation: hidden
 ---
 
 # Web IDE
+
+:::alert{warn}
+**Veraltet:** Diese IDE ist veraltet. Verwende stattdessen das [Codebude-Element](/elements/codebude).
+:::
 
 Die Web IDE führt eine kleine Website aus HTML-, CSS- und JavaScript-Dateien in einem isolierten Rahmen aus. Die Seite aktualisiert sich während der Eingabe. Sie ist nützlich für Lehr- und Lernzwecke sowie zum Ausprobieren von Code-Snippets.
 

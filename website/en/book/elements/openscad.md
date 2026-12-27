@@ -1,9 +1,14 @@
 ---
 name: OpenSCAD
 permaid: openscad
+navigation: hidden
 ---
 
 # OpenSCAD
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 The OpenSCAD WebAssembly runtime, optional libraries (BOSL2, BOSL, MCAD, NopSCADlib, fonts), and Roboto font are included locally in the exported book. The CLI downloads and caches them the first time a build uses this element. The editor, libraries, and font work without a CDN connection.
 

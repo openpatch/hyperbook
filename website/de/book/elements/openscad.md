@@ -2,9 +2,14 @@
 name: OpenSCAD
 permaid: openscad
 lang: de
+navigation: hidden
 ---
 
 # OpenSCAD
+
+:::alert{warn}
+**Veraltet:** Diese IDE ist veraltet. Verwende stattdessen das [Codebude-Element](/elements/codebude).
+:::
 
 Die OpenSCAD-WebAssembly-Laufzeitumgebung, optionale Bibliotheken (BOSL2, BOSL, MCAD, NopSCADlib, Fonts) und die Roboto-Schriftart sind lokal im exportierten Hyperbook enthalten. Die CLI lädt sie beim ersten Build mit diesem Element herunter und speichert sie im Cache. Editor, Bibliotheken und Schriftart funktionieren ohne CDN-Verbindung.
 

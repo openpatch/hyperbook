@@ -1,9 +1,14 @@
 ---
 name: Online IDE
 permaid: online-ide
+navigation: hidden
 ---
 
 # Online IDE
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 Java-like programming language (compiler, interpreter, debugger) with IDE that runs entirely in the browser.
 

@@ -1,9 +1,14 @@
 ---
 name: Typst
 permaid: typst
+navigation: hidden
 ---
 
 # Typst
+
+:::alert{warn}
+**Veraltet:** Diese IDE ist veraltet. Verwende stattdessen das [Codebude-Element](/elements/codebude).
+:::
 
 Der Typst-Compiler, der Renderer, das JavaScript-Bundle und die Standardschriftarten sind lokal im exportierten Hyperbook enthalten. Die CLI lädt sie beim ersten Build mit diesem Element herunter und speichert sie im Cache. Typst-Pakete aus `@preview` und externe Ressourcen im Dokument benötigen weiterhin eine Netzwerkverbindung.
 
