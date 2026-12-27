@@ -1,5 +1,5 @@
 import path from "path";
-import { cp, readFile, writeFile, mkdir, readdir, lstat } from "fs/promises";
+import { cp, readFile, writeFile, mkdir, readdir, lstat, unlink } from "fs/promises";
 import { createReadStream } from "fs";
 import { createHash } from "crypto";
 import { create } from "tar";
@@ -65,6 +65,13 @@ async function postbuild() {
       bytes: (await lstat(archive)).size,
       files,
     };
+  }
+  // A local rebuild of the same version can retire a bundle.
+  for (const entry of await readdir(bundlesOut, { withFileTypes: true })) {
+    const match = /^([a-z0-9-]+)\.tar\.gz$/.exec(entry.name);
+    if (entry.isFile() && match && !remoteDirectives.includes(match[1])) {
+      await unlink(path.join(bundlesOut, entry.name));
+    }
   }
   await writeFile(
     path.join("dist", "asset-manifest.json"),

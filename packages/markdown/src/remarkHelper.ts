@@ -164,7 +164,7 @@ const HOW_TO_WRITE: Record<DirectiveForm, string> = {
  * Reports a directive written in a form it does not support.
  *
  * Several directives accept more than one form — `geogebra` takes its material
- * from either an attribute or a body, `p5` and `struktolab` likewise — so the
+ * from either an attribute or a body, `struktolab` likewise — so the
  * allowed set is a list. Asserting a single form for those reports correct
  * usage as a mistake, which is worse than not checking at all.
  */

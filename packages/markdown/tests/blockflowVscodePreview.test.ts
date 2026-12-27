@@ -213,47 +213,30 @@ it("uses valid VS Code resource URLs for the bundle and local projects", async (
 });
 
 it("keeps local runtimes when the extension ships them", async () => {
-  const config = { name: "Test", elements: { pyide: { cdn: false } } };
+  const config = { name: "Test", elements: { codebude: { cdn: false } } };
   const { ctx } = await renderPreview({ config });
   expect(ctx.config).toEqual(config);
-});
-
-it("uses Pyodide's default CDN even when its local runtime is cached", async () => {
-  const located: DownloadableElement[] = [];
-  const { ctx, messages } = await renderPreview({
-    locate: (element) => {
-      located.push(element);
-      return {
-        kind: "cached",
-        directory: `/cache/hash/content-1/directive-${element}`,
-      };
-    },
-    directives: { pyide: {} },
-  });
-  expect(located).not.toContain("pyide");
-  expect(elementCdn(ctx.config, "pyide")).toBe(true);
-  expect(messages).toEqual([]);
 });
 
 it("uses runtimes from the CLI asset cache", async () => {
   const { ctx, messages } = await renderPreview({
     locate: (element) =>
-      element === "pyide" || element === "typst"
+      element === "codebude" || element === "pdf"
         ? {
             kind: "cached",
             directory: `/cache/hash/content-1/directive-${element}`,
           }
         : { kind: "bundled" },
-    config: { name: "Test", elements: { pyide: { cdn: false } } },
-    directives: { pyide: {}, typst: {} },
+    config: { name: "Test", elements: { codebude: { cdn: false } } },
+    directives: { codebude: {}, pdf: {} },
   });
   const cache =
     "https://file+.vscode-resource.vscode-cdn.net/cache/hash/content-1";
-  expect(ctx.config.elements?.pyide).toEqual({
-    cdn: `${cache}/directive-pyide/pyodide/`,
+  expect(ctx.config.elements?.codebude).toEqual({
+    cdn: `${cache}/directive-codebude/`,
   });
-  expect(ctx.config.elements?.typst).toEqual({
-    cdn: `${cache}/directive-typst/`,
+  expect(ctx.config.elements?.pdf).toEqual({
+    cdn: `${cache}/directive-pdf/`,
   });
   expect(ctx.config.elements?.geogebra).toBeUndefined();
   expect(messages).toEqual([]);
@@ -262,15 +245,15 @@ it("uses runtimes from the CLI asset cache", async () => {
 it("loads runtimes that are not downloaded from their CDN and offers a download once", async () => {
   const { ctx, messages } = await renderPreview({
     locate: () => ({ kind: "missing" }),
-    directives: { pyide: {}, "blockflow-player": {}, alert: {} },
+    directives: { "blockflow-player": {}, alert: {} },
     renders: 2,
   });
   for (const element of elements)
     expect(elementCdn(ctx.config, element)).toBe(true);
   expect(messages).toHaveLength(1);
   expect(messages[0]).toContain("<blockflow>");
-  expect(messages[0]).not.toContain("<pyide>");
-  expect(messages[0]).not.toContain("<typst>");
+  expect(messages[0]).not.toContain("<codebude>");
+  expect(messages[0]).not.toContain("<pdf>");
 });
 
 it("keeps a book's own CDN and element settings, like a Hyperbook build", async () => {
@@ -283,19 +266,19 @@ it("keeps a book's own CDN and element settings, like a Hyperbook build", async 
     config: {
       name: "Test",
       elements: {
-        typst: { cdn: "https://assets.example.com/typst/" },
+        pdf: { cdn: "https://assets.example.com/pdf/" },
         geogebra: { cdn: true },
-        onlineide: { height: 400 },
+        codebude: { height: 400 },
       },
     },
-    directives: { typst: {}, geogebra: {} },
+    directives: { pdf: {}, geogebra: {} },
   });
-  expect(ctx.config.elements?.typst?.cdn).toBe(
-    "https://assets.example.com/typst/",
+  expect(ctx.config.elements?.pdf?.cdn).toBe(
+    "https://assets.example.com/pdf/",
   );
-  expect(located).not.toContain("typst");
+  expect(located).not.toContain("pdf");
   expect(located).not.toContain("geogebra");
-  expect(ctx.config.elements?.onlineide).toEqual({ height: 400, cdn: true });
+  expect(ctx.config.elements?.codebude).toEqual({ height: 400, cdn: true });
   // The book chose these CDNs, so there is nothing to download.
   expect(messages).toEqual([]);
 });

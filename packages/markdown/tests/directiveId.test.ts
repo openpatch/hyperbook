@@ -113,15 +113,15 @@ describe("identical directives", () => {
 
   it("records each resolved id with its directive's source range", async () => {
     const source =
-      `Intro\n\n:::pyide\n\n\`\`\`python\nprint(1)\n\`\`\`\n\n:::\n\n` +
+      `Intro\n\n:::codebude\n\n\`\`\`python\nprint(1)\n\`\`\`\n\n:::\n\n` +
       `::textinput{placeholder="A"}\n`;
     const result = await process(source, ctx);
     const html = String(result.value);
     const recorded = result.data.resolvedDirectiveIds || [];
 
-    const pyide = recorded.find((r) => r.name === "pyide")!;
-    expect(source.slice(pyide.start, pyide.end)).toMatch(/^:::pyide[\s\S]*:::$/);
-    expect(html).toContain(`id="${pyide.id}"`);
+    const codebude = recorded.find((r) => r.name === "codebude")!;
+    expect(source.slice(codebude.start, codebude.end)).toMatch(/^:::codebude[\s\S]*:::$/);
+    expect(html).toContain(`id="${codebude.id}"`);
 
     const textinput = recorded.find((r) => r.name === "textinput")!;
     expect(source.slice(textinput.start, textinput.end)).toBe(

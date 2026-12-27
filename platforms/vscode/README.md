@@ -21,9 +21,8 @@ You can preview your Hyperbook pages by clicking the preview icon in the top rig
 
 ### Element runtimes
 
-To keep the extension small, it does not include the large runtimes of Pyodide,
-Typst, GeoGebra, OpenSCAD, Excalidraw, Blockflow, the Online IDE, and the SQL
-IDE. The preview resolves them like a Hyperbook build:
+To keep the extension small, it does not include the large runtimes of Codebude,
+GeoGebra, Excalidraw, Blockflow, PDF, and math fields. The preview resolves them like a Hyperbook build:
 
 - If your `hyperbook.json` sets `cdn` for an element, the preview loads it from
   that CDN.

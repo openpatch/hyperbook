@@ -110,6 +110,19 @@ describe("inserting elements", () => {
     for (const i of INSERT_ITEMS) if (!i.fence) expect(names.has(i.directive), i.id).toBe(true);
   });
 
+  it.each(["java", "python", "web", "p5", "sql", "typst", "openscad"])(
+    "inserts a Codebude project for %s",
+    (id) => {
+      const view = fakeView("|");
+      insertItem(view, item(id), 0, 0);
+      const source = view.state.doc.toString();
+      expect(source).toMatch(/^:::codebude\b/);
+      expect(source).toContain('file="');
+      expect(source).not.toContain("${");
+      if (id !== "java") expect(source).toContain(`type="${id}"`);
+    },
+  );
+
   it("writes sheet music as its fence alone, no directive around it", () => {
     const view = fakeView("|");
     insertItem(view, item("music"), 0, 0);

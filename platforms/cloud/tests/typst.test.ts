@@ -43,8 +43,9 @@ const manifest = (jobs: unknown[], extra: Record<string, unknown> = {}) =>
   JSON.stringify({ format: 1, version: "0.15.1", packagePath: null, fontPath: null, outDir: ".hyperbook/out", jobs, ...extra });
 
 const job = { src: "book/blatt.typ", out: "/blatt.pdf", inputs: {} };
-/** Seconds of work Typst cannot memoize away. */
-const SLOW = "#let x = 0\n#for i in range(0, 200000000) { x += 1 }\n#x\n";
+// Typst allocates the range up front. Keep each range small so the memory
+// limit cannot preempt the timeout and cancellation checks.
+const SLOW = "#let x = 0\n#for i in range(20000) { for j in range(10000) { x += 1 } }\n#x\n";
 const options = { versions: ["0.15.0", "0.15.1"], maxJobs: 3 };
 
 describe("the list of Typst documents", () => {

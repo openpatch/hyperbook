@@ -16,7 +16,6 @@ import remarkDirectiveVideo from "./remarkDirectiveVideo";
 import remarkDirectiveYoutube from "./remarkDirectiveYoutube";
 import remarkDirectiveTiles from "./remarkDirectiveTiles";
 import remarkDirectiveTabs from "./remarkDirectiveTabs";
-import remarkDirectiveSqlIde from "./remarkDirectiveSqlIde";
 import { HyperbookContext } from "@hyperbook/types";
 import remarkDirectiveSlideshow from "./remarkDirectiveSlideshow";
 import remarkCollectHeadings from "./remarkCollectHeadings";
@@ -45,7 +44,6 @@ import remarkDirectiveScratchblock from "./remarkDirectiveScratchblock";
 import remarkDirectiveMermaid from "./remarkDirectiveMermaid";
 import remarkDirectivePlantuml from "./remarkDirectivePlantuml";
 import remarkDirectiveCodebude from "./remarkDirectiveCodebude";
-import remarkDirectiveOnlineIde from "./remarkDirectiveOnlineIde";
 import remarkDirectiveStruktog from "./remarkDirectiveStruktog";
 import remarkDirectiveTerm from "./remarkDirectiveTerm";
 import remarkLink from "./remarkLink";
@@ -53,13 +51,10 @@ import remarkDirectivePagelist from "./remarkDirectivePagelist";
 import remarkDirectivePasswordlist from "./remarkDirectivePasswordlist";
 import rehypeQrCode from "./rehypeQrCode";
 import rehypeShareDialog from "./rehypeShareDialog";
-import remarkDirectiveP5 from "./remarkDirectiveP5";
 import remarkCollectSearchDocuments from "./remarkCollectSearchDocuments";
 import remarkDirectiveGeogebra from "./remarkDirectiveGeogebra";
 import remarkDirectiveAbcMusic from "./remarkDirectiveAbcMusic";
-import remarkDirectivePyide from "./remarkDirectivePyide";
 import { i18n } from "./i18n";
-import remarkDirectiveWebide from "./remarkDirectiveWebide";
 import remarkDirectiveH5P from "./remarkDirectiveH5P";
 import remarkDirectiveJSXGraph from "./remarkDirectiveJSXGraph";
 import remarkDirectiveMultievent from "./remarkDirectiveMultievent";
@@ -75,8 +70,6 @@ import remarkImageAttrs from "./remarkImageAttrs";
 import remarkDirectiveLearningmap from "./remarkDirectiveLearningmap";
 import remarkDirectiveJmp from "./remarkDirectiveJmp";
 import remarkDirectiveTextinput from "./remarkDirectiveTextinput";
-import remarkDirectiveTypst from "./remarkDirectiveTypst";
-import remarkDirectiveOpenscad from "./remarkDirectiveOpenscad";
 import remarkDirectiveStruktolab from "./remarkDirectiveStruktolab";
 import remarkDirectiveBlockflowPlayer from "./remarkDirectiveBlockflowPlayer";
 import remarkDirectiveBlockflowEditor from "./remarkDirectiveBlockflowEditor";
@@ -85,14 +78,14 @@ import remarkDirectiveBitflow from "./remarkDirectiveBitflow";
 import remarkDock from "./remarkDock";
 import remarkChecklist from "./remarkChecklist";
 
-/**
- * @param options.withoutP5 - Leaves p5 directives untransformed, as the remark
- *   stage did before p5 moved there from the rehype stage. Only for
- *   `legacyP5Ids`.
- */
 export const remark = (
   ctx: HyperbookContext,
-  { withoutP5 = false }: { withoutP5?: boolean } = {},
+  migration?: {
+    dockLabels: Record<string, string>;
+    early: PluggableList;
+    sql: PluggableList;
+    late: PluggableList;
+  },
 ) => {
   i18n.init(ctx.config.language || "en");
   const remarkPlugins: PluggableList = [
@@ -103,10 +96,7 @@ export const remark = (
     remarkDirectiveRehype,
     remarkDirectiveTabs(ctx),
     remarkDirectiveCollapsible(ctx),
-    remarkDirectivePyide(ctx),
-    remarkDirectiveWebide(ctx),
-    ...(withoutP5 ? [] : [remarkDirectiveP5(ctx)]),
-    remarkDirectiveOnlineIde(ctx),
+    ...(migration?.early ?? []),
     remarkDirectiveCodebude(ctx),
     remarkDirectivePagelist(ctx),
     remarkDirectivePasswordlist(ctx),
@@ -130,7 +120,7 @@ export const remark = (
     remarkDirectiveVideo(ctx),
     remarkDirectiveYoutube(ctx),
     remarkDirectiveTiles(ctx),
-    remarkDirectiveSqlIde(ctx),
+    ...(migration?.sql ?? []),
     remarkDirectivePlantuml(ctx),
     remarkDirectiveSlideshow(ctx),
     remarkDirectiveScratchblock(ctx),
@@ -148,12 +138,11 @@ export const remark = (
     remarkDirectiveLearningmap(ctx),
     remarkDirectiveJmp(ctx),
     remarkDirectiveTextinput(ctx),
-    remarkDirectiveTypst(ctx),
-    remarkDirectiveOpenscad(ctx),
+    ...(migration?.late ?? []),
     remarkDirectiveKirimoto(ctx),
     remarkDirectiveBitflow(ctx),
     /* marks dockable elements, so after the directives that build them */
-    remarkDock(ctx),
+    remarkDock(ctx, migration?.dockLabels),
     remarkCode(ctx),
     remarkMath,
     remarkGithubEmoji,

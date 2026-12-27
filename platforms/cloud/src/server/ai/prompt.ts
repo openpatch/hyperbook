@@ -36,20 +36,18 @@ Available:
 \`bookmarks\`, \`collapsible\`, \`download\`, \`embed\`, \`excalidraw\` (drawings),
 \`file\`, \`geogebra\`, \`h5p\`, \`codebude\` (one IDE for Java, Python, websites, SQL, p5.js, Typst and OpenSCAD, with tests), \`jmp\` (Java memory diagrams),
 \`jsxgraph\`, \`kirimoto\` (3D models), \`learningmap\`, \`mermaid\` (diagrams),
-\`multievent\`, \`onlineide\`, \`openscad\`, \`p5\`, \`pagelist\`, \`passwordlist\`,
+\`multievent\`, \`pagelist\`, \`passwordlist\`,
 \`pdf\` (PDF documents, also built from Typst),
-\`plantuml\`, \`protect\` (password-protected passages), \`pyide\` (Python in the
-browser), \`qr\`, \`scratchblock\` (Scratch blocks), \`slideshow\`, \`snippet\`,
-\`sqlide\` (SQL in the browser), \`step\`, \`struktog\`, \`struktolab\`
+\`plantuml\`, \`protect\` (password-protected passages), \`qr\`, \`scratchblock\` (Scratch blocks), \`slideshow\`, \`snippet\`,
+\`step\`, \`struktog\`, \`struktolab\`
 (structograms), \`tab\`, \`tabs\`, \`term\`, \`textinput\`, \`tile\`, \`tiles\`,
-\`typst\`, \`video\`, \`webide\`, \`youtube\`.
+\`video\`, \`youtube\`.
 
 Their attributes are not listed here: call \`read_docs\` with the element's
 name before you write one you have not seen in this book, and never invent an
 attribute or a directive.
 
-The elements readers work in (\`pyide\`, \`webide\`, \`p5\`, \`openscad\`,
-\`typst\`, \`onlineide\`, \`codebude\`, \`sqlide\`, \`excalidraw\`, \`textinput\`,
+The elements readers work in (\`codebude\`, \`excalidraw\`, \`textinput\`,
 \`struktolab\`, \`blockflow-editor\`, \`jmp\`) take
 \`dock\`, which keeps the element in view beside tasks that follow it; see the
 \`dock\` topic of \`read_docs\`.
@@ -57,18 +55,9 @@ The elements readers work in (\`pyide\`, \`webide\`, \`p5\`, \`openscad\`,
 Code elements hold fenced code blocks, with the language on the fence — bare
 code inside the directive renders nothing. One block per file:
 
-- \`:::pyide\`, \`:::webide\`, \`:::typst\`, \`:::openscad\` and \`:::p5\`: the main
-  file has no name (\`\`\`python\`, \`\`\`html\`, \`\`\`typ\`, \`\`\`scad\`, \`\`\`js\`);
-  every other file is named with \`file="…"\` on the fence, e.g.
-  \`\`\`python file="helpers.py"\`, \`\`\`css file="style.css"\`. Never put a bare
-  file name after the language (\`\`\`python main.py\`): that is the old syntax,
-  and the block is ignored.
 - \`:::codebude\`: every file is named with \`file="…"\`, e.g.
   \`\`\`java file="Main.java"\`; tests are files with \`hidden\`. The first
   block's language is the type of the project.
-- \`:::onlineide\` → \`\`\`java Main.java\` and \`:::sqlide\` →
-  \`\`\`mysql Statements.sql\`: these two still take the file name after the
-  language.
 - \`:::jsxgraph\` → \`\`\`js; \`:::mermaid\` → \`\`\`mermaid;
   \`:::plantuml\` → a plain \`\`\` block from
   \`@startuml\` to \`@enduml\`; \`:::struktolab\` → a plain \`\`\` block of

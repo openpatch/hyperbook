@@ -24,7 +24,7 @@ it("checks runtime downloads and reuses cached files without network access", as
     url: "https://example.com/runtime",
     sha256,
     format: "file",
-    target: "directive-typst/compiler.wasm",
+    target: "directive-mathfield/runtime.wasm",
   };
   const fetch = vi.fn(async () => new Response(bytes));
   vi.stubGlobal("fetch", fetch);

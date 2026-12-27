@@ -67,7 +67,7 @@ describe("reading directives", () => {
   });
 
   it("folds containers from their opening to their closing line", () => {
-    const doc = [":::p5{src=\"/sketch\"}", "code here", ":::", ":::alert", "never closed"].join("\n");
+    const doc = [":::codebude{type=\"p5\"}", "code here", ":::", ":::alert", "never closed"].join("\n");
     const state = EditorState.create({ doc, extensions: pageLanguage({ files: () => [], path: () => "book/index.md" }) });
     const at = (n: number) => doc.split("\n").slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0);
     // The opening line folds up to and including the closing `:::`.
@@ -283,7 +283,7 @@ describe("syntax highlighting", () => {
     expect(highlightingFor(fallbackOnly, [t.keyword])).not.toBe(highlightingFor(state, [t.keyword]));
   });
 
-  it("highlights .scad files as C++ (like the openscad directive's preview)", () => {
+  it("highlights .scad files as C++", () => {
     const source = readFileSync(path.join(repo, "platforms/cloud/src/web/pages/editor/code-editor.tsx"), "utf8");
     expect(source).toMatch(/case "scad":[\s\S]*?return cpp\(\)/);
     // The C++ grammar's tags get the theme's colors, readable in dark mode too.

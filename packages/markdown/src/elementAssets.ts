@@ -7,7 +7,6 @@ import {
 import excalidrawPackageJson from "../../web-component-excalidraw/package.json";
 import runtimeAssets from "../runtime-assets.json";
 import ideReleases from "../ide-releases.json";
-import openscadConfig from "../openscad-config.json";
 
 /** Hosted Blockflow app; the npm package does not include Blockflow's bundle. */
 const blockflowCdn = "https://blockflow.openpatch.org/";
@@ -38,43 +37,12 @@ export function elementAssetUrl(
     // new URL(file, base), which drops the last segment without one.
     return `${hosted.endsWith("/") ? hosted : `${hosted}/`}directive-${element}/${file}`;
   }
-  if (typeof cdn === "string") {
-    // Pyodide's public indexURL points directly at its distribution directory.
-    return new URL(
-      element === "pyide" ? file.replace(/^pyodide\//, "") : file,
-      cdn,
-    ).href;
-  }
-  if (element === "onlineide" || element === "sqlide" || element === "codebude") {
+  if (typeof cdn === "string") return new URL(file, cdn).href;
+  if (element === "codebude") {
     return new URL(
       file,
       `https://cdn.openpatch.org/${element}/${ideReleases[element]}/`,
     ).href;
-  }
-  if (element === "openscad") {
-    return new URL(
-      file,
-      `https://cdn.openpatch.org/openscad/${openscadConfig.wasmBuild.cdnVersion}/`,
-    ).href;
-  }
-  if (element === "pyide") {
-    const version = runtimeAssets
-      .find((asset) => asset.target === "directive-pyide")!
-      .url.match(/download\/([^/]+)\//)![1];
-    return `https://cdn.jsdelivr.net/pyodide/v${version}/full/${file.replace(/^pyodide\//, "")}`;
-  }
-  if (element === "typst") {
-    const asset = runtimeAssets.find(
-      (asset) => asset.target === `directive-typst/${file}`,
-    );
-    if (asset) return asset.url;
-    if (file === "fonts/") {
-      const fonts = runtimeAssets.find(
-        (asset) => asset.target === "directive-typst/fonts",
-      )!;
-      const tag = fonts.url.match(/tags\/([^/]+)\.tar\.gz$/)![1];
-      return `https://cdn.jsdelivr.net/gh/typst/typst-assets@${tag}/files/fonts/`;
-    }
   }
   if (element === "pdf") {
     // pdf.js's npm package keeps the legacy build in its own folder; the

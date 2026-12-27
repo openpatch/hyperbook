@@ -67,18 +67,18 @@ afterEach(async () => {
 
 describe("on-demand assets", () => {
   it("copies only integration files in CDN mode without downloading or accessing the cache", async () => {
-    const source = path.join(options.assetsPath!, "directive-pyide");
-    await fs.mkdir(path.join(source, "pyodide"), { recursive: true });
+    const source = path.join(options.assetsPath!, "directive-codebude");
+    await fs.mkdir(path.join(source, "include"), { recursive: true });
     await fs.writeFile(path.join(source, "client.js"), "client");
     await fs.writeFile(path.join(source, "style.css"), "style");
-    await fs.writeFile(path.join(source, "pyodide", "pyodide.js"), "runtime");
+    await fs.writeFile(path.join(source, "include", "codebude-ide.js"), "runtime");
     const output = path.join(root, "out");
     await new AssetManager({ ...options, offline: true }).copyDirective(
-      "pyide",
+      "codebude",
       output,
       true,
     );
-    expect(await fs.readdir(path.join(output, "directive-pyide"))).toEqual([
+    expect(await fs.readdir(path.join(output, "directive-codebude"))).toEqual([
       "client.js",
       "style.css",
     ]);

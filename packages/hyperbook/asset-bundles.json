@@ -1,13 +1,8 @@
 [
   "blockflow",
-  "onlineide",
   "codebude",
-  "sqlide",
   "excalidraw",
-  "openscad",
   "geogebra",
-  "pyide",
-  "typst",
   "pdf",
   "mathfield"
 ]

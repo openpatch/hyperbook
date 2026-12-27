@@ -51,8 +51,7 @@ On GitLab, cache `.cache/hyperbook-assets` and set the same
 `HYPERBOOK_ASSET_CACHE` variable in your Pages job. Do not publish this directory;
 publish only `.hyperbook/out`.
 
-CDN-enabled elements need no local runtime download. PyIDE uses a CDN by
-default. For an offline book, set `elements.pyide.cdn` to `false`, run
+CDN-enabled elements need no local runtime download. For an offline book, run
 `npx hyperbook assets fetch` while online, and then build with
 `npx hyperbook build --offline`. The `--offline` flag controls the build's
 downloads; it does not make a book with CDN URLs usable offline.
@@ -104,7 +103,5 @@ on your hosting service or web server; adding them to `hyperbook.json` does not
 configure HTTP caching.
 
 Openpatch's versioned runtime releases on `cdn.openpatch.org` already send
-`Cache-Control: public, max-age=31536000, immutable`. Pyodide's versioned
-jsDelivr distribution is also cached by browsers; see the
-[Pyodide deployment documentation](https://pyodide.org/en/stable/usage/downloading-and-deploying.html).
+`Cache-Control: public, max-age=31536000, immutable`.
 Your book's hosting settings do not change headers sent by these CDNs.

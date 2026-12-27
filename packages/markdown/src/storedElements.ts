@@ -38,24 +38,8 @@ export const STORE_OF_DIRECTIVE: Readonly<Record<string, StoreSpec>> = {
   h5p: { table: "h5p" },
   // packages/web-component-excalidraw: db.excalidraw.put({ id, … })
   excalidraw: { table: "excalidraw" },
-  // The IDEs on the shared IDE shell (ide-bundle) share one table, one row
-  // per element with all its files.
-  pyide: { table: "ide" },
-  p5: { table: "ide" },
-  openscad: { table: "ide" },
-  typst: { table: "ide" },
-  webide: { table: "ide" },
   // directive-codebude/client.js: { id, changes }
   codebude: { table: "codebude" },
-  // The embedded Online-IDE and SQL-IDE (their own repositories) keep the
-  // file list under the id and each file under id + file name.
-  onlineide: { table: "onlineide", match: "prefix" },
-  sqlide: {
-    table: "sqlideScripts",
-    match: "prefix",
-    // The statements that changed the database, under database URL + id.
-    also: [{ table: "sqlideDatabases", match: "suffix" }],
-  },
 };
 
 /** The table of each directive in STORE_OF_DIRECTIVE. */

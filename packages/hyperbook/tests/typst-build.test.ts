@@ -227,9 +227,9 @@ describe.skipIf(!typst)("Typst documents in the dev server", () => {
   });
 });
 
-describe("Typst packages of :::typst blocks", () => {
+describe("Typst packages of :::codebude blocks", () => {
   const block = (imports: string) =>
-    ["# Start", ":::typst", '```typ file="main.typ"', imports, "= Blatt", "```", ":::", ""].join("\n");
+    ["# Start", ":::codebude", '```typ file="main.typ"', imports, "= Blatt", "```", ":::", ""].join("\n");
 
   it("packs the packages a block imports into the site, also the ones they import", async () => {
     const shared = await fs.mkdtemp(path.join(os.tmpdir(), "hyperbook-typst-shared-"));

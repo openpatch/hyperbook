@@ -264,7 +264,7 @@ By default a build puts the parts that the book uses next to it, and nothing els
 
 ## In place of the other IDEs
 
-Codebude does what [PyIDE](/elements/pyide), [Web IDE](/elements/webide), [p5](/elements/p5), [SQL IDE](/elements/sql-ide), [OpenSCAD](/elements/openscad), [Typst](/elements/typst) and the [Online IDE](/elements/online-ide) do. These stay as they are. If you want to change over, Hyperbook converts a book:
+The old IDE directives no longer render. Convert them to Codebude blocks with the following command.
 
 ```sh
 npx hyperbook migrate --codebude            # all of them

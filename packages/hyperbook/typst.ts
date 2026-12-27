@@ -427,7 +427,7 @@ async function packageFiles(dir: string, prefix = ""): Promise<{ file: string; s
 const packed = new Map<string, string>();
 
 /**
- * Packs the Typst packages a page's `:::typst` blocks import into the site
+ * Packs the Typst packages a page's Codebude blocks import into the site
  * (see typstPackages.ts in @hyperbook/markdown). A package of the book
  * matched by its `exclude` globs is refused: the browser would need its
  * sources, and the book said they must not be published.
@@ -448,7 +448,7 @@ export async function writeTypstPackages(
         const relative = path.relative(root, path.join(pkg.dir, file)).split(path.sep).join("/");
         if (excluded(relative)) {
           throw new TypstBuildError(
-            `The Typst package @${pkg.namespace}/${pkg.name}:${pkg.version} is imported by a :::typst block, which publishes it, but ${relative} is excluded by "exclude" in hyperbook.json.`,
+            `The Typst package @${pkg.namespace}/${pkg.name}:${pkg.version} is imported by a Codebude block, which publishes it, but ${relative} is excluded by "exclude" in hyperbook.json.`,
           );
         }
       }

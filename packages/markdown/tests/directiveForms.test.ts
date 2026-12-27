@@ -11,14 +11,12 @@ import { process } from "../src/process";
  *   archive, download and term do — they render an `<a>`.
  * - `container` (`:::name`) is for directives that consume a body, whether by
  *   letting children through (alert, collapsible) or by reading them as source
- *   (pyide, jsxgraph, mermaid).
+ *   (codebude, jsxgraph, mermaid).
  * - `leaf` (`::name`) is for directives configured entirely by attributes. A
  *   body written on one of these is silently discarded.
  *
  * Several accept two forms because their content is optional: geogebra takes a
- * material id or a body; struktolab a `src` or inline source; the code editors
- * (pyide, webide, typst, openscad) render a usable empty editor as a leaf,
- * which is how a blank exercise is written; and archive/download work inline
+ * material id or a body; struktolab a `src` or inline source; and archive/download work inline
  * within a sentence as well as standalone.
  */
 const EXPECTED: Record<string, ("text" | "leaf" | "container")[]> = {
@@ -27,6 +25,7 @@ const EXPECTED: Record<string, ("text" | "leaf" | "container")[]> = {
   audio: ["leaf"],
   bitflow: ["leaf"],
   bookmarks: ["leaf"],
+  codebude: ["leaf", "container"],
   collapsible: ["container"],
   download: ["text", "leaf"],
   embed: ["leaf"],
@@ -39,24 +38,18 @@ const EXPECTED: Record<string, ("text" | "leaf" | "container")[]> = {
   learningmap: ["leaf"],
   mermaid: ["container"],
   multievent: ["container"],
-  onlineide: ["container"],
-  openscad: ["leaf", "container"],
   pagelist: ["leaf"],
   plantuml: ["container"],
   protect: ["container"],
-  pyide: ["leaf", "container"],
   qr: ["leaf"],
   scratchblock: ["text", "container"],
   slideshow: ["container"],
-  sqlide: ["container"],
   struktog: ["leaf"],
   struktolab: ["leaf", "container"],
   tabs: ["container"],
   textinput: ["leaf"],
   tiles: ["container"],
-  typst: ["leaf", "container"],
   video: ["leaf"],
-  webide: ["leaf", "container"],
   youtube: ["leaf"],
 };
 
@@ -66,6 +59,7 @@ const ATTRS: Record<string, string> = {
   archive: '{name="demo"}',
   audio: '{src="/a.mp3"}',
   bitflow: '{src="quiz.json"}',
+  codebude: '{type="python"}',
   collapsible: '{title="T"}',
   download: '{src="/f.zip"}',
   embed: '{src="https://example.com"}',

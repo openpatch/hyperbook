@@ -92,7 +92,7 @@ describe("spell check", () => {
       "",
       "Inline `coode` is not prose.",
       "",
-      '::pyide{mode="edit"}',
+      '::codebude{mode="editor"}',
       "```",
       "wrng",
       "```",

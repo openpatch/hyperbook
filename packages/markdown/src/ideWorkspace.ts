@@ -12,10 +12,7 @@ import fs from "fs";
 import path from "path";
 import { VFile } from "vfile";
 import { readFile } from "./helper";
-import { requestCSS, requestJS, fileWarning } from "./remarkHelper";
-import { Element, ElementContent } from "hast";
-import { i18n } from "./i18n";
-import { icon } from "./icons";
+import { fileWarning } from "./remarkHelper";
 
 /**
  * The workspace of an IDE directive: the files an author wrote into it.
@@ -23,7 +20,7 @@ import { icon } from "./icons";
  * Every IDE reads its content the same way:
  *
  * ````md
- * :::pyide{main="main.py"}
+ * :::codebude{main="main.py"}
  * ```python file="main.py"
  * ...
  * ```
@@ -309,45 +306,6 @@ export const collectWorkspace = (
 };
 
 /**
- * The flags every IDE understands on a file: `hidden` keeps the file out of
- * sight — it stays in the workspace, so the program and its tests still run
- * against it — and `readonly` opens it for reading only. On a code block
- * they stand behind the file name in the meta line, on a `::file` they are
- * plain attributes.
- */
-const SCRIPT_FLAGS = ["hidden", "readonly"];
-
-/**
- * Splits a code block's meta line into its file name and the flags after it.
- * A name may keep its spaces ("A Hint"); only the bare flag words count.
- */
-export const splitScriptFlags = (meta: string | null | undefined) => {
-  const words = (meta ?? "").split(/\s+/).filter(Boolean);
-  return {
-    title:
-      words.filter((word) => !SCRIPT_FLAGS.includes(word)).join(" ") ||
-      undefined,
-    hidden: words.includes("hidden"),
-    readOnly: words.includes("readonly"),
-  };
-};
-
-/**
- * The `data-online-ide` attribute the embedded IDEs (Online-IDE, SQL-IDE)
- * read their per-file options from: JSON with single quotes instead of
- * double, since the values live inside an HTML attribute.
- */
-export const scriptFlagsAttribute = (flags: {
-  hidden?: boolean;
-  readOnly?: boolean;
-}): string | undefined => {
-  const entries: string[] = [];
-  if (flags.hidden) entries.push("'hidden': true");
-  if (flags.readOnly) entries.push("'readOnly': true");
-  return entries.length > 0 ? `{${entries.join(", ")}}` : undefined;
-};
-
-/**
  * The files in the folders `assets` names ("assets", or "assets,levels"),
  * which lie next to the page, as paths from the page's folder
  * ("assets/actor/held.png") - the paths a program loads them by. A folder is
@@ -407,97 +365,6 @@ export function listAssetFiles(
 /** The `data-workspace` attribute: base64 of the UTF-8 JSON. */
 export const encodeWorkspace = (workspace: Workspace) =>
   Buffer.from(JSON.stringify(workspace)).toString("base64");
-
-/** An icon button of an IDE's toolbar, labelled for screen readers. */
-export const ideIconButton = (
-  className: string,
-  labelKey: string,
-  iconName: Parameters<typeof icon>[0],
-): Element => ({
-  type: "element",
-  tagName: "button",
-  properties: {
-    class: className,
-    title: i18n.get(labelKey),
-    "aria-label": i18n.get(labelKey),
-  },
-  children: [icon(iconName)],
-});
-
-/**
- * The bottom toolbar every IDE has, with a directive's own buttons in front.
- * An IDE that downloads its result too (a PDF, a model) shows the download of
- * its files as an archive, so the two are told apart.
- */
-export const ideBottomButtons = (
-  before: Element[] = [],
-  { filesAsArchive = false }: { filesAsArchive?: boolean } = {},
-): Element => ({
-  type: "element",
-  tagName: "div",
-  properties: { class: "buttons bottom" },
-  children: [
-    ...before,
-    ideIconButton("reset", "ide-reset", "reset"),
-    ideIconButton("copy", "ide-copy", "copy"),
-    filesAsArchive
-      ? ideIconButton("download", "ide-download-files", "archive")
-      : ideIconButton("download", "ide-download", "download"),
-    ideIconButton("fullscreen", "ide-fullscreen-enter", "fullscreen"),
-  ],
-});
-
-/**
- * The head of an IDE's output panel, as tall as the bar above the editor.
- * It holds a title, which a view switch replaces when there is one.
- */
-export const idePanelHeader = (
-  className: string,
-  children: ElementContent[],
-): Element => ({
-  type: "element",
-  tagName: "div",
-  properties: {
-    class: ["ide-panel-header", className].join(" ").trim(),
-  },
-  children,
-});
-
-/** The title in an output panel's header. */
-export const idePanelTitle = (labelKey: string): Element => ({
-  type: "element",
-  tagName: "span",
-  properties: { class: "ide-panel-title" },
-  children: [{ type: "text", value: i18n.get(labelKey) }],
-});
-
-/** The splitter between an IDE's output and its editor. */
-export const ideSplitter = (): Element => ({
-  type: "element",
-  tagName: "div",
-  properties: {
-    class: "splitter",
-    role: "separator",
-    "aria-label": "Resize panels",
-  },
-  children: [],
-});
-
-/** Loads the editor and the IDE shell on the page, in that order. */
-export const requestIdeAssets = (file: VFile) => {
-  requestJS(file, ["codemirror", "codemirror.bundle.js"]);
-  requestJS(file, ["uzip", "uzip.js"]);
-  requestJS(file, ["ide", "ide.bundle.js"]);
-  requestCSS(file, ["ide", "ide.css"]);
-};
-
-export function htmlEntities(str: string) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /**
  * An IDE's `height` as CSS. Directive attributes are strings, so `height=400`

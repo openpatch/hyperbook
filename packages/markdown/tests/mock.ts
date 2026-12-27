@@ -5,11 +5,6 @@ export const ctx: HyperbookContext = {
   root: path.join(process.cwd(), "tests", "fixtures"),
   config: {
     name: "My Hyperbook",
-    elements: {
-      sqlide: {
-        db: "https://embed.learn-sql.de/include/assets/databases/world1.sqLite",
-      },
-    },
   },
   navigation: {
     current: {
@@ -321,10 +316,10 @@ export const realCtx: HyperbookContext = {
             href: "/elements/mermaid",
           },
           {
-            name: "Online IDE",
+            name: "Codebude",
             lang: "de",
-            repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/online-ide.md",
-            href: "/elements/online-ide",
+            repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/codebude.md",
+            href: "/elements/codebude",
           },
           {
             name: "PlantUML",
@@ -343,12 +338,6 @@ export const realCtx: HyperbookContext = {
             lang: "de",
             repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/tabs.md",
             href: "/elements/tabs",
-          },
-          {
-            name: "SQL IDE",
-            lang: "de",
-            repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/sql-ide.md",
-            href: "/elements/sql-ide",
           },
           {
             name: "Scratchblöcke",

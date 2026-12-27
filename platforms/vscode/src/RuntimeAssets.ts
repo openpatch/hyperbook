@@ -12,13 +12,8 @@ export const runtimeLabels: Record<DownloadableElement, string> = {
   excalidraw: "Excalidraw",
   geogebra: "GeoGebra",
   codebude: "Codebude",
-  onlineide: "Online IDE",
-  openscad: "OpenSCAD",
   mathfield: "Math fields (MathLive)",
   pdf: "PDF (pdf.js)",
-  pyide: "PyIDE (Pyodide)",
-  sqlide: "SQL IDE",
-  typst: "Typst",
 };
 
 /** Where an element's runtime is available to the preview. */

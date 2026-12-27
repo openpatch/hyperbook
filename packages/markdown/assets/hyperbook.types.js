@@ -155,10 +155,6 @@
  */
 
 /**
- * @typedef {Object} HyperbookP5
- */
-
-/**
  * @typedef {Object} HyperbookProtect
  * @property {(root: HTMLElement) => void} init - Initialize protected content elements.
  */
@@ -182,11 +178,6 @@
  */
 
 /**
- * @typedef {Object} HyperbookSqlide
- * @property {(el: HTMLElement) => void} openFullscreen - Open the SQL IDE in fullscreen.
- */
-
-/**
  * @typedef {Object} HyperbookTabs
  * @property {(tabsId: string, tabId: string) => void} selectTab - Select a tab by ID.
  * @property {(root: HTMLElement) => void} init - Initialize tab elements.
@@ -200,10 +191,6 @@
 /**
  * @typedef {Object} HyperbookTextinput
  * @property {(root: HTMLElement) => void} init - Initialize text input elements.
- */
-
-/**
- * @typedef {Object} HyperbookWebide
  */
 
 /**
@@ -241,15 +228,12 @@
  *   jmp?: HyperbookJmp,
  *   learningmap?: HyperbookLearningmap,
  *   mermaid?: HyperbookMermaid,
- *   p5?: HyperbookP5,
  *   protect?: HyperbookProtect,
  *   python?: HyperbookPython,
  *   scratchblock?: HyperbookScratchblock,
  *   slideshow?: HyperbookSlideshow,
- *   sqlide?: HyperbookSqlide,
  *   tabs?: HyperbookTabs,
  *   textinput?: HyperbookTextinput,
- *   webide?: HyperbookWebide,
  * }}
  */
 var hyperbook;

@@ -9,7 +9,7 @@ import { publishRuntimeArchives } from "./publish-runtime-archive.mjs";
 function archiveAsset(name, content, element, version) {
   const upstream = {
     geogebra: "https://download.geogebra.org/installers/5.4",
-    openscad: "https://ochafik.com/openscad2/libraries",
+    example: "https://example.org/files",
   }[element];
   return {
     url: `https://cdn.openpatch.org/runtime-archives/${element}/${version}/${name}`,
@@ -19,8 +19,8 @@ function archiveAsset(name, content, element, version) {
     bytes: content.length,
     format: "file",
     target:
-      element === "openscad"
-        ? `directive-openscad/libraries/${name}`
+      element === "example"
+        ? `directive-example/libraries/${name}`
         : `directive-${element}`,
   };
 }
@@ -30,8 +30,8 @@ async function fixture(t) {
   t.after(() => fs.rm(cacheDir, { recursive: true, force: true }));
   const bytes = {
     "geogebra-math-apps-bundle-5-4-931-2.zip": Buffer.from("geogebra bundle"),
-    "BOSL2.zip": Buffer.from("BOSL2 library"),
-    "fonts.zip": Buffer.from("openscad fonts"),
+    "models.zip": Buffer.from("models library"),
+    "fonts.zip": Buffer.from("example fonts"),
   };
   const assets = [
     archiveAsset(
@@ -40,15 +40,13 @@ async function fixture(t) {
       "geogebra",
       "5.4.931.2",
     ),
-    archiveAsset("BOSL2.zip", bytes["BOSL2.zip"], "openscad", "2026.10.08"),
-    archiveAsset("fonts.zip", bytes["fonts.zip"], "openscad", "2026.10.08"),
+    archiveAsset("models.zip", bytes["models.zip"], "example", "2026.10.08"),
+    archiveAsset("fonts.zip", bytes["fonts.zip"], "example", "2026.10.08"),
     {
-      // Pyodide stays on its GitHub release and has no mirror.
-      url: "https://github.com/pyodide/pyodide/releases/download/314.0.7/pyodide-314.0.7.tar.bz2",
-      sha256:
-        "192b5864e6e6d30ab074861af800cb8b4acb0998ef0f9342c3367448aeb86645",
-      format: "tar.bz2",
-      target: "directive-pyide",
+      // Direct upstream downloads have no mirror.
+      url: "https://example.org/runtime.js",
+      format: "file",
+      target: "directive-mathfield/runtime.js",
     },
   ];
   const downloads = [];
@@ -91,8 +89,8 @@ test("publishes new releases under versioned keys and uploads the marker last", 
   });
   assert.deepEqual(f.downloads, [
     "https://download.geogebra.org/installers/5.4/geogebra-math-apps-bundle-5-4-931-2.zip",
-    "https://ochafik.com/openscad2/libraries/BOSL2.zip",
-    "https://ochafik.com/openscad2/libraries/fonts.zip",
+    "https://example.org/files/models.zip",
+    "https://example.org/files/fonts.zip",
   ]);
   assert.deepEqual(
     f.writes.map((write) => [write.key, write.contentType]),
@@ -102,26 +100,26 @@ test("publishes new releases under versioned keys and uploads the marker last", 
         "application/zip",
       ],
       ["runtime-archives/geogebra/5.4.931.2/manifest.json", "application/json"],
-      ["runtime-archives/openscad/2026.10.08/BOSL2.zip", "application/zip"],
-      ["runtime-archives/openscad/2026.10.08/fonts.zip", "application/zip"],
+      ["runtime-archives/example/2026.10.08/models.zip", "application/zip"],
+      ["runtime-archives/example/2026.10.08/fonts.zip", "application/zip"],
       [
-        "runtime-archives/openscad/2026.10.08/manifest.json",
+        "runtime-archives/example/2026.10.08/manifest.json",
         "application/json",
       ],
     ],
   );
   assert.deepEqual(
     JSON.parse(
-      f.objects.get("runtime-archives/openscad/2026.10.08/manifest.json"),
+      f.objects.get("runtime-archives/example/2026.10.08/manifest.json"),
     ),
     {
       schema: 1,
       files: {
-        "BOSL2.zip": {
+        "models.zip": {
           sha256: createHash("sha256")
-            .update(f.bytes["BOSL2.zip"])
+            .update(f.bytes["models.zip"])
             .digest("hex"),
-          bytes: f.bytes["BOSL2.zip"].length,
+          bytes: f.bytes["models.zip"].length,
           contentType: "application/zip",
         },
         "fonts.zip": {
@@ -236,7 +234,7 @@ test("all archives of one element must share the release version", async (t) => 
         {
           ...f.assets[2],
           version: "2026.10.09",
-          url: "https://cdn.openpatch.org/runtime-archives/openscad/2026.10.09/fonts.zip",
+          url: "https://cdn.openpatch.org/runtime-archives/example/2026.10.09/fonts.zip",
         },
       ],
       store: f.store,
@@ -250,8 +248,8 @@ test("all archives of one element must share the release version", async (t) => 
 test("resume keeps identical objects, rejects conflicting ones, and never marks a partial release", async (t) => {
   const f = await fixture(t);
   stubFetch(t, f, (url) => serve(f, url));
-  const key = "runtime-archives/openscad/2026.10.08/BOSL2.zip";
-  f.objects.set(key, f.bytes["BOSL2.zip"]);
+  const key = "runtime-archives/example/2026.10.08/models.zip";
+  f.objects.set(key, f.bytes["models.zip"]);
   await publishRuntimeArchives({
     assets: f.assets,
     store: f.store,
@@ -262,7 +260,7 @@ test("resume keeps identical objects, rejects conflicting ones, and never marks 
     false,
   );
   assert.equal(
-    f.objects.has("runtime-archives/openscad/2026.10.08/manifest.json"),
+    f.objects.has("runtime-archives/example/2026.10.08/manifest.json"),
     true,
   );
   const g = await fixture(t);
@@ -277,7 +275,7 @@ test("resume keeps identical objects, rejects conflicting ones, and never marks 
     /Existing runtime archive differs/,
   );
   assert.equal(
-    g.objects.has("runtime-archives/openscad/2026.10.08/manifest.json"),
+    g.objects.has("runtime-archives/example/2026.10.08/manifest.json"),
     false,
   );
 });

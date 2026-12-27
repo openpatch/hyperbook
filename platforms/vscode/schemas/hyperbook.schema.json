@@ -14,7 +14,7 @@
                 {
                     "properties": {
                         "cdn": {
-                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime.",
                             "type": [
                                 "string",
                                 "boolean"
@@ -259,7 +259,7 @@
                                 {
                                     "properties": {
                                         "cdn": {
-                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime.",
                                             "type": [
                                                 "string",
                                                 "boolean"
@@ -327,7 +327,7 @@
                                 {
                                     "properties": {
                                         "cdn": {
-                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime.",
                                             "type": [
                                                 "string",
                                                 "boolean"
@@ -385,92 +385,7 @@
                             "$ref": "#/definitions/ElementAssetConfig",
                             "description": "The math fields of a multievent: MathLive and the Compute Engine."
                         },
-                        "onlineide": {
-                            "allOf": [
-                                {
-                                    "properties": {
-                                        "version": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "type": "object"
-                                },
-                                {
-                                    "properties": {
-                                        "cdn": {
-                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
-                                            "type": [
-                                                "string",
-                                                "boolean"
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                },
-                                {
-                                    "properties": {
-                                        "height": {
-                                            "type": [
-                                                "string",
-                                                "number"
-                                            ]
-                                        },
-                                        "outputWidth": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            ]
-                        },
-                        "openscad": {
-                            "$ref": "#/definitions/ElementAssetConfig"
-                        },
                         "pdf": {
-                            "$ref": "#/definitions/ElementAssetConfig"
-                        },
-                        "pyide": {
-                            "$ref": "#/definitions/ElementAssetConfig"
-                        },
-                        "sqlide": {
-                            "allOf": [
-                                {
-                                    "properties": {
-                                        "version": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "type": "object"
-                                },
-                                {
-                                    "properties": {
-                                        "cdn": {
-                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
-                                            "type": [
-                                                "string",
-                                                "boolean"
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                },
-                                {
-                                    "properties": {
-                                        "db": {
-                                            "type": "string"
-                                        },
-                                        "height": {
-                                            "type": [
-                                                "string",
-                                                "number"
-                                            ]
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            ]
-                        },
-                        "typst": {
                             "$ref": "#/definitions/ElementAssetConfig"
                         }
                     },
@@ -838,7 +753,7 @@
                         {
                             "properties": {
                                 "cdn": {
-                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime.",
                                     "type": [
                                         "string",
                                         "boolean"
@@ -906,7 +821,7 @@
                         {
                             "properties": {
                                 "cdn": {
-                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime.",
                                     "type": [
                                         "string",
                                         "boolean"
@@ -964,92 +879,7 @@
                     "$ref": "#/definitions/ElementAssetConfig",
                     "description": "The math fields of a multievent: MathLive and the Compute Engine."
                 },
-                "onlineide": {
-                    "allOf": [
-                        {
-                            "properties": {
-                                "version": {
-                                    "type": "string"
-                                }
-                            },
-                            "type": "object"
-                        },
-                        {
-                            "properties": {
-                                "cdn": {
-                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
-                                    "type": [
-                                        "string",
-                                        "boolean"
-                                    ]
-                                }
-                            },
-                            "type": "object"
-                        },
-                        {
-                            "properties": {
-                                "height": {
-                                    "type": [
-                                        "string",
-                                        "number"
-                                    ]
-                                },
-                                "outputWidth": {
-                                    "type": "string"
-                                }
-                            },
-                            "type": "object"
-                        }
-                    ]
-                },
-                "openscad": {
-                    "$ref": "#/definitions/ElementAssetConfig"
-                },
                 "pdf": {
-                    "$ref": "#/definitions/ElementAssetConfig"
-                },
-                "pyide": {
-                    "$ref": "#/definitions/ElementAssetConfig"
-                },
-                "sqlide": {
-                    "allOf": [
-                        {
-                            "properties": {
-                                "version": {
-                                    "type": "string"
-                                }
-                            },
-                            "type": "object"
-                        },
-                        {
-                            "properties": {
-                                "cdn": {
-                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
-                                    "type": [
-                                        "string",
-                                        "boolean"
-                                    ]
-                                }
-                            },
-                            "type": "object"
-                        },
-                        {
-                            "properties": {
-                                "db": {
-                                    "type": "string"
-                                },
-                                "height": {
-                                    "type": [
-                                        "string",
-                                        "number"
-                                    ]
-                                }
-                            },
-                            "type": "object"
-                        }
-                    ]
-                },
-                "typst": {
                     "$ref": "#/definitions/ElementAssetConfig"
                 }
             },

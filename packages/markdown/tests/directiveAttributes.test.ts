@@ -25,17 +25,17 @@ describe("checkAttributes", () => {
   });
 
   it("reports a value outside the ones an element knows", () => {
-    expect(checkAttributes(":::p5", "p5", { mode: "edit" })).toEqual([
+    expect(checkAttributes(":::codebude", "codebude", { mode: "edit" })).toEqual([
       expect.objectContaining({
         ruleId: "invalid-attribute-value",
-        reason: expect.stringContaining("preview, editor"),
+        reason: expect.stringContaining("editor, preview"),
       }),
     ]);
   });
 
   it("accepts the attributes every element takes, and dock where it applies", () => {
     expect(
-      checkAttributes(":::pyide", "pyide", { id: "a", class: "b", dock: "" }),
+      checkAttributes(":::codebude", "codebude", { id: "a", class: "b", dock: "" }),
     ).toEqual([]);
     expect(checkAttributes("::video", "video", { dock: "" })).toHaveLength(1);
   });
@@ -139,7 +139,8 @@ describe("the attribute table", () => {
       const missing = [...attributesRead(source)].filter((a) => !(a in known));
       expect(missing, `${plugin} reads attributes the table lacks`).toEqual([]);
     }
-    expect(checked).toBeGreaterThan(35);
+    // Guard against silently skipping a plugin when its declaration changes.
+    expect(checked).toBe(34);
   });
 
   it("finds nothing wrong in the documentation", () => {

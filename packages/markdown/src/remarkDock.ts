@@ -17,7 +17,7 @@ import { codebudeType } from "./remarkDirectiveCodebude";
  * An element is dockable only when its author asks for it:
  *
  * ```md
- * :::pyide{dock}
+ * :::codebude{dock}
  * :::
  *
  * ::textinput{dock="Notizen"}
@@ -32,14 +32,7 @@ import { codebudeType } from "./remarkDirectiveCodebude";
  * state.
  */
 export const DOCKABLE: Record<string, string> = {
-  pyide: "dock-label-pyide",
-  webide: "dock-label-webide",
-  p5: "dock-label-p5",
-  openscad: "dock-label-openscad",
-  typst: "dock-label-typst",
-  onlineide: "dock-label-onlineide",
   codebude: "dock-label-codebude",
-  sqlide: "dock-label-sqlide",
   excalidraw: "dock-label-excalidraw",
   textinput: "dock-label-textinput",
   struktolab: "dock-label-struktolab",
@@ -67,13 +60,13 @@ const CODEBUDE_LABELS: Record<string, string> = {
   ev3: "dock-label-ev3",
 };
 
-export default (_ctx: HyperbookContext) => () => {
+export default (_ctx: HyperbookContext, legacyLabels?: Record<string, string>) => () => {
   return (tree: Root, file: VFile) => {
     visit(tree, (node) => {
       if (!isDirective(node)) return;
       const key =
         (node.name === "codebude" && CODEBUDE_LABELS[codebudeType(node)]) ||
-        DOCKABLE[node.name];
+        DOCKABLE[node.name] || legacyLabels?.[node.name];
       if (!key) return;
 
       const label = dockLabel(node.attributes?.dock);

@@ -4,7 +4,7 @@ import { HyperbookContext } from "@hyperbook/types";
 import { VFile } from "vfile";
 
 /*
- * Typst packages for `:::typst` blocks. The browser compiles those blocks
+ * Typst packages for Codebude Typst blocks. The browser compiles those blocks
  * (typst.ts), so it has to load the packages they import: the build packs
  * each one it finds — in the book's `typst.packagePath`, or in the shared
  * folder of HYPERBOOK_TYPST_PACKAGE_PATH — into the site as

@@ -67,12 +67,7 @@ exports[`remarkDirectiveEmbed > should filter by keyword 1`] = `
 
 exports[`remarkDirectiveEmbed > should filter by name 1`] = `
 "
-<div class="directive-pagelist">
-  <ul>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
-  </ul>
-</div>
+<div class="directive-pagelist"></div>
 "
 `;
 
@@ -127,6 +122,7 @@ exports[`remarkDirectiveEmbed > should filter with NOT operator 1`] = `
     <li><a href="/elements/archive">Archiv</a></li>
     <li><a href="/elements/audio">Audio</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/elements/embed">Embed</a></li>
     <li><a href="/elements/emoji">Emoji</a></li>
@@ -139,14 +135,12 @@ exports[`remarkDirectiveEmbed > should filter with NOT operator 1`] = `
     <li><a href="/elements/bookmarks">Lesezeichen</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
     <li><a href="/elements/tabs">Reiter</a></li>
     <li><a href="/elements/scratchblock">Scratchblöcke</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/elements/youtube">YouTube</a></li>
   </ul>
@@ -188,6 +182,7 @@ exports[`remarkDirectiveEmbed > should filter with standalone NOT 1`] = `
     <li><a href="/markdown/image">Bild</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
     <li><a href="/configuration/book">Buch Konfiguration</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/hosting/edugitpages">EduGit Pages</a></li>
     <li><a href="/hosting/custom">Eigene Lösung</a></li>
@@ -211,7 +206,6 @@ exports[`remarkDirectiveEmbed > should filter with standalone NOT 1`] = `
     <li><a href="/">Los Gehts</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/glossary/oop">OOP</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
@@ -221,7 +215,6 @@ exports[`remarkDirectiveEmbed > should filter with standalone NOT 1`] = `
     <li><a href="/configuration/page">Seiten Konfiguration</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/markdown/table">Tabelle</a></li>
     <li><a href="/markdown/header">Überschriften</a></li>
@@ -245,6 +238,7 @@ exports[`remarkDirectiveEmbed > should format as ol 1`] = `
     <li><a href="/markdown/image">Bild</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
     <li><a href="/configuration/book">Buch Konfiguration</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/hosting/edugitpages">EduGit Pages</a></li>
     <li><a href="/hosting/custom">Eigene Lösung</a></li>
@@ -268,7 +262,6 @@ exports[`remarkDirectiveEmbed > should format as ol 1`] = `
     <li><a href="/">Los Gehts</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/glossary/oop">OOP</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
@@ -278,7 +271,6 @@ exports[`remarkDirectiveEmbed > should format as ol 1`] = `
     <li><a href="/configuration/page">Seiten Konfiguration</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/markdown/table">Tabelle</a></li>
     <li><a href="/markdown/header">Überschriften</a></li>
@@ -306,6 +298,7 @@ exports[`remarkDirectiveEmbed > should format as ul 1`] = `
     <li><a href="/markdown/image">Bild</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
     <li><a href="/configuration/book">Buch Konfiguration</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/hosting/edugitpages">EduGit Pages</a></li>
     <li><a href="/hosting/custom">Eigene Lösung</a></li>
@@ -329,7 +322,6 @@ exports[`remarkDirectiveEmbed > should format as ul 1`] = `
     <li><a href="/">Los Gehts</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/glossary/oop">OOP</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
@@ -339,7 +331,6 @@ exports[`remarkDirectiveEmbed > should format as ul 1`] = `
     <li><a href="/configuration/page">Seiten Konfiguration</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/markdown/table">Tabelle</a></li>
     <li><a href="/markdown/header">Überschriften</a></li>
@@ -385,6 +376,7 @@ exports[`remarkDirectiveEmbed > should sort by name asc 1`] = `
     <li><a href="/elements/archive">Archiv</a></li>
     <li><a href="/elements/audio">Audio</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/elements/embed">Embed</a></li>
     <li><a href="/elements/emoji">Emoji</a></li>
@@ -397,14 +389,12 @@ exports[`remarkDirectiveEmbed > should sort by name asc 1`] = `
     <li><a href="/elements/bookmarks">Lesezeichen</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
     <li><a href="/elements/tabs">Reiter</a></li>
     <li><a href="/elements/scratchblock">Scratchblöcke</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/elements/video">Video</a></li>
     <li><a href="/elements/youtube">YouTube</a></li>
@@ -420,14 +410,12 @@ exports[`remarkDirectiveEmbed > should sort by name desc 1`] = `
     <li><a href="/elements/youtube">YouTube</a></li>
     <li><a href="/elements/video">Video</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/scratchblock">Scratchblöcke</a></li>
     <li><a href="/elements/tabs">Reiter</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/bookmarks">Lesezeichen</a></li>
@@ -440,6 +428,7 @@ exports[`remarkDirectiveEmbed > should sort by name desc 1`] = `
     <li><a href="/elements/emoji">Emoji</a></li>
     <li><a href="/elements/embed">Embed</a></li>
     <li><a href="/elements/download">Download</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
     <li><a href="/elements/audio">Audio</a></li>
     <li><a href="/elements/archive">Archiv</a></li>
@@ -479,6 +468,7 @@ exports[`remarkDirectiveEmbed > should transform 1`] = `
     <li><a href="/elements/archive">Archiv</a></li>
     <li><a href="/elements/audio">Audio</a></li>
     <li><a href="/elements/bitflow">Bitflow</a></li>
+    <li><a href="/elements/codebude">Codebude</a></li>
     <li><a href="/elements/download">Download</a></li>
     <li><a href="/elements/embed">Embed</a></li>
     <li><a href="/elements/emoji">Emoji</a></li>
@@ -491,14 +481,12 @@ exports[`remarkDirectiveEmbed > should transform 1`] = `
     <li><a href="/elements/bookmarks">Lesezeichen</a></li>
     <li><a href="/elements/math">Mathmathik</a></li>
     <li><a href="/elements/mermaid">Mermaid</a></li>
-    <li><a href="/elements/online-ide">Online IDE</a></li>
     <li><a href="/elements/plantuml">PlantUML</a></li>
     <li><a href="/elements/qr">QR Code</a></li>
     <li><a href="/elements/tabs">Reiter</a></li>
     <li><a href="/elements/scratchblock">Scratchblöcke</a></li>
     <li><a href="/elements/slideshow">Slideshow</a></li>
     <li><a href="/elements/snippets">Snippets</a></li>
-    <li><a href="/elements/sql-ide">SQL IDE</a></li>
     <li><a href="/elements/struktog">Struktog</a></li>
     <li><a href="/elements/video">Video</a></li>
     <li><a href="/elements/youtube">YouTube</a></li>
@@ -527,11 +515,10 @@ exports[`remarkDirectiveEmbed > should transform directive in snippet 1`] = `
       <li class="tile M link"><a class="tile-title" href="/elements/bookmarks">Lesezeichen</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/math">Mathmathik</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/mermaid">Mermaid</a></li>
-      <li class="tile M link"><a class="tile-title" href="/elements/online-ide">Online IDE</a></li>
+      <li class="tile M link"><a class="tile-title" href="/elements/codebude">Codebude</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/plantuml">PlantUML</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/qr">QR Code</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/tabs">Reiter</a></li>
-      <li class="tile M link"><a class="tile-title" href="/elements/sql-ide">SQL IDE</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/scratchblock">Scratchblöcke</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/slideshow">Slideshow</a></li>
       <li class="tile M link"><a class="tile-title" href="/elements/snippets">Snippets</a></li>

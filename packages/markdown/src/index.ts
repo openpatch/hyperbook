@@ -73,7 +73,7 @@ declare module "mdast" {
 }
 
 export { process, remark };
-export { legacyP5Ids } from "./legacyIds";
+export { legacyP5Ids, legacyDirectiveIds } from "./legacyIds";
 export { storedElements, STORE_TABLE_OF_DIRECTIVE } from "./storedElements";
 export type { StoredElement } from "./storedElements";
 export { collectLinkTargets } from "./collectLinks";

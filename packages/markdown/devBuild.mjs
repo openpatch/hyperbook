@@ -369,12 +369,6 @@ const result = await process(markdown, {
             href: "/elements/mermaid",
           },
           {
-            name: "Online IDE",
-            lang: "de",
-            repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/online-ide.md",
-            href: "/elements/online-ide",
-          },
-          {
             name: "PlantUML",
             lang: "de",
             repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/plantuml.md",
@@ -391,12 +385,6 @@ const result = await process(markdown, {
             lang: "de",
             repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/tabs.md",
             href: "/elements/tabs",
-          },
-          {
-            name: "SQL IDE",
-            lang: "de",
-            repo: "https://github.com/openpatch/hyperbook/edit/main/website/de/book/elements/sql-ide.md",
-            href: "/elements/sql-ide",
           },
           {
             name: "Scratchblöcke",

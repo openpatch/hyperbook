@@ -8,7 +8,6 @@ import { createRequire } from "module";
 import { Extract } from "unzipper";
 
 const require = createRequire(import.meta.url);
-const unbzip2 = require("unbzip2-stream");
 const { extract } = require("tar");
 
 const downloadAttempts = 3;
@@ -114,8 +113,6 @@ export async function installRuntimeAssets(
         );
       },
     });
-    if (asset.format === "tar.bz2")
-      await pipeline(createReadStream(archive), unbzip2(), unpack);
-    else await pipeline(createReadStream(archive), unpack);
+    await pipeline(createReadStream(archive), unpack);
   }
 }

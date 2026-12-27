@@ -118,10 +118,6 @@ async function downloadAndExtractZip(url, destination, sha256) {
 }
 
 async function postbuild() {
-  // Read openscad-config.json for WASM asset configuration
-  const openscadConfig = JSON.parse(
-    await readFile("openscad-config.json", "utf-8"),
-  );
   const ideReleases = JSON.parse(await readFile("ide-releases.json", "utf8"));
 
   // Download and extract zips
@@ -133,21 +129,8 @@ async function postbuild() {
       dst: path.join("./dist", "assets", "directive-blockflow"),
     },
     {
-      url: `https://github.com/openpatch/sql-ide/releases/download/${ideReleases.sqlide}/dist-embedded.zip`,
-      dst: path.join("./dist", "assets", "directive-sqlide", "include"),
-    },
-    {
-      url: `https://github.com/openpatch/online-ide/releases/download/${ideReleases.onlineide}/dist-embedded.zip`,
-      dst: path.join("./dist", "assets", "directive-onlineide", "include"),
-    },
-    {
       url: `https://github.com/openpatch/codebude/releases/download/${ideReleases.codebude}/dist-embedded.zip`,
       dst: path.join("./dist", "assets", "directive-codebude", "include"),
-    },
-    {
-      url: openscadConfig.wasmBuild.url,
-      sha256: openscadConfig.wasmBuild.sha256,
-      dst: path.join("./dist", "assets", openscadConfig.wasmBuild.target),
     },
   ];
 
@@ -265,10 +248,6 @@ async function postbuild() {
         "directive-excalidraw",
         "hyperbook-excalidraw.umd.js",
       ),
-    },
-    {
-      src: path.join("./node_modules", "p5", "lib", "p5.min.js"),
-      dst: path.join("./dist", "assets", "directive-p5", "p5.min.js"),
     },
     {
       src: path.join("./node_modules", "lunr", "lunr.min.js"),
@@ -432,20 +411,6 @@ async function postbuild() {
 
   await cp("locales", "./dist/locales", { recursive: true });
 
-  await esbuild({
-    entryPoints: [
-      "./node_modules/@raspberrypifoundation/python-friendly-error-messages/dist/index.browser.js",
-    ],
-    bundle: false,
-    format: "iife",
-    globalName: "PythonFriendlyErrorMessages",
-    outfile: "./dist/assets/directive-pyide/python-friendly-error-messages.js",
-    minify: true,
-  });
-  console.log(
-    "Built python-friendly-error-messages → dist/assets/directive-pyide/python-friendly-error-messages.js",
-  );
-
   // Bundle any directive that ships a src/index.js into dist/assets/<directive>/client.js.
   // Each src/ directory is removed from dist after bundling — only the bundle is served.
   const assetsDir = "./assets";
@@ -468,8 +433,6 @@ async function postbuild() {
       format: "iife",
       outfile,
       minify: false,
-      // Python modules (e.g. the pyide's turtle.py) are bundled as source text.
-      loader: { ".py": "text" },
     });
     console.log(`Built ${directive} client bundle → ${outfile}`);
     // Remove the copied src/ directory — source files are not needed in dist.
@@ -508,17 +471,5 @@ async function postbuild() {
     "Built CodeMirror bundle → dist/assets/codemirror/codemirror.bundle.js",
   );
 
-  // The IDE shell (workspace tabs, saving, splitter, fullscreen) shared by the
-  // IDE directives. Loaded after the CodeMirror bundle it builds on.
-  await mkdir("./dist/assets/ide", { recursive: true });
-  await esbuild({
-    entryPoints: ["ide-bundle/index.js"],
-    bundle: true,
-    format: "iife",
-    outfile: "./dist/assets/ide/ide.bundle.js",
-    minify: true,
-  });
-  await cp("ide-bundle/style.css", "./dist/assets/ide/ide.css");
-  console.log("Built IDE bundle → dist/assets/ide/ide.bundle.js");
 }
 postbuild();

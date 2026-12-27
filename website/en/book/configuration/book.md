@@ -116,31 +116,27 @@ Here is an example configuration:
 
 ## Local assets and CDNs
 
-PyIDE uses Pyodide's CDN by default because its full distribution is very large.
-Other elements download their large runtimes when first needed and copy them
-into the build. Use `cdn` in an element's configuration to choose explicitly:
+Hyperbook downloads runtimes on first use and includes them in the build. Use `cdn` to choose where browsers load them.
 
 ```json
 {
   "name": "My Hyperbook",
   "elements": {
-    "pyide": { "cdn": false },
-    "typst": { "cdn": "https://assets.example.com/directive-typst/" },
+    "codebude": { "cdn": "https://assets.example.com/directive-codebude/" },
     "geogebra": { "cdn": true },
-    "openscad": { "cdn": false }
+    "pdf": { "cdn": false }
   }
 }
 ```
 
 | Value | Behavior |
 | --- | --- |
-| Omitted | Use the default CDN for `pyide`; download and include the runtime for other elements. |
-| `false` | Download and include the runtime in the build, including for `pyide`. |
+| Omitted | Include the runtime locally unless the host supplies it. |
+| `false` | Download and include the runtime in the build. |
 | `true` | Load the runtime from its default CDN. |
 | An HTTP(S) base URL | Load the runtime from your own server or CDN. |
 
-This option is available for `pyide`, `typst`, `geogebra`, `openscad`,
-`excalidraw`, `onlineide`, `sqlide`, `blockflow`, and `mathfield` (the math
+This option is available for `codebude`, `pdf`, `geogebra`, `excalidraw`, `blockflow`, and `mathfield` (the math
 fields of a [multievent](/elements/multievent): MathLive and the Compute
 Engine, downloaded only for books that use a math field). The `blockflow` setting
 applies to both the player and editor. Kiri:Moto continues to use its external
@@ -151,11 +147,10 @@ for the whole instance, unless a book sets `cdn` to `false` or to its own URL
 — or the instance's admin chose the element's public CDN under Settings →
 Element runtimes; see [Caching](/hosting/caching).
 
-The default CDNs are jsDelivr for Pyodide, Typst and the math fields, GeoGebra's server for
+The default CDNs are jsDelivr for PDF.js and the math fields, GeoGebra's server for
 GeoGebra, the hosted Blockflow app at `blockflow.openpatch.org` for Blockflow,
 Excalidraw's own packages on UNPKG for Excalidraw, and `cdn.openpatch.org` for
-OpenSCAD, the Online IDE, and the SQL IDE. Each Openpatch runtime uses a pinned
-release, published directly from its owning repository. Hyperbook's
+Codebude. Hyperbook pins the Codebude version. Hyperbook's
 small integration scripts and styles stay in the build.
 
 The Hyperbook extension for VS Code does not include these runtimes. Its preview
@@ -164,13 +159,10 @@ others use the runtimes in the CLI's asset cache, which the extension shares.
 A runtime that is not downloaded yet loads from its default CDN. Run
 **Hyperbook: Download Element Runtimes...** or **Hyperbook: Download All
 Element Runtimes** in VS Code to download runtimes for offline previews.
-For PyIDE, also set `elements.pyide.cdn` to `false` to use the downloaded runtime.
 
 A custom URL must point to the contents of the corresponding
 `__hyperbook_assets/directive-<element>/` directory from a local build. Preserve
-its subdirectories. For `pyide`, point directly to the Pyodide distribution
-directory containing `pyodide.js` and `pyodide-lock.json`, such as
-`https://assets.example.com/pyodide/`.
+its subdirectories.
 
 If a custom CDN URL has a different origin from the book (domain, port, or
 protocol), its asset server must allow cross-origin requests, for example with

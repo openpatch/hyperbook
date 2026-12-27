@@ -1,7 +1,6 @@
 # dock (keep an element in view)
 
-`dock` is an attribute, not a directive. On `pyide`, `webide`, `p5`,
-`openscad`, `typst`, `onlineide`, `codebude`, `sqlide`, `excalidraw`, `textinput`,
+`dock` is an attribute, not a directive. On `codebude`, `excalidraw`, `textinput`,
 `struktolab`, `blockflow-editor` and `jmp` it
 gives readers a **Dock** tab under the element: one click moves the element
 into the dock at the right edge of the screen (on phones: at the bottom), so
@@ -11,9 +10,9 @@ elements share the dock as tabs; the element keeps its state while docked.
 Use it when a page has one working element and several tasks after it, with
 text, images or diagrams the reader needs while working:
 
-    :::pyide{dock}
+    :::codebude{dock}
 
-    ```python
+    ```python file="main.py"
     numbers = [3, 1, 4, 1, 5]
     ```
 

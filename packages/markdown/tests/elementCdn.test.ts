@@ -7,19 +7,13 @@ import {
 import { process as processMarkdown } from "../src/process";
 import { elementAssetUrl } from "../src/elementAssets";
 import ideReleases from "../ide-releases.json";
-import openscadConfig from "../openscad-config.json";
 import excalidrawPackageJson from "../../web-component-excalidraw/package.json";
 import { ctx } from "./mock";
 
 const elements: [DownloadableElement, string][] = [
-  ["pyide", "::pyide"],
-  ["typst", "::typst"],
   ["geogebra", "::geogebra"],
-  ["openscad", "::openscad"],
   ["excalidraw", "::excalidraw"],
-  ["onlineide", ":::onlineide\n```java\nprintln(1);\n```\n:::"],
   ["codebude", ":::codebude\n```java\nclass Main {}\n```\n:::"],
-  ["sqlide", ":::sqlide\n```sql\nselect 1;\n```\n:::"],
   ["blockflow", '::blockflow-player{src="/game.sb3"}'],
   ["pdf", '::pdf[Script]{src="/script.pdf"}'],
   ["mathfield", ":::multievent\nSolve: {m{2x+3}}\n:::"],
@@ -28,7 +22,7 @@ const elements: [DownloadableElement, string][] = [
 describe.each(elements)(
   "%s CDN configuration",
   (element: DownloadableElement, markdown: string) => {
-    it("defaults to CDN for PyIDE and local assets for other elements", async () => {
+    it("defaults to local assets", async () => {
       const defaults = await processMarkdown(markdown, ctx);
       const configured = await processMarkdown(markdown, {
         ...ctx,
@@ -38,7 +32,7 @@ describe.each(elements)(
             ...ctx.config.elements,
             [element]: {
               ...ctx.config.elements?.[element],
-              cdn: element === "pyide",
+              cdn: false,
             },
           },
         },
@@ -77,16 +71,11 @@ describe.each(elements)(
         expect(output).toContain(
           cdn === true
             ? {
-                pyide: "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
-                typst: "https://cdn.jsdelivr.net/npm/@myriaddreamin/",
                 geogebra: "https://www.geogebra.org/apps/",
                 blockflow: "https://blockflow.openpatch.org/",
                 excalidraw:
                   "https://unpkg.com/@hyperbook/web-component-excalidraw@",
-                onlineide: `https://cdn.openpatch.org/onlineide/${ideReleases.onlineide}/`,
                 codebude: `https://cdn.openpatch.org/codebude/${ideReleases.codebude}/`,
-                sqlide: `https://cdn.openpatch.org/sqlide/${ideReleases.sqlide}/`,
-                openscad: `https://cdn.openpatch.org/openscad/${openscadConfig.wasmBuild.cdnVersion}/`,
                 pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@",
                 mathfield: "https://cdn.jsdelivr.net/npm/mathlive@",
               }[element]
@@ -94,28 +83,10 @@ describe.each(elements)(
         );
         if (element === "blockflow")
           expect(result.data.directives).not.toHaveProperty("blockflow");
-        if (element === "onlineide" || element === "sqlide")
-          expect(result.data.js).toContainEqual(["cdn-workers.js"]);
       }
     });
   },
 );
-
-it("resolves custom Pyodide URLs relative to the distribution root", () => {
-  const configured = {
-    ...ctx,
-    config: {
-      ...ctx.config,
-      elements: { pyide: { cdn: "https://example.com/pyodide" } },
-    },
-  };
-  expect(elementAssetUrl(configured, "pyide", "pyodide/")).toBe(
-    "https://example.com/pyodide/",
-  );
-  expect(elementAssetUrl(configured, "pyide", "pyodide/pyodide.js")).toBe(
-    "https://example.com/pyodide/pyodide.js",
-  );
-});
 
 it.each([
   "ftp://example.com/",
@@ -129,23 +100,20 @@ it.each([
 ])("rejects invalid CDN settings: %s", (cdn: unknown) => {
   expect(() =>
     elementCdn(
-      { name: "Invalid", elements: { pyide: { cdn: cdn as string } } },
-      "pyide",
+      { name: "Invalid", elements: { codebude: { cdn: cdn as string } } },
+      "codebude",
     ),
-  ).toThrow("elements.pyide.cdn");
+  ).toThrow("elements.codebude.cdn");
 });
 
-it("uses pinned upstream Typst fonts and GeoGebra codebases", () => {
+it("uses pinned upstream GeoGebra codebases", () => {
   const configured = {
     ...ctx,
     config: {
       ...ctx.config,
-      elements: { typst: { cdn: true }, geogebra: { cdn: true } },
+      elements: { geogebra: { cdn: true } },
     },
   };
-  expect(elementAssetUrl(configured, "typst", "fonts/")).toBe(
-    "https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/",
-  );
   expect(
     elementAssetUrl(configured, "geogebra", "GeoGebra/HTML5/5.0/web3d/"),
   ).toBe("https://www.geogebra.org/apps/5.4.931.2/web3d/");
@@ -178,9 +146,7 @@ it("loads Blockflow and Excalidraw from their upstream CDNs", () => {
 });
 
 it.each([
-  ["onlineide", ideReleases.onlineide, "include/online-ide-embedded.js"],
-  ["sqlide", ideReleases.sqlide, "include/sql-ide-embedded.js"],
-  ["openscad", openscadConfig.wasmBuild.cdnVersion, "openscad.wasm"],
+  ["codebude", ideReleases.codebude, "include/codebude-ide.js"],
 ] as const)(
   "pins %s's default CDN independently of the Markdown package",
   (element: DownloadableElement, version: string, file: string) => {
@@ -202,15 +168,15 @@ describe("shared assets of a host (Hyperbook Cloud)", () => {
   const shared = { ...ctx, sharedAssetsBase: base };
 
   it("takes the place of the default CDN for elements without a cdn setting", () => {
-    expect(elementCdn(shared.config, "pyide", base)).toBe(true);
+    expect(elementCdn(shared.config, "codebude", base)).toBe(true);
     // Unset defaults to local without a host; the host makes it shared.
-    expect(elementCdn(shared.config, "typst")).toBe(false);
-    expect(elementCdn(shared.config, "typst", base)).toBe(true);
+    expect(elementCdn(shared.config, "pdf")).toBe(false);
+    expect(elementCdn(shared.config, "pdf", base)).toBe(true);
     // Explicit choices keep their meaning.
     expect(
       elementCdn(
-        { ...shared.config, elements: { typst: { cdn: false } } },
-        "typst",
+        { ...shared.config, elements: { pdf: { cdn: false } } },
+        "pdf",
         base,
       ),
     ).toBe(false);
@@ -218,35 +184,25 @@ describe("shared assets of a host (Hyperbook Cloud)", () => {
       elementCdn(
         {
           ...shared.config,
-          elements: { typst: { cdn: "https://example.com/t/" } },
+          elements: { pdf: { cdn: "https://example.com/t/" } },
         },
-        "typst",
+        "pdf",
         base,
       ),
     ).toBe("https://example.com/t/");
   });
 
   it("resolves files with the layout of a local build", () => {
-    expect(elementAssetUrl(shared, "pyide", "pyodide/pyodide.js")).toBe(
-      `${base}directive-pyide/pyodide/pyodide.js`,
+    expect(elementAssetUrl(shared, "codebude", "include/codebude-ide.js")).toBe(
+      `${base}directive-codebude/include/codebude-ide.js`,
     );
-    expect(elementAssetUrl(shared, "typst", "fonts/")).toBe(
-      `${base}directive-typst/fonts/`,
+    expect(elementAssetUrl(shared, "pdf", "cmaps/")).toBe(
+      `${base}directive-pdf/cmaps/`,
     );
-    // A base keeps its trailing slash: clients resolve files against it
-    // with new URL(file, base), which drops the last segment without one.
-    expect(elementAssetUrl(shared, "openscad", "")).toBe(
-      `${base}directive-openscad/`,
+    const root = elementAssetUrl(shared, "excalidraw", "");
+    expect(new URL("client.js", "https://preview.example" + root).href).toBe(
+      `https://preview.example${base}directive-excalidraw/client.js`,
     );
-    expect(
-      new URL(
-        "openscad.js",
-        `https://preview.example${elementAssetUrl(shared, "openscad", "")}`,
-      ).href,
-    ).toBe(`https://preview.example${base}directive-openscad/openscad.js`);
-    expect(
-      elementAssetUrl(shared, "onlineide", "include/online-ide-embedded.js"),
-    ).toBe(`${base}directive-onlineide/include/online-ide-embedded.js`);
   });
 
   it("falls back to the public CDN for elements the host does not serve", () => {
@@ -255,52 +211,51 @@ describe("shared assets of a host (Hyperbook Cloud)", () => {
     const excluded = {
       ...ctx,
       sharedAssetsBase: base,
-      cdnElements: ["pyide"],
+      cdnElements: ["codebude"],
     };
-    expect(hostedRuntime(excluded, "typst")).toBe(base);
-    expect(hostedRuntime(excluded, "pyide")).toBe("cdn");
+    expect(hostedRuntime(excluded, "pdf")).toBe(base);
+    expect(hostedRuntime(excluded, "codebude")).toBe("cdn");
     // The excluded element follows its public CDN, whatever the built-in
     // default would be; the served one keeps the shared base.
-    expect(elementAssetUrl(excluded, "pyide", "pyodide/pyodide.js")).toBe(
-      `https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pyodide.js`,
+    expect(elementAssetUrl(excluded, "codebude", "include/codebude-ide.js")).toBe(
+      `https://cdn.openpatch.org/codebude/${ideReleases.codebude}/include/codebude-ide.js`,
     );
-    expect(elementAssetUrl(excluded, "typst", "typst-bundle.js")).toBe(
-      `${base}directive-typst/typst-bundle.js`,
+    expect(elementAssetUrl(excluded, "pdf", "pdf.min.mjs")).toBe(
+      `${base}directive-pdf/pdf.min.mjs`,
     );
   });
 
   it("serves an element from the public CDN even without a shared base", () => {
     // An instance whose admin set every element to its public CDN passes no
-    // base at all; the choice still replaces the built-in default (which
-    // keeps a runtime local for all but PyIDE).
-    const cdnOnly = { ...ctx, cdnElements: ["typst"] };
-    expect(hostedRuntime(cdnOnly, "typst")).toBe("cdn");
+    // base at all. The choice still overrides the local default.
+    const cdnOnly = { ...ctx, cdnElements: ["pdf"] };
+    expect(hostedRuntime(cdnOnly, "pdf")).toBe("cdn");
     expect(
-      elementCdn(cdnOnly.config, "typst", hostedRuntime(cdnOnly, "typst")),
+      elementCdn(cdnOnly.config, "pdf", hostedRuntime(cdnOnly, "pdf")),
     ).toBe(true);
-    const url = elementAssetUrl(cdnOnly, "typst", "typst-bundle.js");
-    expect(url).toContain("https://cdn.jsdelivr.net/npm/@myriaddreamin/");
+    const url = elementAssetUrl(cdnOnly, "pdf", "pdf.min.mjs");
+    expect(url).toContain("https://cdn.jsdelivr.net/npm/pdfjs-dist@");
     expect(url).not.toContain("/assets/");
   });
 
   it("keeps explicit local assets and custom CDNs as they are", async () => {
     const local = {
       ...shared,
-      config: { ...ctx.config, elements: { typst: { cdn: false } } },
+      config: { ...ctx.config, elements: { pdf: { cdn: false } } },
     };
-    expect(elementAssetUrl(local, "typst", "typst-bundle.js")).toBe(
-      "/assets/directive-typst/typst-bundle.js",
+    expect(elementAssetUrl(local, "pdf", "pdf.min.mjs")).toBe(
+      "/assets/directive-pdf/pdf.min.mjs",
     );
 
     const custom = {
       ...shared,
       config: {
         ...ctx.config,
-        elements: { typst: { cdn: "https://example.com/t/" } },
+        elements: { pdf: { cdn: "https://example.com/t/" } },
       },
     };
-    expect(elementAssetUrl(custom, "typst", "typst-bundle.js")).toBe(
-      "https://example.com/t/typst-bundle.js",
+    expect(elementAssetUrl(custom, "pdf", "pdf.min.mjs")).toBe(
+      "https://example.com/t/pdf.min.mjs",
     );
   });
 
@@ -314,30 +269,11 @@ describe("shared assets of a host (Hyperbook Cloud)", () => {
       expect(output).not.toContain("https://www.geogebra.org");
       expect(output).not.toContain("https://blockflow.openpatch.org");
       expect(output).not.toContain("https://unpkg.com/");
-    }
-  });
-
-  it("uses the shared base's root-relative addresses as they are", async () => {
-    // The host's addresses are root-relative, not external, so the page must
-    // not bury them under the directive's assets folder: a script src or a
-    // stylesheet href like /assets/directive-onlineide/_hyperbook/assets/…
-    // 404s, and a module that 404s with an HTML error page is refused by the
-    // browser for its MIME type.
-    for (const [element, markdown] of [
-      ["onlineide", elements.find(([name]) => name === "onlineide")![1]],
-      ["sqlide", elements.find(([name]) => name === "sqlide")![1]],
-    ] as [DownloadableElement, string][]) {
-      const file =
-        element === "onlineide" ? "online-ide-embedded" : "sql-ide-embedded";
-      const result = await processMarkdown(markdown, shared);
-      const html = String(result.value);
-      expect(html).toContain(
-        `src="${base}directive-${element}/include/${file}.js"`,
-      );
-      expect(html).toContain(
-        `href="${base}directive-${element}/include/${file}.css"`,
-      );
-      expect(html).not.toContain(`directive-${element}/${base}`);
+      if (element === "codebude") {
+        expect(output).toContain(
+          `data-src="${base}directive-codebude/include/codebude-ide.js"`,
+        );
+      }
     }
   });
 });

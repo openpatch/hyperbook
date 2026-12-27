@@ -73,27 +73,20 @@ export const DOCUMENTATION = {
   learningmap: { sections: ["Learningmap"] },
   mermaid: { file: "mermaid.md", sections: ["Mermaid"] },
   multievent: { file: "multievent.md", sections: ["Multievent"] },
-  onlineide: { file: "onlineide.md", sections: ["Online IDE"] },
-  openscad: { file: "openscad.md", sections: ["OpenSCAD"] },
-  p5: { file: "p5.md", sections: ["P5"] },
   pdf: { file: "pdf.md", sections: ["PDF"] },
   pagelist: { sections: ["Pagelist"] },
   passwordlist: { sections: ["Passwordlist"] },
   plantuml: { file: "plantuml.md", sections: ["PlantUML"] },
   protect: { sections: ["Protect", "Passwords"] },
-  pyide: { file: "pyide.md", sections: ["Pyide"] },
   qr: { sections: ["QR Code"] },
   scratchblock: { sections: ["Scratchblock"] },
   slideshow: { sections: ["Slideshow"] },
   snippet: { sections: ["Snippets"] },
-  sqlide: { file: "sqlide.md", sections: ["SQL IDE"] },
   struktolab: { file: "struktolab.md", sections: ["Struktolab"] },
   tabs: { sections: ["Tabs"] },
   textinput: { sections: ["Text Input"] },
   tiles: { sections: ["Tiles"] },
-  typst: { file: "typst.md", sections: ["Typst"] },
   video: { sections: ["Video"] },
-  webide: { file: "webide.md", sections: ["Web IDE"] },
   youtube: { sections: ["YouTube"] },
 } as const satisfies Record<string, Topic>;
 
@@ -163,7 +156,7 @@ function hyperbookSections(): Map<string, string> {
     if (!lines[i]!.startsWith("# ")) continue;
     let next = i + 1;
     while (next < lines.length && lines[next]!.trim() === "") next++;
-    // Case-insensitively: the page "Pyide" is titled "PyIDE". A few pages
+    // Compare titles case-insensitively. A few pages
     // (PlantUML) are not doubled; a title a topic asks for counts anyway.
     const doubled = lines[next]?.toLowerCase() === lines[i]!.toLowerCase();
     if (doubled || WANTED.has(lines[i]!.slice(2).trim())) starts.push(i);

@@ -16,7 +16,7 @@ import { builds } from "../db/schema";
 import type { Config } from "../config";
 
 /*
- * Element runtimes (Pyodide, Excalidraw, ...) are the bulk of a built book:
+ * Element runtimes (Codebude, Excalidraw, ...) are the bulk of a built book:
  * the archives the CLI ships are about 500 MB. Instead of unpacking them into
  * every build of every book, the instance extracts them once per Hyperbook
  * version into dataDir/shared-runtimes/<version>/ and serves them to readers

@@ -207,7 +207,7 @@ function around(state: EditorState, n: number): Container[] {
 }
 
 /**
- * Foldable container directives (`:::p5 … :::`): a fold from the end of the
+ * Foldable container directives (`:::codebude … :::`): a fold from the end of the
  * opening line to the end of the closing line. Unclosed containers stay
  * unfolded (the linter flags them), also those an outer `:::` ends. Works with the fold gutter and the fold
  * keymap, both part of basicSetup.

@@ -264,7 +264,7 @@ Ohne Einstellung legt der Build die Teile, die das Buch benutzt, neben das Buch,
 
 ## Statt der anderen IDEs
 
-Codebude kann, was [PyIDE](/elements/pyide), [Web-IDE](/elements/webide), [p5](/elements/p5), [SQL-IDE](/elements/sql-ide), [OpenSCAD](/elements/openscad), [Typst](/elements/typst) und die [Online-IDE](/elements/online-ide) können. Diese bleiben, wie sie sind. Wer umsteigen möchte, lässt Hyperbook das Buch umwandeln:
+Die bisherigen IDEs werden nicht mehr angezeigt. Wandle sie mit diesem Befehl in Codebude-Blöcke um.
 
 ```sh
 npx hyperbook migrate --codebude            # alle

@@ -52,7 +52,7 @@ function unknownDirectiveReason(
 /**
  * Nodes below a directive that renders its own `hChildren`. Their mdast never
  * reaches the page — the parent read them already (`::file` inside
- * `:::sqlide`) — so unpacking them loses nothing worth reporting.
+ * `:::codebude`) — so unpacking them loses nothing worth reporting.
  */
 function replacedSubtrees(tree: Root): Set<unknown> {
   const hidden = new Set<unknown>();
@@ -71,8 +71,6 @@ export default (ctx: HyperbookContext) => () => {
       ...(file.data?.directives?.[n].addditionalDirective || []),
       n,
     ]);
-    // TODO move p5 to remark plugins.
-    directives.push("p5");
     const hidden = replacedSubtrees(tree);
     visit(tree, (node) => {
       if (

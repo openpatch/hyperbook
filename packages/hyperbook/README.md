@@ -60,8 +60,8 @@ This generates a static site in the `.hyperbook/out` directory ready for deploym
 
 ### Downloadable assets
 
-The CLI downloads Blockflow, Online IDE, SQL IDE, Excalidraw, OpenSCAD, GeoGebra,
-Pyodide, and Typst assets the first time a build or development preview uses them.
+The CLI downloads Blockflow, Codebude, Excalidraw, GeoGebra, PDF,
+and math field assets the first time a build or development preview uses them.
 Downloads are pinned to
 the CLI version, verified with SHA-256, and reused across projects. Built books
 include local copies in `__hyperbook_assets`.
@@ -111,27 +111,21 @@ Set `cdn` per element in `hyperbook.json` to load its large runtime from a CDN:
 {
   "name": "My Hyperbook",
   "elements": {
-    "pyide": { "cdn": true },
-    "typst": { "cdn": "https://assets.example.com/directive-typst/" },
+    "codebude": { "cdn": "https://assets.example.com/directive-codebude/" },
     "geogebra": { "cdn": true },
-    "openscad": { "cdn": false }
+    "pdf": { "cdn": false }
   }
 }
 ```
 
 Omitting `cdn` or setting it to `false` keeps local assets. `true` selects the
-default CDN: jsDelivr for Pyodide and Typst, GeoGebra's server for GeoGebra,
-`blockflow.openpatch.org` for Blockflow, Excalidraw's own packages on UNPKG for
-Excalidraw, and versioned `@hyperbook/markdown` assets on UNPKG for OpenSCAD,
-the Online IDE, and the SQL IDE. The option supports
-`pyide`, `typst`, `geogebra`, `openscad`, `excalidraw`, `onlineide`, `sqlide`, and
-`blockflow` (both player and editor).
+default CDN for Codebude, GeoGebra, Blockflow (player and editor), Excalidraw,
+PDF or math fields. Codebude uses the release pinned in
+`packages/markdown/ide-releases.json` on `cdn.openpatch.org`.
 
 A custom HTTP(S) URL points to the contents of the element's
 `__hyperbook_assets/directive-<element>/` directory from a local build. Keep its
-subdirectories. For `pyide`, point directly to
-the Pyodide distribution directory containing `pyodide.js` and
-`pyodide-lock.json`.
+subdirectories.
 
 If a custom CDN URL has a different origin from the book (domain, port, or
 protocol), enable CORS on that asset server. Locally bundled assets and custom
@@ -147,15 +141,13 @@ to the CDN. `assets fetch --all` still downloads every bundle.
 
 Build the workspace packages before building the CLI. Its postbuild step writes
 the small npm package to `dist/`, an asset manifest to `dist/asset-manifest.json`,
-and eight separate archives to `.cache/asset-bundles/<cli-version>/`. The Markdown
+and six separate archives to `.cache/asset-bundles/<cli-version>/`. The Markdown
 build keeps its complete assets in `dist/assets`, which the CLI and the VS Code
 extension build from. The published packages stay small:
 
-- Markdown's npm tarball omits the Pyodide, GeoGebra, Typst, Blockflow, and
-  Excalidraw runtimes, which have upstream CDNs. It keeps OpenSCAD, the Online
-  IDE, and the SQL IDE, because their default CDN is this package on UNPKG.
+- Markdown's npm tarball omits downloadable runtimes and keeps their integration files.
   `packages/markdown/tests/packageContents.test.ts` enforces this split.
-- The VS Code extension omits all eight runtimes through `.vscodeignore`. Its
+- The VS Code extension omits all six runtimes through `.vscodeignore`. Its
   preview uses runtimes from the CLI's asset cache and loads missing ones from
   their default CDN. It ships the CLI's `asset-manifest.json`, so its download
   commands fetch the same verified bundles into the same cache.
@@ -163,7 +155,7 @@ Locally built CLIs use these archives directly, including with `--offline`,
 so workspace builds work before the corresponding release is published.
 
 Upstream runtime URLs and SHA-256 checksums are pinned in
-`packages/markdown/runtime-assets.json` and `packages/markdown/openscad-config.json`.
+`packages/markdown/runtime-assets.json`.
 Update them together when upgrading a runtime, then rebuild the bundles.
 
 The release workflow runs `node packages/hyperbook/publish-assets.mjs` before

@@ -49,7 +49,6 @@ export const FILE_DIRECTIVE_ATTRIBUTES: Readonly<Record<string, readonly string[
   bitflow: ["src"],
   jmp: ["src"],
   struktolab: ["src"],
-  sqlide: ["db"],
   codebude: ["db"],
   file: ["src"],
   geogebra: ["src"],

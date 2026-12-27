@@ -55,9 +55,7 @@ Bei GitLab kannst du `.cache/hyperbook-assets` zwischenspeichern und dieselbe
 Variable `HYPERBOOK_ASSET_CACHE` im Pages-Job setzen. Veröffentliche dieses
 Verzeichnis nicht, sondern nur `.hyperbook/out`.
 
-Elemente mit aktiviertem CDN benötigen keinen lokalen Download. PyIDE verwendet
-standardmäßig ein CDN. Setze für ein Offline-Buch `elements.pyide.cdn` auf
-`false`, führe mit Internetverbindung `npx hyperbook assets fetch` aus und baue
+Elemente mit aktiviertem CDN benötigen keinen lokalen Download. Für ein Offline-Buch führe mit Internetverbindung `npx hyperbook assets fetch` aus und baue
 anschließend mit `npx hyperbook build --offline`. `--offline` steuert die
 Downloads beim Build. Ein Buch mit CDN-URLs wird dadurch nicht offline nutzbar.
 
@@ -111,7 +109,5 @@ die Header beim Hosting-Dienst oder Webserver. Ein Eintrag in `hyperbook.json`
 konfiguriert kein HTTP-Caching.
 
 Die versionierten Laufzeit-Releases auf `cdn.openpatch.org` senden bereits
-`Cache-Control: public, max-age=31536000, immutable`. Auch die versionierte
-Pyodide-Distribution auf jsDelivr wird im Browser zwischengespeichert; siehe die
-[Pyodide-Dokumentation](https://pyodide.org/en/stable/usage/downloading-and-deploying.html).
+`Cache-Control: public, max-age=31536000, immutable`.
 Die Hosting-Einstellungen deines Buchs ändern die Header dieser CDNs nicht.

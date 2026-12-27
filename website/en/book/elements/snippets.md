@@ -219,9 +219,9 @@ classes built in rejects them. With the filter, both come from the same file:
 ````md
 Download the project: ::archive[Project]{name="project-1"}
 
-:::onlineide
+:::codebude
 
-```java Main.java
+```java file="Main.java"
 {{{rfile "/archives/project-1/Main.java" "reg:^import "}}}
 ```
 

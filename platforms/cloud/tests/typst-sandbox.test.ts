@@ -94,7 +94,7 @@ describe.skipIf(!typst || !cliBuilt)("Typst in a sandboxed build", () => {
     }
   }, 120_000);
 
-  it("packs the shared packages a :::typst block imports, read by the sandboxed CLI", async () => {
+  it("packs the shared packages a :::codebude block imports, read by the sandboxed CLI", async () => {
     const { config } = setup({ TYPST_BINARY: typst! });
     const library = path.join(config.dataDir, "typst", "library", "local", "assessio", "0.1.0");
     await mkdir(library, { recursive: true });
@@ -107,7 +107,7 @@ describe.skipIf(!typst || !cliBuilt)("Typst in a sandboxed build", () => {
     await writeFile(path.join(srcDir, "hyperbook.json"), JSON.stringify({ name: "Typst" }));
     await writeFile(
       path.join(srcDir, "book", "index.md"),
-      '# Start\n\n:::typst\n\n```typ file="main.typ"\n#import "@local/assessio:0.1.0": punkte\n#punkte(3)\n```\n\n:::\n',
+      '# Start\n\n:::codebude\n\n```typ file="main.typ"\n#import "@local/assessio:0.1.0": punkte\n#punkte(3)\n```\n\n:::\n',
     );
     const log = new BuildLog();
     const outcome = await sandboxedRunner({ config, jobDir, srcDir, log, signal: new AbortController().signal, cdnElements: [], bookId: 2 });

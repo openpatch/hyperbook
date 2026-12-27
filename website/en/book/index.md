@@ -79,8 +79,8 @@ Then you need to copy the files from `.hyperbook/out` to your desired location.
 
 ### Asset downloads and offline builds
 
-The CLI downloads the large assets for Blockflow, Online IDE, SQL IDE,
-Excalidraw, OpenSCAD, GeoGebra, Pyodide, and Typst when a build first uses them. These downloads are
+The CLI downloads the large assets for Blockflow, Codebude, Excalidraw,
+GeoGebra, PDF, and math fields when a build first uses them. These downloads are
 verified and cached across projects. The exported book includes local copies.
 
 Before working offline, prefetch the assets needed by your project:
@@ -133,12 +133,12 @@ No Integration. No updates.
 
 ## Migrate
 
-When a release changes the syntax of an element in a way old pages no longer understand, `migrate` converts your book to the current syntax. It is needed for v0.115.0, which changed the IDEs (PyIDE, Web IDE, p5, OpenSCAD and Typst) to the syntax with several files; the element pages describe what changed and what replaced it.
+`migrate` updates the file syntax of older IDEs. Use `--codebude` to display those exercises in [Codebude](/elements/codebude).
 
 Run the command in the directory of your book:
 
 ```sh
-npx hyperbook migrate
+npx hyperbook migrate --codebude
 ```
 
 It rewrites the pages and the snippets they use and pins the `id` of every IDE it changes, so readers keep the code they saved. Only the parts that changed are replaced; the rest of the page stays as it is. What cannot be converted automatically is printed as a note for you to review.
@@ -146,7 +146,7 @@ It rewrites the pages and the snippets they use and pins the `id` of every IDE i
 The command refuses to run while your project has uncommitted changes. Commit them first, so you can review the migration with `git diff` and undo it with `git checkout`, or pass `--force` to run anyway. Use `--dry-run` to see what would change without writing anything:
 
 ```sh
-npx hyperbook migrate --dry-run
+npx hyperbook migrate --codebude --dry-run
 ```
 
 With `--codebude`, it also converts the IDEs of a book to [Codebude](/elements/codebude), one element for all of them.

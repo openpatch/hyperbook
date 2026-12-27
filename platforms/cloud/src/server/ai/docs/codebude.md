@@ -86,5 +86,4 @@ the page), `id`, `dock`.
 Pictures, sounds and maps: `::file{path="bee.png" src="/bee.png"}`. Files next
 to the page that the code names in quotation marks are found by themselves.
 
-Not available in Java: Swing, JavaFX, networking, `DatabaseConnector`. For
-these classes, or Java without `main` and imports, use `onlineide`.
+Not available in Java: Swing, JavaFX, networking, `DatabaseConnector`.

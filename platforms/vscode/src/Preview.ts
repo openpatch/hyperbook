@@ -176,12 +176,11 @@ export default class Preview {
       let cdn: string | true = true;
       if (location.kind === "cached" && this.panel) {
         // A custom CDN URL points at the contents of directive-<element>/.
-        // Pyodide's URL points at its distribution folder instead.
         cdn =
           this.panel.webview
             .asWebviewUri(vscode.Uri.file(location.directory))
             .toString()
-            .replace(/\/?$/, "/") + (element === "pyide" ? "pyodide/" : "");
+            .replace(/\/?$/, "/");
       } else {
         fallbacks.add(element);
       }

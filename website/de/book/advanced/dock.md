@@ -17,7 +17,7 @@ Mit `dock` an einem Element bekommen Lesende einen Tab **Dock** darunter. Das El
 ## Verwendung
 
 ```md
-:::pyide{dock}
+:::codebude{type="python" dock}
 :::
 
 ::textinput{dock="Meine Notizen"}
@@ -30,13 +30,13 @@ Mit `dock` an einem Element bekommen Lesende einen Tab **Dock** darunter. Das El
 | `dock="Name"` | Es lässt sich andocken, und der Tab zeigt `Name`. |
 | `dock=false` | Es lässt sich nicht andocken. |
 
-`dock` funktioniert bei `pyide`, `webide`, `p5`, `openscad`, `typst`, `onlineide`, `sqlide`, `excalidraw`, `textinput`, `struktolab`, `blockflow-editor` und `jmp`.
+`dock` funktioniert bei `codebude`, `excalidraw`, `textinput`, `struktolab`, `blockflow-editor` und `jmp`.
 
 ## Beispiel: ein Arbeitsblatt
 
 Probiere **Dock** bei mehreren Elementen unten aus und scrolle dann durch die Aufgaben.
 
-:::pyide{dock height=400}
+:::codebude{type="python" dock height=400}
 
 ```python
 zahlen = [3, 1, 4, 1, 5, 9, 2, 6]
@@ -73,10 +73,14 @@ Finde die größte Zahl, ohne `max` zu verwenden. Mit welchem Wert startest du?
 
 ### Aufgabe 4: Dasselbe in Java
 
-:::onlineide{dock height=400}
+:::codebude{type="java" dock height=400}
 
-```java Main.java
-println("Hallo Welt");
+```java file="Main.java"
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello");
+  }
+}
 ```
 
 :::
@@ -85,9 +89,9 @@ Gib alle geraden Zahlen von 1 bis 100 aus.
 
 ### Aufgabe 5: Flüsse abfragen
 
-:::sqlide{dock}
+:::codebude{type="sql" dock}
 
-```mysql Statements.sql
+```sql file="queries.sql"
 SELECT * FROM fluss;
 ```
 
@@ -99,7 +103,7 @@ Welcher Fluss ist der längste? Schreibe eine Abfrage, die das mit einer Zeile b
 
 ### Aufgabe 6: Eine Skizze
 
-:::p5{dock mode="editor" height=400}
+:::codebude{type="p5" dock mode="editor" height=400}
 
 ```js
 function setup() {
@@ -118,7 +122,7 @@ function draw() {
 
 ### Aufgabe 7: Eine Webseite
 
-:::webide{dock height=400}
+:::codebude{type="web" dock height=400}
 
 ```html
 <!DOCTYPE html>

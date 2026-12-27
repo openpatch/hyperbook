@@ -784,7 +784,7 @@ Example: :t[Test]
 
 Double colons are block elements.
 
-Example: ::p5{src="sketch.js"}
+Example: ::pdf{src="lesson.pdf"}
 
 Triple colons are special elements that can contain other elements inside them.
 

@@ -194,58 +194,6 @@
       ":::"
     ]
   },
-  "Element Online-IDE": {
-    "prefix": [":onlineide"],
-    "description": "Java programs that readers edit and run",
-    "body": [
-      ":::onlineide{height=\"${1:500px}\"}",
-      "",
-      "```java Main.java",
-      "${TM_SELECTED_TEXT:${2:System.out.println(\"Hello\");}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element Online-IDE (dock)": {
-    "prefix": [":onlineide-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::onlineide{height=\"${1:500px}\" dock}",
-      "",
-      "```java Main.java",
-      "${TM_SELECTED_TEXT:${2:System.out.println(\"Hello\");}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element SQL-IDE": {
-    "prefix": [":sqlide"],
-    "description": "SQL queries that readers run against a database",
-    "body": [
-      ":::sqlide{db=\"${1:/database.sqlite}\"}",
-      "",
-      "```mysql Statements.sql",
-      "${TM_SELECTED_TEXT:${2:SELECT * FROM table;}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element SQL-IDE (dock)": {
-    "prefix": [":sqlide-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::sqlide{db=\"${1:/database.sqlite}\" dock}",
-      "",
-      "```mysql Statements.sql",
-      "${TM_SELECTED_TEXT:${2:SELECT * FROM table;}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
   "Element PlantUML": {
     "prefix": [":plantuml"],
     "body": [":::plantuml", "", "$TM_SELECTED_TEXT$0", "", ":::"]
@@ -265,31 +213,6 @@
   "Element Pagelist": {
     "prefix": [":pagelist"],
     "body": ["::pagelist{source=\"$1\"}", "$0"]
-  },
-  "Element P5": {
-    "prefix": [":p5"],
-    "body": [
-      ":::p5{height=400}",
-      "",
-      "```javascript",
-      "$TM_SELECTED_TEXT$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element P5 (dock)": {
-    "prefix": [":p5-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::p5{height=400 dock}",
-      "",
-      "```javascript",
-      "$TM_SELECTED_TEXT$0",
-      "```",
-      "",
-      ":::"
-    ]
   },
   "Element Multievent": {
     "prefix": [":multievent"],
@@ -387,31 +310,6 @@
       "::textinput{placeholder=\"${1:Enter text here}\" height=\"${2:200px}\" id=\"${3:$RANDOM}\" dock}"
     ]
   },
-  "Element Webide": {
-    "prefix": [":webide"],
-    "body": [
-      ":::webide{height=${1:500}}",
-      "",
-      "```html",
-      "${TM_SELECTED_TEXT:${2:<h1>Hello</h1>}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element Webide (dock)": {
-    "prefix": [":webide-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::webide{height=${1:500} dock}",
-      "",
-      "```html",
-      "${TM_SELECTED_TEXT:${2:<h1>Hello</h1>}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
   "Element Snippet": {
     "prefix": [":snippet", ":Snippet"],
     "body": [
@@ -448,88 +346,10 @@
     "description": "A flow of tasks readers work through, marked as they go",
     "body": ["::bitflow{src=\"${1:quiz.bitflow}\" height=\"${2:600px}\"}"]
   },
-  "Element Python IDE": {
-    "prefix": [":pyide"],
-    "description": "Python that readers edit and run in the browser",
-    "body": [
-      ":::pyide",
-      "",
-      "```python",
-      "${TM_SELECTED_TEXT:${1:print(\"Hello\")}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element Python IDE (dock)": {
-    "prefix": [":pyide-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::pyide{dock}",
-      "",
-      "```python",
-      "${TM_SELECTED_TEXT:${1:print(\"Hello\")}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element Typst": {
-    "prefix": [":typst"],
-    "description": "A Typst document, previewed or edited by readers",
-    "body": [
-      ":::typst{mode=\"${1|edit,preview|}\"}",
-      "",
-      "```typ",
-      "${TM_SELECTED_TEXT:${2:= Hello}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element Typst (dock)": {
-    "prefix": [":typst-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::typst{mode=\"${1|edit,preview|}\" dock}",
-      "",
-      "```typ",
-      "${TM_SELECTED_TEXT:${2:= Hello}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element OpenSCAD": {
-    "prefix": [":openscad"],
-    "description": "A 3D model in OpenSCAD that readers edit and render",
-    "body": [
-      ":::openscad",
-      "",
-      "```scad",
-      "${TM_SELECTED_TEXT:${1:cube(10);}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
-  "Element OpenSCAD (dock)": {
-    "prefix": [":openscad-dock"],
-    "description": "Readers can move it into the dock beside the text; dock=\"Label\" names its tab",
-    "body": [
-      ":::openscad{dock}",
-      "",
-      "```scad",
-      "${TM_SELECTED_TEXT:${1:cube(10);}}$0",
-      "```",
-      "",
-      ":::"
-    ]
-  },
   "Element File": {
     "prefix": [":file"],
-    "description": "A file of the book handed to an IDE (pyide, webide, p5, typst, openscad)",
-    "body": ["::file{src=\"${1:/data.csv}\" dest=\"${2:data.csv}\"}"]
+    "description": "A file of the book handed to Codebude",
+    "body": ["::file{src=\"${1:/data.csv}\" path=\"${2:data.csv}\"}"]
   },
   "Element Scratch Blocks": {
     "prefix": [":scratchblock"],

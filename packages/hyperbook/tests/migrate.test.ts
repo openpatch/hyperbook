@@ -3,10 +3,6 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import { Hyperproject } from "@hyperbook/types";
-import { hyperbook } from "@hyperbook/fs";
-import { process as hyperbookProcess } from "@hyperbook/markdown";
-import { VFile } from "vfile";
-import { makeBaseCtx } from "../build";
 import { runMigrate } from "../migrate";
 import { applyEdits, blankFrontmatter } from "../migrate/edits";
 import {
@@ -51,34 +47,11 @@ const read = (name: string) => fs.readFile(page(name), "utf8");
 
 const migrate = () => runMigrate(project(), { force: true });
 
-/** Renders a page as the build would and returns its pyides' ids and workspaces. */
-const render = async (content: string) => {
-  const hyperbookJson = await hyperbook.getJson(root);
-  const ctx = {
-    ...makeBaseCtx(root, hyperbookJson, undefined, project()),
-    navigation: {
-      current: null,
-      next: null,
-      previous: null,
-      pages: [],
-      sections: [],
-      glossary: [],
-    },
-  } as any;
-  const html = String(
-    (await hyperbookProcess(new VFile({ value: content }), ctx)).value,
-  );
-  return [
-    ...html.matchAll(
-      /class="directive-pyide(?: [^"]*)?"[^>]*?id="([^"]+)"(?:[^>]*?data-workspace="([^"]*)")?/g,
-    ),
-  ].map(([, id, workspace]) => ({
-    id,
-    workspace: workspace
-      ? JSON.parse(Buffer.from(workspace, "base64").toString("utf8"))
-      : null,
-  }));
-};
+// Captured from the legacy renderer before its removal.
+const PYIDE_ID =
+  "9957fab1ec24781731b67f70c2d1afe99efcda61bcff27a888626609b02c607f";
+const LEAF_ID =
+  "292d211cf4f5d573227eb401da04d0cee07f5b860ff5828d89e421e4baa8f982";
 
 const OLD = `---
 name: Lesson
@@ -122,36 +95,21 @@ describe("hyperbook migrate: pyide", () => {
   });
 
   it("pins the id readers' saved code is stored under", async () => {
-    const [before] = await render(OLD.replace(/^---[\s\S]*?---\n/, ""));
     await write("index.md", OLD);
     await migrate();
     const after = await read("index.md");
 
-    expect(after).toContain(`:::pyide{id="${before.id}" packages="numpy"}`);
-    const [rendered] = await render(after.replace(/^---[\s\S]*?---\n/, ""));
-    expect(rendered.id).toBe(before.id);
-    expect(rendered.workspace.files).toEqual([
-      { path: "main.py", content: "for i in range(3):\n    print(i)" },
-      {
-        path: "test_1.py",
-        content: '#SCRIPT#\nprint("checked")',
-        hidden: true,
-        role: "test",
-      },
-    ]);
+    expect(after).toContain(`:::pyide{id="${PYIDE_ID}" packages="numpy"}`);
   });
 
   it("gives identical directives the distinct ids they had", async () => {
     const twice = `${OLD}\n${OLD.replace(/^---[\s\S]*?---\n/, "")}`;
-    const before = await render(twice.replace(/^---[\s\S]*?---\n/, ""));
-    expect(before[1].id).toBe(`${before[0].id}-2`);
-
     await write("index.md", twice);
     await migrate();
-    const after = await render(
-      (await read("index.md")).replace(/^---[\s\S]*?---\n/, ""),
-    );
-    expect(after.map((p) => p.id)).toEqual(before.map((p) => p.id));
+    const after = await read("index.md");
+    expect(
+      [...after.matchAll(/:::pyide\{id="([^"]+)"/g)].map((m) => m[1]),
+    ).toEqual([PYIDE_ID, PYIDE_ID + "-2"]);
   });
 
   it("matches ids through templates in .md.hbs pages", async () => {
@@ -183,19 +141,13 @@ print(1)
   it("turns src= into a ::file line, making a leaf a container", async () => {
     await fs.writeFile(path.join(root, "public", "script.py"), "print('x')\n");
     const old = '::pyide{src="script.py" canvas}\n';
-    const [before] = await render(old);
     await write("index.md", old);
     await migrate();
     const after = await read("index.md");
 
     expect(after).toBe(
-      `:::pyide{id="${before.id}" canvas}\n::file{path="main.py" src="script.py"}\n:::\n`,
+      `:::pyide{id="${LEAF_ID}" canvas}\n::file{path="main.py" src="script.py"}\n:::\n`,
     );
-    const [rendered] = await render(after);
-    expect(rendered.id).toBe(before.id);
-    expect(rendered.workspace.files).toEqual([
-      { path: "main.py", content: "print('x')\n" },
-    ]);
   });
 
   it("leaves an explicit id alone", async () => {
@@ -289,45 +241,26 @@ describe("hyperbook migrate: every IDE", () => {
     );
     const publicDir = path.join(root, "public");
     await fs.writeFile(path.join(publicDir, "script.py"), 'print("x")\n');
-    await fs.writeFile(path.join(publicDir, "sketch.js"), "function setup(){}\n");
-    await fs.writeFile(path.join(publicDir, "model.stl"), "solid x\nendsolid x\n");
-    await fs.writeFile(path.join(publicDir, "other.typ"), "Other\n");
-  };
-
-  /** Each IDE's id as the page renders it, in document order. */
-  const renderedIds = async (content: string) => {
-    const hyperbookJson = await hyperbook.getJson(root);
-    const ctx = {
-      ...makeBaseCtx(root, hyperbookJson, undefined, project()),
-      navigation: {
-        current: null,
-        next: null,
-        previous: null,
-        pages: [],
-        sections: [],
-        glossary: [],
-      },
-    } as any;
-    const html = String(
-      (
-        await hyperbookProcess(
-          new VFile({ value: content.replace(/^---[\s\S]*?---\n/, "") }),
-          ctx,
-        )
-      ).value,
+    await fs.writeFile(
+      path.join(publicDir, "sketch.js"),
+      "function setup(){}\n",
     );
-    // The p5 template attribute holds raw markup, so look for the id directly.
-    return [
-      ...html.matchAll(
-        /<div class="directive-(pyide|p5|openscad|typst)[^"]*"[\s\S]*? (?:data-id|id)="([^"]+)"/g,
-      ),
-    ].map(([, name, id]) => `${name} ${id}`);
+    await fs.writeFile(
+      path.join(publicDir, "model.stl"),
+      "solid x\nendsolid x\n",
+    );
+    await fs.writeFile(path.join(publicDir, "other.typ"), "Other\n");
   };
 
   it("keeps the ids the released version gave every IDE", async () => {
     await setupBook();
     await migrate();
-    expect(await renderedIds(await read("index.md"))).toEqual(RELEASED_IDS);
+    const after = await read("index.md");
+    expect(
+      [...after.matchAll(/:::(pyide|p5|openscad|typst)\{id="([^"]+)"/g)].map(
+        ([, name, id]) => name + " " + id,
+      ),
+    ).toEqual(RELEASED_IDS);
   });
 
   it("converts p5, openscad and typst to the workspace syntax", async () => {
@@ -355,10 +288,7 @@ describe("hyperbook migrate: every IDE", () => {
 
 describe("hyperbook migrate: single rules", () => {
   it("names typst's main file when it was not main.typ", async () => {
-    await write(
-      "index.md",
-      ":::typst\n\n```typ doc.typ\n= Doc\n```\n\n:::\n",
-    );
+    await write("index.md", ":::typst\n\n```typ doc.typ\n= Doc\n```\n\n:::\n");
     await migrate();
     expect(await read("index.md")).toMatch(
       /:::typst\{id="[0-9a-f]+" main="doc.typ"\}\n\n```typ file="doc.typ"/,
@@ -371,7 +301,9 @@ describe("hyperbook migrate: single rules", () => {
       ':::typst\n\n@font src="/fonts/Fira.otf"\n\n```typ\n= Doc\n```\n\n:::\n',
     );
     await migrate();
-    expect(await read("index.md")).toContain('::file{src="/fonts/Fira.otf" font}');
+    expect(await read("index.md")).toContain(
+      '::file{src="/fonts/Fira.otf" font}',
+    );
   });
 
   it("builds webide's index.html from the old default template", async () => {
@@ -382,8 +314,12 @@ describe("hyperbook migrate: single rules", () => {
     await migrate();
     const after = await read("index.md");
     expect(after).toContain("<body><h1>Hi</h1></body>");
-    expect(after).toContain('</style>\n<link rel="stylesheet" href="style.css" />');
-    expect(after).toContain('<script type="text/javascript" src="script.js"></script>');
+    expect(after).toContain(
+      '</style>\n<link rel="stylesheet" href="style.css" />',
+    );
+    expect(after).toContain(
+      '<script type="text/javascript" src="script.js"></script>',
+    );
     expect(after).toContain('```css file="style.css"');
     expect(after).toContain('```js file="script.js"');
     // Nobody saved webide work, so no id is pinned.
@@ -402,7 +338,7 @@ describe("hyperbook migrate: single rules", () => {
 
   it("leaves a webide template whose script is not separable alone", async () => {
     const content =
-      ':::webide\n\n```html template\n<script>let a = 1; ###JS###</script>###HTML###\n```\n\n:::\n';
+      ":::webide\n\n```html template\n<script>let a = 1; ###JS###</script>###HTML###\n```\n\n:::\n";
     await write("index.md", content);
     await migrate();
     expect(await read("index.md")).toBe(content);

@@ -22,7 +22,7 @@ It reports:
 | `malformed-directive` | A line that was meant to be an element but could not be read, e.g. `:: youtube` with a space, or an unclosed quote in `{…}`. It shows up as plain text. |
 | `stray-directive-fence` | A `:::` that closes nothing. It shows up as plain text. |
 | `unknown-attribute` | An attribute the element does not read, like `titel=` on `:::collapsible`. It has no effect. Lint suggests the closest one. |
-| `invalid-attribute-value` | A value the element does not know, like `mode="edit"` on `:::p5` (it takes `preview` or `editor`). |
+| `invalid-attribute-value` | A value the element does not know, like `mode="edit"` on `:::codebude` (it takes `preview` or `editor`). |
 | `missing-file` | A file an element points at (`src`, `poster`, …) that is neither in `public/` nor next to the page. |
 | `broken-link` | A link or image pointing at a page or file that does not exist. |
 | `duplicate-permaid` | Two pages with the same `permaid`. |

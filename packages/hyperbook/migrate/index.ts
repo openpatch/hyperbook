@@ -2,7 +2,6 @@ import fs from "fs/promises";
 import path from "path";
 import chalk from "chalk";
 import { execSync } from "child_process";
-import { VFile } from "vfile";
 import {
   getPasswords,
   hyperbook,
@@ -14,7 +13,7 @@ import {
   withLanguage,
 } from "@hyperbook/fs";
 import { HyperbookContext, Hyperproject, Navigation } from "@hyperbook/types";
-import { legacyP5Ids, remark } from "@hyperbook/markdown";
+import { legacyDirectiveIds, remark } from "@hyperbook/markdown";
 import { makeBaseCtx } from "../build";
 import { applyEdits, blankFrontmatter, Edit, Note } from "./edits";
 import { CODEBUDE_RULES } from "./codebude";
@@ -49,29 +48,6 @@ export interface FileResult {
 }
 
 type ResolvedId = { name: string; start: number; end: number; id: string };
-
-/**
- * The ids the page's directives get when it is built as it is now, with the
- * source range of each. Running the real pipeline is the only way to get
- * exactly the id readers' saved work is stored under: templates, snippets
- * and every plugin before the directive shape the node that is hashed.
- */
-const resolvedIds = async (
-  content: string,
-  ctx: HyperbookContext,
-): Promise<ResolvedId[]> => {
-  const processor = remark(ctx);
-  const file = new VFile({ value: content });
-  await processor.run(processor.parse(file), file);
-  // Typed in @hyperbook/markdown's DataMap, which this package does not see.
-  const ids = (file.data as { resolvedDirectiveIds?: ResolvedId[] })
-    .resolvedDirectiveIds || [];
-  // p5 ids used to be derived at the rehype stage, from a different node.
-  return [
-    ...ids.filter((entry) => entry.name !== "p5"),
-    ...(content.includes("p5") ? await legacyP5Ids(content, ctx) : []),
-  ];
-};
 
 /**
  * Migrates one page's source. `processed` is the page as the build sees it
@@ -230,10 +206,10 @@ async function migratePages(
       uses.push(...migrateSource(source, [], source, ctx).uses);
     }
     if (!mentionsIde) continue;
-    const ids = await resolvedIds(file.markdown.content, ctx);
+    const ids = await legacyDirectiveIds(file.markdown.content, ctx);
     let { after, migrated, notes } = migrateSource(
       source,
-      ids,
+      ids.original,
       file.markdown.content,
       ctx,
     );
@@ -242,7 +218,7 @@ async function migratePages(
       // pass changed has its id written on it since.
       const second = migrateSource(
         after,
-        ids,
+        ids.workspace,
         file.markdown.content,
         ctx,
         toCodebude,

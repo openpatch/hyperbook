@@ -114,32 +114,27 @@ Hier ist eine Beispielkonfiguration:
 
 ## Lokale Dateien und CDNs
 
-PyIDE verwendet standardmäßig das Pyodide-CDN, weil die vollständige Distribution
-sehr groß ist. Andere Elemente laden ihre großen Laufzeitumgebungen beim ersten
-Bedarf herunter und kopieren sie in den Build. Mit `cdn` kannst du dieses
-Verhalten ausdrücklich festlegen:
+Hyperbook lädt benötigte Laufzeitumgebungen beim ersten Build herunter. Mit `cdn` kannst du festlegen, woher der Browser die Dateien lädt.
 
 ```json
 {
   "name": "Mein Hyperbook",
   "elements": {
-    "pyide": { "cdn": false },
-    "typst": { "cdn": "https://assets.example.com/directive-typst/" },
+    "codebude": { "cdn": "https://assets.example.com/directive-codebude/" },
     "geogebra": { "cdn": true },
-    "openscad": { "cdn": false }
+    "pdf": { "cdn": false }
   }
 }
 ```
 
 | Wert | Verhalten |
 | --- | --- |
-| Nicht gesetzt | Bei `pyide` das Standard-CDN verwenden; bei anderen Elementen die Laufzeitumgebung herunterladen und in den Build kopieren. |
-| `false` | Die Laufzeitumgebung herunterladen und in den Build kopieren, auch bei `pyide`. |
+| Nicht gesetzt | Die Laufzeitumgebung lokal einbinden, sofern die Plattform nichts anderes vorgibt. |
+| `false` | Die Laufzeitumgebung herunterladen und in den Build kopieren. |
 | `true` | Die Laufzeitumgebung vom Standard-CDN laden. |
 | Eine HTTP(S)-Basis-URL | Die Laufzeitumgebung vom eigenen Server oder CDN laden. |
 
-Diese Option gibt es für `pyide`, `typst`, `geogebra`, `openscad`, `excalidraw`,
-`onlineide`, `sqlide`, `blockflow` und `mathfield` (die Mathefelder eines
+Diese Option gibt es für `codebude`, `pdf`, `geogebra`, `excalidraw`, `blockflow` und `mathfield` (die Mathefelder eines
 [Multievents](/elements/multievent): MathLive und die Compute Engine, nur für
 Bücher heruntergeladen, die ein Mathefeld verwenden). Die Einstellung `blockflow` gilt für den
 Player und den Editor. Kiri:Moto verwendet weiterhin seinen externen Dienst.
@@ -150,12 +145,10 @@ oder eine eigene URL setzt — und sofern der Admin der Instanz nicht unter
 Einstellungen → Element-Runtimes das öffentliche CDN des Elements gewählt
 hat; siehe [Caching](/hosting/caching).
 
-Die Standard-CDNs sind jsDelivr für Pyodide, Typst und die Mathefelder, der GeoGebra-Server für
+Die Standard-CDNs sind jsDelivr für PDF.js und die Mathefelder, der GeoGebra-Server für
 GeoGebra, die gehostete Blockflow-App unter `blockflow.openpatch.org` für
 Blockflow, die eigenen Pakete von Excalidraw auf UNPKG für Excalidraw und
-`cdn.openpatch.org` für OpenSCAD, die Online-IDE und die SQL-IDE. Diese
-Openpatch-Laufzeitumgebungen verwenden festgelegte Releases, die direkt aus
-ihrem jeweiligen Repository veröffentlicht werden. Die kleinen
+`cdn.openpatch.org` für Codebude. Die Version ist fest vorgegeben. Die kleinen
 Integrationsskripte und Styles von Hyperbook bleiben im Build.
 
 Die Hyperbook-Erweiterung für VS Code enthält diese Laufzeitumgebungen nicht.
@@ -165,14 +158,10 @@ den die Erweiterung mitbenutzt. Eine noch nicht heruntergeladene
 Laufzeitumgebung lädt vom Standard-CDN. Mit **Hyperbook: Download Element
 Runtimes...** oder **Hyperbook: Download All Element Runtimes** lädst du
 Laufzeitumgebungen in VS Code für die Offline-Vorschau herunter.
-Setze bei PyIDE zusätzlich `elements.pyide.cdn` auf `false`, um die
-heruntergeladene Laufzeitumgebung zu verwenden.
 
 Eine eigene URL muss auf den Inhalt des Verzeichnisses
 `__hyperbook_assets/directive-<element>/` aus einem lokalen Build zeigen.
-Behalte die Unterverzeichnisse bei. Bei `pyide` muss die URL direkt auf die
-Pyodide-Distribution mit `pyodide.js` und `pyodide-lock.json` zeigen, zum Beispiel
-`https://assets.example.com/pyodide/`.
+Behalte die Unterverzeichnisse bei.
 
 Wenn eine eigene CDN-URL eine andere Origin als das Buch hat (andere Domain,
 anderer Port oder anderes Protokoll), muss der Server für die Laufzeitdateien

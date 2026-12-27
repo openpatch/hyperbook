@@ -28,29 +28,22 @@ export const DIRECTIVE_NAMES: readonly string[] = [
   "learningmap",
   "mermaid",
   "multievent",
-  "onlineide",
   "codebude",
-  "openscad",
-  "p5",
   "pagelist",
   "passwordlist",
   "pdf",
   "plantuml",
   "protect",
-  "pyide",
   "qr",
   "scratchblock",
   "slideshow",
-  "sqlide",
   "struktog",
   "struktolab",
   "tabs",
   "term",
   "textinput",
   "tiles",
-  "typst",
   "video",
-  "webide",
   "youtube",
 ];
 
@@ -64,7 +57,7 @@ export const CHILD_DIRECTIVES: Readonly<Record<string, string>> = {
   tile: "tiles",
   step: "blockflow-editor",
   t: "term",
-  file: "pyide, webide, typst or openscad",
+  file: "codebude",
 };
 
 /**

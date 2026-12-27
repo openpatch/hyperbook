@@ -55,6 +55,14 @@ describe("migrate --codebude", () => {
     );
   });
 
+  it("keeps the Markdown IDs of p5 workspaces that skip the old syntax pass", async () => {
+    const sketch = `:::p5{mode="editor"}\n${F}js file="sketch.js"\nfunction setup() {}\n${F}\n:::\n`;
+    const { page } = await migrate(sketch + "\n" + sketch);
+    const id = "9be2b89e4610c411472162abf80a7ea710310159015860ca1b80684e93e254f4";
+    expect(page).toContain(`:::codebude{id="${id}"}`);
+    expect(page).toContain(`:::codebude{id="${id}-2"}`);
+  });
+
   it("pins the id that saved work has", async () => {
     const { page } = await migrate(
       `:::onlineide\n${F}java\nvoid main() {}\n${F}\n:::\n`,

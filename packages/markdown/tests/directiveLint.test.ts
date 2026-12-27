@@ -110,8 +110,8 @@ describe("directive syntax", () => {
 describe("suggestDirective", () => {
   it("finds the directive behind a typo", () => {
     expect(suggestDirective("alret")).toBe("alert");
-    expect(suggestDirective("PyIDE")).toBe("pyide");
-    expect(suggestDirective("sql-ide")).toBe("sqlide");
+    expect(suggestDirective("CodeBude")).toBe("codebude");
+    expect(suggestDirective("code-bude")).toBe("codebude");
     expect(suggestDirective("colapsible")).toBe("collapsible");
   });
 
@@ -143,7 +143,7 @@ describe("directives consumed by their parent", () => {
       lint(md).then((all) => all.filter((m) => m.rule === "unknown-directive"));
     expect(
       await unknown(
-        ':::sqlide\n\n```mysql Statements.sql\nSELECT 1;\n```\n\n::file{path="setup.sql" src="/setup.sql"}\n\n:::\n',
+        ':::codebude\n\n```sql file="Statements.sql"\nSELECT 1;\n```\n\n::file{path="setup.sql" src="/setup.sql"}\n\n:::\n',
       ),
     ).toEqual([]);
   });
@@ -152,7 +152,7 @@ describe("directives consumed by their parent", () => {
 describe("files elements point at", () => {
   it("reports a media file that is not in the book", async () => {
     const messages = await lint(
-      '::video{src="/missing.mp4" poster="/pyide-main.py"}\n\n::pdf[Notes]{src="notes.pdf"}\n',
+      '::video{src="/missing.mp4" poster="/memory.jmp"}\n\n::pdf[Notes]{src="notes.pdf"}\n',
     );
     const missing = messages
       .filter((m) => m.rule === "missing-file")

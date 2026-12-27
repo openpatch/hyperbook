@@ -19,7 +19,7 @@ async function fixture(t) {
     recursive: true,
   });
   await fs.writeFile(
-    path.join(directory, "include", "online-ide-embedded.js"),
+    path.join(directory, "include", "codebude-ide.js"),
     "export const version = 1;",
   );
   await fs.writeFile(
@@ -35,7 +35,7 @@ async function fixture(t) {
     "source map",
   );
   const objects = new Map([
-    ["sqlide/v1/unchanged.js", Buffer.from("existing SQL release")],
+    ["codebude/v0/unchanged.js", Buffer.from("previous release")],
   ]);
   const writes = [];
   const store = {
@@ -50,7 +50,7 @@ async function fixture(t) {
     objects,
     writes,
     store,
-    element: "onlineide",
+    element: "codebude",
     version: "v1",
   };
 }
@@ -58,7 +58,7 @@ async function fixture(t) {
 test("publishes workers/WASM with correct MIME types, skips maps and HTML, and marks completion last", async (t) => {
   const f = await fixture(t);
   const manifest = await publishCdn(f);
-  assert.equal(f.writes.at(-1).key, "onlineide/v1/manifest.json");
+  assert.equal(f.writes.at(-1).key, "codebude/v1/manifest.json");
   assert.equal(
     f.writes.find((write) => write.key.endsWith(".js")).type,
     "text/javascript",
@@ -75,8 +75,8 @@ test("publishes workers/WASM with correct MIME types, skips maps and HTML, and m
       .digest("hex"),
   );
   assert.equal(
-    f.objects.get("sqlide/v1/unchanged.js").toString(),
-    "existing SQL release",
+    f.objects.get("codebude/v0/unchanged.js").toString(),
+    "previous release",
   );
 });
 
@@ -87,7 +87,7 @@ test("retrying a completed release performs no writes; changed releases cannot r
   await publishCdn(f);
   assert.equal(f.writes.length, writes);
   await fs.writeFile(
-    path.join(f.directory, "include", "online-ide-embedded.js"),
+    path.join(f.directory, "include", "codebude-ide.js"),
     "changed",
   );
   await assert.rejects(publishCdn(f), /immutable/);
@@ -102,24 +102,24 @@ test("failed publication leaves no completion marker and can resume existing pay
     await put(key, ...args);
   };
   await assert.rejects(publishCdn(f), /Upload failed/);
-  assert.equal(f.objects.has("onlineide/v1/manifest.json"), false);
+  assert.equal(f.objects.has("codebude/v1/manifest.json"), false);
   f.store.put = put;
   await publishCdn(f);
-  assert.equal(f.objects.has("onlineide/v1/manifest.json"), true);
+  assert.equal(f.objects.has("codebude/v1/manifest.json"), true);
 });
 
 test("a conflicting object in a partial release is never overwritten", async (t) => {
   const f = await fixture(t);
   f.objects.set(
-    "onlineide/v1/include/assets/runtime.wasm",
+    "codebude/v1/include/assets/runtime.wasm",
     Buffer.from("different"),
   );
   await assert.rejects(publishCdn(f), /Existing runtime object differs/);
   assert.equal(
-    f.objects.get("onlineide/v1/include/assets/runtime.wasm").toString(),
+    f.objects.get("codebude/v1/include/assets/runtime.wasm").toString(),
     "different",
   );
-  assert.equal(f.objects.has("onlineide/v1/manifest.json"), false);
+  assert.equal(f.objects.has("codebude/v1/manifest.json"), false);
 });
 
 test("new versions retain all objects from prior versions", async (t) => {
@@ -133,7 +133,7 @@ test("new versions retain all objects from prior versions", async (t) => {
 
 test("unsafe namespaces, empty runtimes, reserved metadata and symlinks are rejected", async (t) => {
   for (const version of ["../x", "/x", "..", "latest", "v1?x", "v1/x"]) {
-    assert.throws(() => releasePrefix("onlineide", version));
+    assert.throws(() => releasePrefix("codebude", version));
   }
   assert.throws(() => releasePrefix("unknown", "v1"));
   const f = await fixture(t);
@@ -156,7 +156,7 @@ test("Wrangler uploads to remote R2 with immutable caching and treats only missi
     calls.push({ command, args });
   });
   await store.put(
-    "onlineide/v1/include/worker.js",
+    "codebude/v1/include/worker.js",
     "/tmp/worker.js",
     "text/javascript",
   );
@@ -165,7 +165,7 @@ test("Wrangler uploads to remote R2 with immutable caching and treats only missi
     "r2",
     "object",
     "put",
-    "cdn/onlineide/v1/include/worker.js",
+    "cdn/codebude/v1/include/worker.js",
     "--remote",
     "--file",
     "/tmp/worker.js",
@@ -191,7 +191,7 @@ test("public verification checks all payloads and fails for bad CORS, cache, MIM
   const fetchImpl = async (url, options) => {
     assert.equal(options.headers.Origin, "https://hyperbook.openpatch.org");
     const key = new URL(url).pathname.slice(1);
-    const relative = key.slice("onlineide/v1/".length);
+    const relative = key.slice("codebude/v1/".length);
     const headers = {
       "Access-Control-Allow-Origin": "*",
       "Cache-Control": "public, max-age=31536000, immutable",

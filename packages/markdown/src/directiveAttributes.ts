@@ -25,16 +25,6 @@ interface ElementSpec {
   hint?: string;
 }
 
-/** Elements that read their files through the shared IDE workspace. */
-const WORKSPACE = {
-  main: true,
-  files: true,
-  accept: true,
-  compare: true,
-  pass: true,
-  frame: true,
-} as const;
-
 const attrs = (...names: string[]) =>
   Object.fromEntries(names.map((n) => [n, true as const]));
 
@@ -162,30 +152,6 @@ const ELEMENTS: Record<string, ElementSpec> = {
   learningmap: { attributes: attrs("height", "src") },
   mermaid: { attributes: {} },
   multievent: { attributes: {} },
-  onlineide: {
-    attributes: attrs(
-      "height",
-      "fileList",
-      "console",
-      "pCode",
-      "libraries",
-      "bottomPanel",
-      "errorList",
-      "speed",
-      "outputWidth",
-      "assets",
-    ),
-  },
-  openscad: {
-    attributes: { ...attrs("height", "library", "src"), ...WORKSPACE },
-  },
-  p5: {
-    attributes: {
-      ...attrs("height", "src", "editor"),
-      mode: ["preview", "editor"],
-      ...WORKSPACE,
-    },
-  },
   pagelist: { attributes: attrs("format", "orderBy", "source", "limit") },
   passwordlist: {
     attributes: attrs(
@@ -207,12 +173,6 @@ const ELEMENTS: Record<string, ElementSpec> = {
   },
   plantuml: { attributes: attrs("alt", "width") },
   protect: { attributes: attrs("password", "use", "description") },
-  pyide: {
-    attributes: {
-      ...attrs("packages", "height", "canvas", "src"),
-      ...WORKSPACE,
-    },
-  },
   qr: {
     attributes: { ...attrs("value", "label"), size: ["S", "M", "L", "XL"] },
   },
@@ -220,7 +180,6 @@ const ELEMENTS: Record<string, ElementSpec> = {
   // language on its own, so it is harmless.
   scratchblock: { attributes: attrs("language") },
   slideshow: { attributes: attrs("height") },
-  sqlide: { attributes: attrs("db", "height") },
   step: { attributes: attrs("title", "image", "video") },
   struktog: { attributes: attrs("data") },
   struktolab: {
@@ -244,15 +203,7 @@ const ELEMENTS: Record<string, ElementSpec> = {
   textinput: { attributes: attrs("placeholder", "height") },
   tile: { attributes: attrs("title", "size", "icon", "href") },
   tiles: { attributes: {} },
-  typst: {
-    attributes: {
-      ...attrs("height", "packages"),
-      mode: ["preview", "edit"],
-      ...WORKSPACE,
-    },
-  },
   video: { attributes: attrs("src", "title", "author", "poster") },
-  webide: { attributes: { ...attrs("height"), ...WORKSPACE } },
   youtube: { attributes: {} },
 };
 

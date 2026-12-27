@@ -74,10 +74,10 @@ function language(path: string): Extension {
     case "java":
       return java();
     case "scad":
-      // OpenSCAD: the openscad directive's preview highlights it as C++ too.
+      // Highlight OpenSCAD as C++.
       return cpp();
     case "sql":
-      // The sqlide element runs SQLite, so its keywords highlight too.
+      // Codebude SQL runs SQLite, so its keywords highlight too.
       return sql({ dialect: SQLite });
     case "typ":
       return typstLanguage();

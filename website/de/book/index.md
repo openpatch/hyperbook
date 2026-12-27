@@ -75,8 +75,7 @@ Danach kannst du die Dateien vom Ordner `.hyperbook/out` zum Zielort kopieren.
 
 ### Assets herunterladen und offline bauen
 
-Die CLI lädt die großen Assets für Blockflow, Online IDE, SQL IDE,
-Excalidraw, OpenSCAD, GeoGebra, Pyodide und Typst herunter, sobald ein Build sie zum ersten Mal benötigt.
+Die CLI lädt die großen Assets für Blockflow, Codebude, Excalidraw, GeoGebra, PDF und Mathefelder herunter, sobald ein Build sie zum ersten Mal benötigt.
 Die Downloads werden geprüft und projektübergreifend zwischengespeichert.
 Das exportierte Hyperbook enthält lokale Kopien.
 
@@ -125,12 +124,12 @@ npm update hyperbook --global
 
 ## Migrieren
 
-Wenn ein Release die Syntax eines Elements so ändert, dass alte Seiten sie nicht mehr verstehen, wandelt `migrate` dein Buch auf die aktuelle Syntax um. Nötig ist das für v0.115.0, das die IDEs (PyIDE, Web IDE, p5, OpenSCAD und Typst) auf die Syntax mit mehreren Dateien umgestellt hat; die Element-Seiten beschreiben, was sich geändert hat und was es ersetzt hat.
+`migrate` aktualisiert die Dateisyntax älterer IDEs. Verwende `--codebude`, damit dein Buch die Aufgaben mit [Codebude](/elements/codebude) anzeigt.
 
 Führe den Befehl im Verzeichnis deines Buches aus:
 
 ```sh
-npx hyperbook migrate
+npx hyperbook migrate --codebude
 ```
 
 Der Befehl schreibt die Seiten und die von ihnen benutzten Snippets um und legt die `id` jedes geänderten IDEs fest, sodass Leser ihren gespeicherten Code behalten. Nur die geänderten Stellen werden ersetzt; der Rest der Seite bleibt, wie er ist. Was sich nicht automatisch umwandeln lässt, wird als Hinweis ausgegeben, den du dir ansehen solltest.
@@ -138,7 +137,7 @@ Der Befehl schreibt die Seiten und die von ihnen benutzten Snippets um und legt 
 Der Befehl verweigert den Lauf, solange das Projekt nicht committete Änderungen hat. Committet sie zuerst, damit du die Migration mit `git diff` ansehen und mit `git checkout` zurücknehmen kannst, oder benutze `--force`. Mit `--dry-run` siehst du, was sich ändern würde, ohne etwas zu schreiben:
 
 ```sh
-npx hyperbook migrate --dry-run
+npx hyperbook migrate --codebude --dry-run
 ```
 
 Mit `--codebude` wandelt es auch die IDEs eines Buchs in [Codebude](/elements/codebude) um, ein Element für alle.

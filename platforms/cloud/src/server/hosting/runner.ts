@@ -64,7 +64,7 @@ export function cliPermissions(config: Config, jobDir: string): string[] {
     `--allow-fs-write=${jobDir}`,
     `--allow-fs-read=${assetCacheDir(config)}`,
     `--allow-fs-write=${assetCacheDir(config)}`,
-    // The shared Typst packages, read only: :::typst blocks that import one
+    // The shared Typst packages, read only: Codebude Typst blocks that import one
     // get it packed into the site. Nothing else of DATA_DIR/typst is
     // readable — the binaries and caches stay out of the sandbox's reach.
     `--allow-fs-read=${typstLibrary(config)}`,
@@ -100,7 +100,7 @@ export async function cliChildEnv(
     HYPERBOOK_TYPST: "manifest",
     HYPERBOOK_TYPST_PACKAGE_PATH: typstLibrary(config),
     // The admin's choice, even when nothing is served locally: it replaces
-    // the built-in default (PyIDE on a CDN, the rest local) for books that
+    // the built-in default (local assets) for books that
     // do not decide in their hyperbook.json.
     ...(cdn.length > 0 ? { HYPERBOOK_CDN_ELEMENTS: cdn.join(",") } : {}),
     ...(local ? { HYPERBOOK_SHARED_ASSETS_BASE: sharedAssetsBase(cliRuntimeManifest(config)!.version) } : {}),

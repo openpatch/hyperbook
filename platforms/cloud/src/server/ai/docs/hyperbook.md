@@ -1,4 +1,4 @@
-<SYSTEM>Hyperbook Documentation - Version 0.117.1</SYSTEM>
+<SYSTEM>Hyperbook Documentation - Version 0.129.3</SYSTEM>
 
 # Getting Started
 
@@ -78,8 +78,8 @@ Then you need to copy the files from `.hyperbook/out` to your desired location.
 
 ### Asset downloads and offline builds
 
-The CLI downloads the large assets for Blockflow, Online IDE, SQL IDE,
-Excalidraw, OpenSCAD, GeoGebra, Pyodide, and Typst when a build first uses them. These downloads are
+The CLI downloads the large assets for Blockflow, Codebude, Excalidraw,
+GeoGebra, PDF, and math fields when a build first uses them. These downloads are
 verified and cached across projects. The exported book includes local copies.
 
 Before working offline, prefetch the assets needed by your project:
@@ -132,12 +132,12 @@ No Integration. No updates.
 
 ## Migrate
 
-When a release changes the syntax of an element in a way old pages no longer understand, `migrate` converts your book to the current syntax. It is needed for v0.115.0, which changed the IDEs (PyIDE, Web IDE, p5, OpenSCAD and Typst) to the syntax with several files; the element pages describe what changed and what replaced it.
+`migrate` updates the file syntax of older IDEs. Use `--codebude` to display those exercises in [Codebude](/elements/codebude).
 
 Run the command in the directory of your book:
 
 ```sh
-npx hyperbook migrate
+npx hyperbook migrate --codebude
 ```
 
 It rewrites the pages and the snippets they use and pins the `id` of every IDE it changes, so readers keep the code they saved. Only the parts that changed are replaced; the rest of the page stays as it is. What cannot be converted automatically is printed as a note for you to review.
@@ -145,8 +145,10 @@ It rewrites the pages and the snippets they use and pins the `id` of every IDE i
 The command refuses to run while your project has uncommitted changes. Commit them first, so you can review the migration with `git diff` and undo it with `git checkout`, or pass `--force` to run anyway. Use `--dry-run` to see what would change without writing anything:
 
 ```sh
-npx hyperbook migrate --dry-run
+npx hyperbook migrate --codebude --dry-run
 ```
+
+With `--codebude`, it also converts the IDEs of a book to [Codebude](/elements/codebude), one element for all of them.
 
 ## Support
 
@@ -3343,6 +3345,8 @@ If you want stable links to your headings, even if the content of the heading ch
 # Stable H1 {#stable}
 ```
 
+The id is used as written, so a link to `#stable` still works when the text of the heading changes. Whitespace is replaced by `-`, because an id cannot contain a space.
+
 # Stable H1 {#stable}
 
 # Horizontal Rule
@@ -3677,6 +3681,9 @@ can and part wise must set (indicated by a \*).
 | basePath           | When deploying to a subdirectory, for example on GitHub pages, you can set a base path.                                                                         |
 | license            | License under the Hyperbook is published.                                                                                                                       |
 | language           | The language of the Hyperbook.                                                                                                                                  |
+| languages          | Builds the book in several languages, the first one being the source, e.g. `["en", "de"]`. See [Translations](/configuration/translations).                   |
+| translations       | Options that differ in a language, e.g. `{ "de": { "name": "Handbuch" } }`. See [Translations](/configuration/translations).                                  |
+| detectLanguage     | With several `languages`: whether readers are sent on to the language their browser prefers. Default `true`. See [Translations](/configuration/translations). |
 | repo               | The link to the GitHub repo. Used for showing an edit button. The %path% placeholder will be replaced by the current path or the current path will be appended. |
 | repo.url           | The link to the repo. Used for showing an edit button. The %path% placeholder will be replaced by the current path or the current path will be appended.        |
 | repo.label         | The label for the repo link.                                                                                                                                    |
@@ -3688,6 +3695,8 @@ can and part wise must set (indicated by a \*).
 | qrcode             | Shows an icon, which opens a qr code to the current page.                                                                                                       |
 | toc         | Show or hide a table of content for the page. This is on for pages and off for glossary entries by default                          |
 | llms               | When set to true, generates an llms.txt file that combines all markdown files in order. The file includes the book name and version in a header format.         |
+| exclude            | Globs for files that must not be part of the built site, for example `["intern/**", "**/*.draft.*"]`. They are matched against the address a file would have in the site, without the leading slash, and apply to the files in `public/` and to everything in `book/` and `glossary/` that is not a page. Supported are `*`, `**`, `?` and `{a,b}`. |
+| typst              | Settings for Typst documents shown with [`::pdf`](/elements/pdf): `version`, `packagePath`, `fontPath`. |
 | trailingSlash      | Outputs all files into ther own folders and produces only index.html files.                                                                                     |
 | importExport       | Allows to import and export the state of the Hyperbook as a file. Buttons for importing and exporting will be at the bottom of the page.                        |
 | cloud.url          | URL of your [Hyperbook Cloud](/configuration/cloud) server. Enables student login and cloud sync.                                                               |
@@ -3761,39 +3770,41 @@ Here is an example configuration:
 
 ## Local assets and CDNs
 
-PyIDE uses Pyodide's CDN by default because its full distribution is very large.
-Other elements download their large runtimes when first needed and copy them
-into the build. Use `cdn` in an element's configuration to choose explicitly:
+Hyperbook downloads runtimes on first use and includes them in the build. Use `cdn` to choose where browsers load them.
 
 ```json
 {
   "name": "My Hyperbook",
   "elements": {
-    "pyide": { "cdn": false },
-    "typst": { "cdn": "https://assets.example.com/directive-typst/" },
+    "codebude": { "cdn": "https://assets.example.com/directive-codebude/" },
     "geogebra": { "cdn": true },
-    "openscad": { "cdn": false }
+    "pdf": { "cdn": false }
   }
 }
 ```
 
 | Value | Behavior |
 | --- | --- |
-| Omitted | Use the default CDN for `pyide`; download and include the runtime for other elements. |
-| `false` | Download and include the runtime in the build, including for `pyide`. |
+| Omitted | Include the runtime locally unless the host supplies it. |
+| `false` | Download and include the runtime in the build. |
 | `true` | Load the runtime from its default CDN. |
 | An HTTP(S) base URL | Load the runtime from your own server or CDN. |
 
-This option is available for `pyide`, `typst`, `geogebra`, `openscad`,
-`excalidraw`, `onlineide`, `sqlide`, and `blockflow`. The `blockflow` setting
+This option is available for `codebude`, `pdf`, `geogebra`, `excalidraw`, `blockflow`, and `mathfield` (the math
+fields of a [multievent](/elements/multievent): MathLive and the Compute
+Engine, downloaded only for books that use a math field). The `blockflow` setting
 applies to both the player and editor. Kiri:Moto continues to use its external
 service.
 
-The default CDNs are jsDelivr for Pyodide and Typst, GeoGebra's server for
+On Hyperbook Cloud, the platform itself serves the element runtimes, one copy
+for the whole instance, unless a book sets `cdn` to `false` or to its own URL
+— or the instance's admin chose the element's public CDN under Settings →
+Element runtimes; see [Caching](/hosting/caching).
+
+The default CDNs are jsDelivr for PDF.js and the math fields, GeoGebra's server for
 GeoGebra, the hosted Blockflow app at `blockflow.openpatch.org` for Blockflow,
 Excalidraw's own packages on UNPKG for Excalidraw, and `cdn.openpatch.org` for
-OpenSCAD, the Online IDE, and the SQL IDE. Each Openpatch runtime uses a pinned
-release, published directly from its owning repository. Hyperbook's
+Codebude. Hyperbook pins the Codebude version. Hyperbook's
 small integration scripts and styles stay in the build.
 
 The Hyperbook extension for VS Code does not include these runtimes. Its preview
@@ -3802,13 +3813,10 @@ others use the runtimes in the CLI's asset cache, which the extension shares.
 A runtime that is not downloaded yet loads from its default CDN. Run
 **Hyperbook: Download Element Runtimes...** or **Hyperbook: Download All
 Element Runtimes** in VS Code to download runtimes for offline previews.
-For PyIDE, also set `elements.pyide.cdn` to `false` to use the downloaded runtime.
 
 A custom URL must point to the contents of the corresponding
 `__hyperbook_assets/directive-<element>/` directory from a local build. Preserve
-its subdirectories. For `pyide`, point directly to the Pyodide distribution
-directory containing `pyodide.js` and `pyodide-lock.json`, such as
-`https://assets.example.com/pyodide/`.
+its subdirectories.
 
 If a custom CDN URL has a different origin from the book (domain, port, or
 protocol), its asset server must allow cross-origin requests, for example with
@@ -3861,6 +3869,8 @@ Here are the properties you can set in the frontmatter:
 | styles            | Here you can add Links to custom CSS files. |
 | scripts            | Here you can add links to custom JavaScript files. |
 | qrcode | Shows an icon, which opens a qr code to this page. |
+| translate | In a book with several languages: `false` keeps the page in the source language on purpose (a changelog, say). Its translations show it without the notice that it is not translated yet. See [Translations](/configuration/translations) |
+| translationOf | On a translation: the version of the source page it translates. `hyperbook check` says what to put here and when the source page changed since. See [Translations](/configuration/translations) |
 | protect | Password-protects the whole page. Either a key from your [password registry](/configuration/passwords), or an object with `password` and `description`. See [protect](/elements/protect) |
 
 # Section Configuration
@@ -3934,6 +3944,30 @@ Students log in with the username and password from their login card, or by scan
 
 Teachers can open a student's work with **View as student** in Hyperbook Cloud. The book then shows a banner with the student's name and saves nothing.
 
+## What teachers see
+
+The login page tells students that their work is saved to their account and that their teacher can see it.
+
+In Hyperbook Cloud, a group's **Overview** tab shows what each student worked on in the published version of the book:
+
+- One column per page with how many of its tasks a student worked on. Click a page to open one column per task, and a filled circle to read that answer (text, code, a tune, a ticked checklist item, …).
+- By default only pages someone in the group worked on are shown. A section picker narrows the overview to a chapter. Both choices are remembered per group.
+- A dot marks students who were in the book in the last two minutes. The overview refreshes every 30 seconds.
+- **Other** lists work that belongs to no task of the published version.
+- **Download as CSV** exports what is shown, with usernames and times.
+
+Tasks are text inputs, the code editors and IDEs, structograms, learning maps, drawings, JMP, bitflow, GeoGebra, H5P, multievent, ABC editors and checklist items.
+
+### Keeping students' work when you edit a task
+
+A task's saved work is found by its id. Without an `id`, the id comes from the task's content, so changing the task (even fixing a typo) gives it a new id: the book no longer shows the earlier answers, which then appear under **Other**. Before publishing, Hyperbook Cloud lists the tasks with students' work that would be affected and shows their old ids. Give a changed task its old id to keep the work, for example:
+
+```md
+::textinput{id="a1b2c3d4"}
+```
+
+Giving important tasks an `id` from the start avoids this.
+
 ## What is saved
 
 Once logged in, everything the book's interactive elements store (code editors, bookmarks, drawings, answers, …) is saved to Hyperbook Cloud:
@@ -3941,7 +3975,7 @@ Once logged in, everything the book's interactive elements store (code editors, 
 - **Cross-device access**: students continue where they left off on any device.
 - **Offline support**: changes made offline are kept and saved when the connection returns.
 - **Save indicator**: an icon in the toolbar shows whether everything is saved. Each state has its own badge shape, so it does not rely on color alone, and the button's label reads out the state for screen readers.
-- **Sync notices**: states you can act on (a failed save, being offline, a merge with another session) appear in a notice at the bottom of the page, with a retry button where one applies. Successful saves stay silent.
+- **Sync notices**: states you can act on (a failed save, being offline, work arriving from another device) appear in a notice at the bottom of the page, with a retry or reload button where one applies. Successful saves stay silent.
 
 When logged in, the local export, import and reset buttons are hidden, so they cannot conflict with the saved state.
 
@@ -3949,36 +3983,163 @@ Ephemeral interface state (cursor position, scroll offset, window size) is not s
 
 ## How saving works
 
-Hyperbook Cloud saves changes, not the whole store:
+The book's local database is the truth; Hyperbook Cloud keeps a copy of it, row by row.
 
-1. **Changes are recorded** as they happen: every create, update and delete in the book's local database, and for updates only the changed fields.
-2. **They are sent in batches** after 2 seconds without changes (or at most every 10 seconds).
-3. **The server folds them together** into one snapshot after 100 changes.
-4. **Loading rebuilds the state** from the snapshot and the changes after it.
+1. **Every change is marked at once**, on the device, as "not uploaded yet". The mark survives leaving the page, closing the tab and losing the connection.
+2. **Marked rows are uploaded** after 1 second without changes (or at most every 5 seconds), when the tab is hidden, and when the next page loads. An upload sends the current value of each marked row; the mark is removed once the server has it. A large backlog goes up in several requests. A row the server refuses (for example because it is too large) is set aside and shown as a save error; the other rows are still uploaded, and the row is tried again when it changes or the student clicks **Retry**.
+3. **Each upload advances the student's revision.** A device remembers the last revision it has seen and, on every page load and upload, takes in only the rows other devices uploaded after it.
 
-A batch larger than 512 KB (large drawings, for example) is sent as a full snapshot instead.
+Uploads over 8 KB are gzip-compressed, which typically makes code, drawings and other element state 3 to 10 times smaller.
 
-### Two devices at once
+Sending a row twice does no harm, so there is nothing to resolve: leaving a page never asks whether to leave, and no save is ever refused as out of date.
 
-Each save names the last state the device knew. If another device saved in between, the server refuses the save, and the device:
+### Several devices
 
-1. loads the current state,
-2. applies its own unsaved changes on top of it, locally and on the server,
-3. explains the merge in a notice and reloads the page, so the elements show the merged state. The notice offers a **Reload now** button.
+If two devices change the same row (the same answer, the same drawing), the change made later wins, going by the clock of each device, however late the other device uploads its change. A school computer that kept a change for a week does not overwrite what the student did at home since; it takes over the newer work instead. A device never overwrites a row it has not uploaded yet with one from another device.
 
-Nothing is lost in a merge. The server checks and saves in one step, so two devices saving at the same moment cannot both pass.
+Several tabs of the book on one device share their marks, and take turns uploading.
+
+Work from another device that arrives while a page is open is written to the local database at once. The elements show it after a reload: right away if the student has not changed anything on the page yet, otherwise a notice offers **Reload now**.
+
+The first time a student logs in on a device, and whenever another student logs in on it, the device's local data is replaced by the student's saved work. If nothing is saved yet, what the student did on this device before logging in becomes their saved work instead. Logging out uploads what is left and empties the device; if something could not be uploaded, the book asks first.
 
 ### Offline and leaving the page
 
-Changes made offline wait in a queue and are sent in order when the connection returns; if another device saved in the meantime, they are merged as above. The queue holds at most 100 batches; beyond that it is sent as one snapshot.
-
-When the page is closed while changes are still waiting, they are sent with a request that outlives the page. Batches over 60 KB cannot be sent this way; the browser's "unsaved changes" prompt is then the cue to wait.
+Changes made offline stay marked and are uploaded when the connection returns, also if pages were changed or the browser was closed in between. When a page is hidden, marked rows are also sent with a request that outlives the page (up to 60 KB); the marks stay until a later upload confirms them.
 
 ## Running Hyperbook Cloud
 
 Hyperbook Cloud is in `platforms/cloud/` of the Hyperbook repository and runs as a single Docker container. See the [Cloud README](https://github.com/openpatch/hyperbook/tree/main/platforms/cloud) for installation and deployment.
 
 Hyperbook Cloud was built with the help of AI: Claude Opus 5.5 by Anthropic, and GLM 5.3 by Z.ai, run in Mistral Vibe.
+
+# Translations
+
+# Translations
+
+A book can be built in several languages. Every page keeps one address in all of
+them: the source language is served as before, every other language below its
+code (`/setup` and `/de/setup`). The language menu in the header leads to the same
+page in another language.
+
+## Turning it on
+
+List the languages in `hyperbook.json`. The first one is the source language,
+the one the book is written in:
+
+```json
+{
+  "name": "Handbook",
+  "languages": ["en", "de"],
+  "translations": {
+    "de": {
+      "name": "Handbuch",
+      "description": "Ein Handbuch"
+    }
+  }
+}
+```
+
+`translations` holds the options that differ in a language: the name, the
+description, the links in the header. Objects are merged with the other options,
+key by key; a list (like `links`) replaces the list of the source language.
+
+## Translating a page
+
+A translation sits next to its page, with the language before the extension:
+
+```
+book/
+  index.md
+  index.de.md
+  setup.md
+  setup.de.md
+  notes.md          (no translation yet)
+```
+
+The translation's frontmatter is merged over the page's, and its text replaces
+the page's text. So a translation only needs what is different, usually the name:
+
+```md
+---
+name: Einrichtung
+---
+
+# Einrichtung
+
+Installiere es.
+```
+
+The `index`, `permaid`, `scripts` and everything else the translation does not set
+come from `setup.md`. The navigation is the same in every language and is sorted by
+the source language's names.
+
+A page without a translation shows its source text, with a notice that it is not
+translated yet. Set `translate: false` on a page that stays in the source language
+on purpose, like a changelog: it is shown without the notice.
+
+The glossary works the same way (`glossary/sprite.de.md`), and so do snippets
+(`snippets/hint.de.md.hbs` is used instead of `snippets/hint.md.hbs` in German).
+
+## Pages made from data
+
+A page made from a JSON or YAML file and a template is translated with a data file
+of the same name: `api.de.md.json` next to `api.md.json`. It only needs the fields
+that are translated; they are merged over the page's data before the template runs:
+
+```json
+{
+  "description": "Bewegt die Figur."
+}
+```
+
+Templates stay the same in every language. The words in them come from
+`templates/strings.json` and, for a language, `templates/strings.de.json`, through
+the `t` helper:
+
+```hbs
+## {{t "examples"}}
+
+{{t "made-for" name=author}}
+```
+
+```json
+{ "examples": "Beispiele", "made-for": "Gemacht für {name}" }
+```
+
+A word missing in a language's file is taken from `strings.json`, a word missing
+there is shown as its key. `{{@language}}` is the language a template is rendered
+in. A template that needs a layout of its own in a language can have a
+translation too: `templates/method.de.md.hbs`.
+
+## Readers and their language
+
+A reader who opens a page of the source language is sent on to the same page in
+the language their browser prefers, if the book has it. Once they choose a
+language in the language menu, that choice is kept (in their browser only, not in
+a cookie) and wins over the browser's. A link to a page in another language is
+never redirected: a German link someone shared stays German.
+
+Set `"detectLanguage": false` to leave readers in the language of the link they
+followed.
+
+Search engines find every page in every language through `hreflang` links.
+
+## Keeping translations up to date
+
+A translation can say which version of its page it translates:
+
+```md
+---
+name: Einrichtung
+translationOf: 3fa29c1b07
+---
+```
+
+`hyperbook check` lists translations without `translationOf` (with the value to
+add), translations whose page changed since (with the new value, once the
+translation is updated) and translation files of pages that do not exist. It
+checks the links in translations too.
 
 # Passwords
 
@@ -4337,9 +4498,10 @@ handled for you.
 
 ## Attributes
 
-| Attribute | Description | Default |
-|---|---|---|
-| `name` | Folder name inside the `archives` directory | - |
+| Attribute | Description                                                                                                                                                           | Default |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `name`    | Folder name inside the `archives` directory                                                                                                                           | -       |
+| `include` | Comma-separated list of `src=dest` pairs that are added to the zip. `src` is a file or folder inside the book (starting with `/`), `dest` is its path inside the zip. | -       |
 
 ```md
 :archive[Project Template]{name="project-1"}
@@ -4348,6 +4510,33 @@ handled for you.
 :archive[Project Template]{name="project-1"}
 
 This is useful for providing project templates, solutions for a coding problem etc.
+
+## Includes
+
+With `include` you can pull additional files or folders into the zip when the
+book is built — without copying them into `archives/`. A book can therefore
+share one folder between a page and an archive:
+
+```md
+:archive[Project: Workshop]{name="workshop" include="/book/projects/workshop/assets=assets"}
+```
+
+This zips the folder `archives/workshop/` and adds the folder
+`book/projects/workshop/assets` under the name `assets` inside the zip.
+Several pairs can be given, separated by commas:
+
+```md
+:archive[Project: Workshop]{name="workshop" include="/book/projects/workshop/assets=assets,/public/README.md=docs/README.md"}
+```
+
+The rules:
+
+- `src` starts with `/` and is resolved against the book root. It can be a file
+  or a folder; a folder is added recursively, including dotfiles. It must stay
+  inside the book.
+- `dest` is the path inside the zip. It is relative and must not contain `..`.
+- A missing `src`, or a `dest` that already exists in the archive, fails the
+  build with an error naming the page that declared the include.
 
 ## Symbolic links
 
@@ -4363,6 +4552,12 @@ archives/game/
 
 On Windows, Git checks symbolic links out as plain text files unless they are
 enabled (`git config core.symlinks true`).
+
+Symbolic links only survive with a build from the unpacked folder. Hyperbook
+Cloud accepts books as zip uploads, and a zip upload cannot carry symbolic
+links — the platform leaves such entries out. Use the `include` attribute
+instead: it adds the same files to the zip at build time and is portable
+everywhere.
 
 # Audio
 
@@ -4612,7 +4807,7 @@ Let's get started!
 
 ### Project File
 
-Instead of configuring the editor inline, you can provide a URL to a `.json` project file using the `project` attribute. This is useful when you want to reuse a configuration or manage it externally. You can use the [Blockflow Generator](https://blockflow.openpatch.org/generator.html) to create a project file.
+Instead of configuring the editor inline, you can provide a URL to a `.json` project file using the `project` attribute. This is useful when you want to reuse a configuration or manage it externally. You can use the [Blockflow Generator](https://blockflow.openpatch.org/generator.html) to create a project file. Save it as a `.blockflow` file in your book (e.g. `public/tutorial.blockflow`) and point `project` at it; in Hyperbook Cloud, `.blockflow` files open in that same generator for editing.
 
 ```md
 ::::blockflow-editor{project="https://example.com/tutorial.json"}
@@ -4646,6 +4841,288 @@ You can disable bookmarks by setting it to false in the `hyperbook.json`.
   }
 }
 ```
+
+# Codebude
+
+# Codebude
+
+One IDE for Java, Python, websites, SQL, p5.js, Typst, OpenSCAD, PythonSCAD and robots, running entirely in the browser: files in tabs, output, tests, and a debugger for Java and Python. [More about Codebude](https://codebude.openpatch.org/).
+
+Every file is a code block with its name. The language of the first block says what kind of project it is; `type` says it where that is not enough.
+
+| First block | `type` | Starts with |
+|---|---|---|
+| `java` | `java` | the file with `main` |
+| `python` | `python` | `main.py` |
+| `html` | `web` | `index.html` |
+| `js` | `p5` | `sketch.js` |
+| `sql` | `sql` | each file by itself, `setup.sql` before |
+| `typ` | `typst` | `main.typ` |
+| `scad` | `openscad` | `main.scad` |
+| `python` | `pythonscad` (needed) | `main.py` |
+| `json` | `ev3` (needed) | the blocks of a LEGO EV3 robot |
+
+A project with `main="…"` starts with another file.
+
+## Java
+
+Java is standard Java: the compiler is javac, so programs need their imports and a `main` method, and the messages are the ones readers get on the desktop.
+
+:::codebude{height="420px"}
+
+```java file="Main.java"
+public class Main {
+  public static void main(String[] args) {
+    Account account = new Account();
+    account.deposit(50);
+    account.withdraw(80);
+    System.out.println("Balance: " + account.getBalance());
+  }
+}
+```
+
+```java file="Account.java"
+public class Account {
+  private int balance = 0;
+
+  public int getBalance() {
+    return balance;
+  }
+
+  public void deposit(int amount) {
+    balance += amount;
+  }
+
+  public boolean withdraw(int amount) {
+    balance -= amount;
+    return true;
+  }
+}
+```
+
+```java file="AccountTest.java" hidden
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
+
+class AccountTest {
+  @Test @DisplayName("Withdrawing takes the money")
+  void withdraw() {
+    Account account = new Account();
+    account.deposit(50);
+    assertTrue(account.withdraw(30));
+    assertEquals(20, account.getBalance());
+  }
+
+  @Test @DisplayName("Too much is refused")
+  void tooMuch() {
+    Account account = new Account();
+    assertFalse(account.withdraw(80));
+  }
+}
+```
+
+:::
+
+````md
+:::codebude{height="420px"}
+
+```java file="Main.java"
+public class Main { … }
+```
+
+```java file="Account.java"
+public class Account { … }
+```
+
+```java file="AccountTest.java" hidden
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
+
+class AccountTest {
+  @Test @DisplayName("Too much is refused")
+  void tooMuch() { … }
+}
+```
+
+:::
+````
+
+## Attributes
+
+| Attribute | Description | Default |
+|---|---|---|
+| `type` | `java`, `python`, `web`, `p5`, `sql`, `typst`, `openscad`, `pythonscad` or `ev3` | from the first block |
+| `mode` | `preview` shows only the result, without the code | `editor` |
+| `main` | The file the project starts with | see above |
+| `height` | Height of the element | `500px` |
+| `files` | What readers may do with files: any of `create`, `upload`, `rename`, `delete`, or `none` | depends on the type |
+| `readonly` | Readers can run the project, but not change it | - |
+| `autorun` | Starts by itself when a reader comes near it | - |
+| `compare`, `pass`, `frame` | Compares the drawing [with a template](#a-drawing-to-copy) | - |
+| `packages` | Python: packages of [PyPI](https://pypi.org), comma-separated. Typst: packages readers may import | - |
+| `db` | SQL: a database in `public/`, such as `/world.sqlite` | - |
+| `libraries` | Java: what programs may import, comma-separated: `scratch`, `nrw`, `junit` | `nrw`, `junit`, and `scratch` if a file imports it |
+| `assets` | Comma-separated folders next to the page whose files the project can load, for example `assets` | - |
+| `id` | Name under which changes are saved | derived from the content |
+| `dock` | Readers can move the element [beside the text](/advanced/dock) | - |
+
+`height`, `libraries` and `cdn` can be set for the whole book in `hyperbook.json` under `elements.codebude`.
+
+## Tests
+
+A file with `@Test` methods adds the button "Run tests". With `hidden`, readers do not see the file, only the report: one line for each test, with its `@DisplayName` and what was expected. If the test needs a method that the reader has not written yet, the report says so, and the program itself still runs. A hidden test is not a secret: it is part of the page.
+
+## Python, websites and the others
+
+:::codebude{height="360px"}
+
+```python file="main.py"
+import turtle
+
+for _ in range(4):
+    turtle.forward(100)
+    turtle.left(90)
+```
+
+:::
+
+- **Python**: turtle, pygame and the console need no setting. `input()` asks in the console. Tests are functions in a file `test_….py`: `from main import *`, then `assert`.
+- **Websites** and **p5.js** have several pages and files, a console, and a browser bar. A picture of the book can be named as on any page: `src="/images/bee.png"`.
+- **SQL** works on a database with `db="/world.sqlite"`, on a file `setup.sql` with `CREATE TABLE` and `INSERT`, or on both. Every reader has a copy of their own.
+- **Typst**, **OpenSCAD** and **PythonSCAD** follow what the reader types. BOSL2 and MCAD are there for OpenSCAD. The PDF, or the model for a 3D printer, is a button away.
+- With `mode="preview"` only the result is on the page: a document, a model, a sketch.
+
+## A drawing to copy
+
+With `compare`, readers see a template beside their own drawing, and how close they have come. The template is what the code in a block with `role="solution"` draws, or a picture with `role="target"`:
+
+:::codebude{compare pass="95" height="420px"}
+
+```python file="main.py"
+import turtle
+
+```
+
+```python file="solution.py" role="solution"
+import turtle
+
+turtle.color("green")
+turtle.begin_fill()
+for _ in range(3):
+    turtle.forward(120)
+    turtle.left(120)
+turtle.end_fill()
+```
+
+:::
+
+````md
+:::codebude{compare pass="95"}
+
+```python file="main.py"
+import turtle
+```
+
+```python file="solution.py" role="solution"
+import turtle
+…
+```
+
+:::
+````
+
+`pass` says how many percent are enough. It works for Python, p5.js, websites, OpenSCAD, PythonSCAD and Scratch for Java. `frame` says after how many frames a p5.js sketch is compared. The solution's files may be named like the reader's, which Java needs. The solution is part of the page's source; a picture as a template gives nothing away.
+
+## Files
+
+- `hidden` behind the file's name keeps it out of sight, `readonly` shows it without letting readers change it.
+- Markdown (`` ```md file="Task.md" ``) is shown rendered in a tab.
+- `::file{path="bee.png" src="/bee.png"}` adds a file of the book: pictures, sounds, fonts, shaders or [Tiled](https://www.mapeditor.org) maps.
+- `files="create,rename"` lets readers create and rename files, `files="none"` forbids both. They can always change the files that are not `readonly`. So a task can have files to read and one to work in.
+- `"codebude": { "files": "open" }` under `elements` in `hyperbook.json` sets this for all pages: `open` allows everything, also uploading files and opening a project from a ZIP file.
+- Files next to the page are found by themselves if the program names them, as in `addCostume("bee", "assets/bee.png")`. A map loads further files; name their folder with `assets="assets"`.
+
+## Scratch for Java
+
+:::codebude{height="520px"}
+
+```java file="Main.java"
+import org.openpatch.scratch.*;
+
+public class Main {
+  public static void main(String[] args) {
+    Window window = new Window(480, 360);
+    window.setStage(new Sky());
+  }
+}
+```
+
+```java file="Sky.java"
+import org.openpatch.scratch.*;
+
+public class Sky extends Stage {
+  public Sky() {
+    this.setColor(40, 90, 160);
+    this.add(new Star());
+  }
+}
+```
+
+```java file="Star.java"
+import org.openpatch.scratch.*;
+
+public class Star extends Sprite {
+  public Star() {
+    this.getPen().setSize(4);
+    this.getPen().setColor(120);
+    this.getPen().down();
+  }
+
+  @Override
+  public void run() {
+    this.move(6);
+    this.turnRight(5);
+    this.getPen().changeColor(1);
+  }
+}
+```
+
+:::
+
+## Where the files come from
+
+Only what a page needs is loaded, when a reader comes near the element: the compiler for Java, Python only for Python, and so on.
+
+By default a build puts the parts that the book uses next to it, and nothing else: a book with only Java does not get Python. With `cdn`, readers load them from `cdn.openpatch.org`, or from an address of your own, and the book stays small:
+
+```json title="hyperbook.json"
+{
+  "elements": {
+    "codebude": { "cdn": true }
+  }
+}
+```
+
+## In place of the other IDEs
+
+The old IDE directives no longer render. Convert them to Codebude blocks with the following command.
+
+```sh
+npx hyperbook migrate --codebude            # all of them
+npx hyperbook migrate --codebude pyide,p5   # only these
+npx hyperbook migrate --codebude --dry-run  # only show it
+```
+
+The command also reads translations (`page.de.md`) and the templates of data pages (`templates/`). Imports that most pages of a
+template need are then in the template, the others in the page's data. If another program writes that data, change it there.
+What readers changed in examples from templates is not kept.
+
+- Readers keep their work: each element keeps its `id`, and Codebude takes over what was saved there.
+- Java from the Online IDE becomes standard Java: imports are added, and statements outside of a method get a `main`.
+- Tests of the PyIDE with `#SCRIPT#` become functions with `assert`.
+- What cannot be converted stays as it is, and is listed. These are above all programs with the Online IDE's own classes for graphics, such as `World` and `Bitmap`.
+
+Look at the result with `git diff`, and try the pages before you publish them.
 
 # Collapsible
 
@@ -6776,6 +7253,13 @@ hit save. The Excalidraw will be saved at the place which you have defined.
 | `aspectRatio` | Aspect ratio, for example `16/9`, `4/3`, or `1/1` | `16/9` |
 | `autoZoom` | Automatically zoom the drawing to fit smaller screens | `true` |
 | `edit` | Enable editing mode | `false` |
+| `id` | Key under which a reader's drawing is saved; set it when two drawings on a page share the same `src` | generated |
+
+With `edit=true`, a reader's drawing is saved in the browser. If the element
+has a `src`, the Excalidraw menu offers **Reset to template**, which throws the
+reader's changes away and loads the file from `src` again.
+
+The button in the top-right corner shows the drawing in fullscreen.
 
 
 :::alert{info}
@@ -7066,6 +7550,7 @@ You can embed JSXGraph in your book using the `jsxgraph` element. You can use th
 | `height` | Height of the JSXGraph board in pixels | `600` |
 | `width` | Width of the JSXGraph board in pixels | `800` |
 | `boundingbox` | Visible board area as `[left, top, right, bottom]` | `[-5, 5, 5, -5]` |
+| `keepaspectratio` | Keep the units of both axes the same length | `false` |
 | `axis` | Show or hide the axes | `true` |
 | `grid` | Show or hide the grid | `true` |
 
@@ -7298,6 +7783,12 @@ switch an option on, or `="false"` to switch it off.
 | `hide-steps` | Hide the step bar, for a page that is about one picture |
 | `hide-step-changes` | Stop marking what a step changed compared with the one before it |
 | `gc-prediction` | Ask which objects are unreachable before collecting them |
+| `hide-undo-redo` | Hide the undo and redo buttons in the toolbar |
+| `hide-download-png` | Hide "Download PNG" in the toolbar menu |
+| `hide-download-all-png` | Hide "Download all steps as PNG" in the toolbar menu |
+| `hide-print-mode` | Hide the print mode switch in the toolbar menu |
+| `hide-help` | Hide the help entry in the toolbar menu |
+| `hide-save` | Hide Save in the toolbar menu. What a reader builds is still kept |
 
 For a figure the reader is only meant to look at:
 
@@ -7471,6 +7962,21 @@ This is a $ \Delta $. :smiley:
 
 This is a $ \Delta $. :smiley:
 
+## Math in Headings
+
+Math works in headings too.
+
+```md
+## The cost of $x^2$
+```
+
+## The cost of $x^2$
+
+:::alert{info}
+The table of contents, the link anchor and the bookmark label can only show
+text, so they use the TeX source of the formula (`The cost of x^2`).
+:::
+
 # Mermaid
 
 # Mermaid
@@ -7567,7 +8073,17 @@ class Zebra{
 The Multievent library originates from [Aufgabenfuchs](https://www.aufgabenfuchs.de/sonstiges/multievent.shtml) and has been adapted for Hyperbook.
 :::
 
-With Multievent, 26 different interactive event formats can be implemented on a webpage. This JavaScript searches the document for areas enclosed in double curly braces {{…}}. The enclosed content is transformed into an interactive element. Characters between the opening curly braces determine the result. Below is a list of formats and the corresponding character sequences. For example, a small {r{…}} creates an evaluable radio button in front of the enclosed term (see below).
+With Multievent, 27 different interactive event formats can be implemented on a webpage. When the page is built, every area enclosed in double curly braces {{…}} is turned into an interactive element. The characters between the opening curly braces determine the result. Below is a list of formats and the corresponding character sequences. For example, a small {r{…}} creates an evaluable radio button in front of the enclosed term (see below).
+
+## Saved progress
+
+A reader's answers are saved under the multievent's id. Without an `id`, the id comes from the multievent's content, so editing it starts the readers' saved answers over. Give a multievent an `id` to keep them when you edit it:
+
+```md
+:::multievent{id="wave-quiz"}
+…
+:::
+```
 
 ## Feedback
 
@@ -7993,6 +8509,8 @@ Syntax: {w{ (small w)
 
 Result: Word search (The vertical bar | separates the cells. The double tilde ~~ separates the rows. Uppercase letters - correct; lowercase letters - incorrect.)
 
+Letters are marked by tapping them or by dragging across them, with a mouse, a finger or a pen; a drag marks or unmarks every letter it passes, depending on the first one. Letters can also be marked with Tab and Space. On evaluation, letters marked right are locked and letters marked wrong are shown as wrong.
+
 ```md
 :::multievent
 {w{
@@ -8019,6 +8537,8 @@ Syntax: {W{ (capital W)
 
 Result: Crossword puzzle (The vertical bar | separates the cells. The double tilde ~~ separates the rows.)
 
+Typing fills a cell and moves on along the word, which is highlighted. The arrow keys move between cells, Backspace goes back, and clicking the cell in focus again switches between across and down.
+
 ```md
 :::multievent
 {W{ 
@@ -8039,6 +8559,70 @@ Result: Crossword puzzle (The vertical bar | separates the cells. The double til
     | | |U| ~~
     | | |B| ~~
     | | |E| }}
+:::
+
+## Task 25
+
+Type the solution as a formula, as in a CAS.
+
+Syntax: {m{ (small m)
+
+Result: Math field ([MathLive](https://mathlive.io), like in Bitflow) — the solution is checked by the Compute Engine, so `2x+3`, `3+2x` and `2\cdot x+3` are all correct answers to `{m{2x+3}}`. Solutions may hold several accepted answers, separated by `|`.
+
+MathLive and the Compute Engine are downloaded the first time a book with a math field is built; set `elements.mathfield.cdn` in `hyperbook.json` to load them from a CDN instead (see [Local assets and CDNs](/configuration/book#local-assets-and-cdns)).
+
+The solution is LaTeX, taken exactly as written: braces, backslashes, `_` and `^` are not read as markdown, so `{m{\frac{1}{2}}}` or `{m{x_{1}+1\,5}}` work as they stand. A `|` inside braces stays part of the answer; for an absolute value, write `\lvert x\rvert`.
+
+```md
+:::multievent
+Solve: x + x + 3 = ? Answer: {m{2x+3|3+2x}}
+:::
+```
+
+:::multievent
+Solve: x + x + 3 = ? Answer: {m{2x+3|3+2x}}
+:::
+
+## Task 26
+
+Fill in the blanks of a formula.
+
+Syntax: {m{ with `\placeholder{…}`
+
+Result: The formula is shown, and only its blanks can be typed into. Each `\placeholder{answer}` is a blank; the answer between its braces is not shown, and may again hold several accepted answers separated by `|`. When evaluating, every blank is checked on its own by the Compute Engine, marked right or wrong, and locked once it is right. A blank may get a name, `\placeholder[denominator]{4}`; without one it is numbered.
+
+```md
+:::multievent
+Complete: {m{\frac{\placeholder{3}}{\placeholder{4}} = 0.75}}
+
+Expand: {m{(x+2)^2 = x^2 + \placeholder{4x} + \placeholder{4}}}
+:::
+```
+
+:::multievent
+Complete: {m{\frac{\placeholder{3}}{\placeholder{4}} = 0.75}}
+
+Expand: {m{(x+2)^2 = x^2 + \placeholder{4x} + \placeholder{4}}}
+:::
+
+## In tables
+
+The event formats can be used in markdown tables, too: the option pipes of a marker do not split its cell, so the marker stays in one piece.
+
+```md
+:::multievent
+| Animal | Legs |
+| --- | --- |
+| Cow | {z{4}} |
+| Bird | {a{2|0|!2|4|6}} |
+:::
+```
+
+:::multievent
+| Animal | Legs |
+| --- | --- |
+| Cow | {z{4}} |
+| Bird | {a{2|0|!2|4|6}} |
 :::
 
 ## Combine
@@ -8087,885 +8671,167 @@ Select the correct exponent.
 2^{{a{2|3|!4|8}}}=16
 :::
 
-# Online IDE
+# PDF
 
-# Online IDE
+# PDF
 
-Java-like programming language (compiler, interpreter, debugger) with IDE that runs entirely in the browser.
+Shows a PDF document on the page: a script, a worksheet, a set of slides.
+The pages are drawn in the browser, so they also work on tablets and phones,
+where an embedded PDF usually shows only its first page. The text can be
+selected, searched and read aloud.
+
+```md
+::pdf[Worksheet]{src="/example.pdf"}
+```
+
+::pdf[Worksheet]{src="/example.pdf"}
+
+The text inside `[]` is the title. Without JavaScript the element is a link
+to the file.
 
 ## Attributes
 
 | Attribute | Description | Default |
 |---|---|---|
-| `fileList` | Show the file list on the left | `true` |
-| `pCode` | Show the PCode tab in the bottom panel | `false` |
-| `bottomPanel` | Show the bottom panel | `true` |
-| `errorList` | Show the error list in the bottom panel | `true` |
-| `height` | Height of the editor | `calc(100dvh - 80px)` |
-| `speed` | Execution speed | `1000` |
-| `libraries` | Comma-separated list of libraries to preload, for example `nrw` | - |
-| `outputWidth` | Width of the output panel next to the editor, as CSS, for example `60%` or `520px`. Useful for large Scratch stages. Can also be set for the whole book in `hyperbook.json` under `elements.onlineide.outputWidth`. | `300px` |
+| `src` | Path to the PDF. A path starting with a slash is looked up from the book's root (the `public` and `book` folders), any other path next to the page. | - |
+| `view` | How the document is shown: `pages`, `slides`, `thumb`, `embed` or `button`, see below. | `pages` |
+| `pages` | The pages to show, for example `1-2` or `3,5-6`. `4-` runs to the last page. | all |
+| `download` | `false` hides the download button. | `true` |
+| `height` | The height of the `slides` and `embed` views, for example `400` or `60vh`. | fits the page |
 
-(See: https://github.com/martin-pabst/Online-IDE-new-compiler).
+## Views
 
-## Relative paths
+### pages
 
-A relative path in a program, such as `addCostume("hero", "assets/hero.png")`, starts from the folder of the page's Markdown file, just as it starts from the project folder on the desktop. Put an `assets` folder next to the page, and the same program runs in the book and in a desktop Java IDE with the same folder next to it. Every page in that folder shares it.
+All pages below each other, as wide as the text. This is the default. Pages
+are drawn when they scroll into view, so a long document does not slow the
+page down.
 
-## Load files
-
-Use `::file` directives inside the `:::onlineide` block to reference external files (such as images) that your Java code can access.
-
-:::onlineide
-
-::file{path="sky.jpg" src="/clouds.jpg"}
-
-```java Main.java
-Bitmap sky = new Bitmap("sky.jpg");
+```md
+::pdf[Worksheet, pages 2 and 3]{src="/example.pdf" pages="2-3"}
 ```
 
-:::
+::pdf[Worksheet, pages 2 and 3]{src="/example.pdf" pages="2-3"}
 
-````markdown
-:::onlineide Main.java
+### slides
 
-::file{path="sky.jpg" src="/clouds.jpg"}
+One page at a time, with buttons for the previous and the next page and for
+fullscreen. With the focus on the document the arrow keys turn the pages; on a
+touch screen a swipe does.
 
-```java
-Bitmap sky = new Bitmap("sky.jpg");
+```md
+::pdf[Slides]{src="/example-slides.pdf" view="slides"}
 ```
 
-:::
-````
+::pdf[Slides]{src="/example-slides.pdf" view="slides"}
 
-The `::file` directive takes two parameters:
-- `path`: The path where the file should be accessible from within your Java code (e.g., `/input/sky.jpg`). If left out, the file name of `src` is used.
-- `src`: The source path to the file in your project (e.g., `images/sky.jpg`)
+### thumb
 
-You can include multiple `::file` directives to reference multiple files.
+The first page as a small picture beside the title and the download button.
+A click on the picture opens the document.
 
-:::onlineide
-
-````markdown A Hint
-## Tip:
-
-Tips are written in a simple Markdown syntax which
-which allows **boldface** and the like, but also syntax
-syntax highlighting in body text (`class square extends rectangle { }`)
-and in whole paragraphs:
-
+```md
+::pdf[Worksheet]{src="/example.pdf" view="thumb"}
 ```
 
-double v = Math.random()\*8 + 2; // Amount of speed between 2 and 10
+::pdf[Worksheet]{src="/example.pdf" view="thumb"}
 
-double w = Math.random()*2*Math.PI; // angle between 0 and 2\*PI
+### embed
 
-vx = v \* Math.cos(w);
+The browser's own PDF viewer in a frame, with its zoom, search and print.
+Use it for desktop readers only: most mobile browsers show just the first
+page of an embedded PDF, or start a download.
 
-vy = v \* Math.sin(w);
-
-```
-````
-
-
-```java Feuerwerk.java
-
-new Feuerwerk();
-
-class Feuerwerk extends Actor {
-
-   public void act() {
-      if(Math.random() < 0.03) {
-
-         int funkenzahl = Math.floor(Math.random() * 50 + 30);
-         int farbe = Color.randomColor(128);
-
-         double x = Math.random() * 400 + 200;
-         double y = Math.random() * 600;
-         double lebensdauer = 60 + Math.random() * 60;
-         for (int i = 0; i < funkenzahl; i++) {
-            new Funke(x, y, farbe, lebensdauer);
-         }
-         Sound.playSound(Sound.cannon_boom);
-
-      }
-   }
-
-}
-
-class Funke extends Circle {
-   double vx;
-   double vy;
-   double lebensdauer;           // lebensdauer in 1/30 s
-
-   Funke(double x, double y, int farbe, double lebensdauer) {
-      super(x, y, 4);
-      double winkel = Math.random() * 2 * Math.PI;
-      double v = Math.random() * 15 + 5;
-      vx = v * Math.cos(winkel);
-      vy = v * Math.sin(winkel);
-      setFillColor(farbe);
-      this.lebensdauer = lebensdauer;
-   }
-
-   public void act() {
-      lebensdauer--;
-      move(vx, vy);
-      vy = vy + 0.2;
-      if(lebensdauer < 30) {
-         setAlpha(lebensdauer / 30);
-      }
-      if(isOutsideView() || lebensdauer < 0) {
-         destroy();
-      }
-   }
-
-}
-
+```md
+::pdf[Worksheet]{src="/example.pdf" view="embed" height="500"}
 ```
 
-:::
+### button
 
-`````markdown
-:::onlineide
+Only a download button, like [download](/elements/download).
 
-````markdown A Hint
-## Tip:
-
-Tips are written in a simple Markdown syntax which
-which allows **boldface** and the like, but also syntax
-syntax highlighting in body text (`class square extends rectangle { }`)
-and in whole paragraphs:
-
+```md
+::pdf[Worksheet (PDF)]{src="/example.pdf" view="button"}
 ```
 
-double v = Math.random()\*8 + 2; // Amount of speed between 2 and 10
+::pdf[Worksheet (PDF)]{src="/example.pdf" view="button"}
 
-double w = Math.random()*2*Math.PI; // angle between 0 and 2\*PI
+## Typst documents
 
-vx = v \* Math.cos(w);
+`src` can also name a [Typst](https://typst.app) document. The build turns it
+into a PDF, which is then shown like any other:
 
-vy = v \* Math.sin(w);
-
-```
-````
-
-```java Feuerwerk.java
-
-new Feuerwerk();
-
-class Feuerwerk extends Actor {
-
-   public void act() {
-      if(Math.random() < 0.03) {
-
-         int funkenzahl = Math.floor(Math.random() * 50 + 30);
-         int farbe = Color.randomColor(128);
-
-         double x = Math.random() * 400 + 200;
-         double y = Math.random() * 600;
-         double lebensdauer = 60 + Math.random() * 60;
-         for (int i = 0; i < funkenzahl; i++) {
-            new Funke(x, y, farbe, lebensdauer);
-         }
-         Sound.playSound(Sound.cannon_boom);
-
-      }
-   }
-
-}
-
-class Funke extends Circle {
-   double vx;
-   double vy;
-   double lebensdauer;           // lebensdauer in 1/30 s
-
-   Funke(double x, double y, int farbe, double lebensdauer) {
-      super(x, y, 4);
-      double winkel = Math.random() * 2 * Math.PI;
-      double v = Math.random() * 15 + 5;
-      vx = v * Math.cos(winkel);
-      vy = v * Math.sin(winkel);
-      setFillColor(farbe);
-      this.lebensdauer = lebensdauer;
-   }
-
-   public void act() {
-      lebensdauer--;
-      move(vx, vy);
-      vy = vy + 0.2;
-      if(lebensdauer < 30) {
-         setAlpha(lebensdauer / 30);
-      }
-      if(isOutsideView() || lebensdauer < 0) {
-         destroy();
-      }
-   }
-
-}
-
+```md
+::pdf[Worksheet]{src="worksheet.typ"}
+::pdf[Solution]{src="worksheet.typ" inputs="solution=true"}
 ```
 
-:::
-`````
-
-## With others libraries
-
-| Library | Parameter | Description |
-| --- | --- | --- |
-| Abitur classes NRW | libraries="nrw" | Class library for use in the central Abitur of North Rhine-Westphalia |
-| Graphics and Games Library | libraries="gng" | Graphical class library for the Bavarian computer science books of the Cornelsen publishing house |
-| Abitur classes Lower Saxony | libraries="niedersachsen" | Class library for use in the Abitur Lower Saxony |
-| Scratch for Java | libraries="scratch" | Scratch-like class library (Stage, Sprite, costumes, sounds) — a port of [org.openpatch.scratch](https://scratch4j.openpatch.org) |
-| Zeichnen mit Java | libraries="zeichnen" | Class library of the book "Zeichnen mit Java" (packages `zeichnen`, `turtle`, `farbmanagment`) |
-
-:::onlineide{height="500px" libraries="nrw"}
-
-```java Test.java
-
-var l = new List<Integer>();
-l.append(1);
-
-```
-
-:::
-
-````
-:::onlineide{height="500px" libraries="nrw"}
-
-```java Test.java
-
-var l = new List<Integer>();
-l.append(1);
-
-```
-
-:::
-````
-
-### Scratch for Java
-
-`libraries="scratch"` makes the classes of
-[Scratch for Java](https://scratch4j.openpatch.org) available: `Stage`, `Sprite`,
-`AnimatedSprite`, `UISprite`, `Pen`, `Text`, `Camera`, `Timer` and the rest of
-the library. Programs written for the desktop library run unchanged in the
-browser, with two differences:
-
-- No `import org.openpatch.scratch.*;` — the Online IDE has no packages, all
-  classes are available right away.
-- Everything that only a desktop program can do (the pixel buffer, recording,
-  the file system, fullscreen, vertex shaders) compiles, but reports in the
-  output that it does nothing.
-
-As on the desktop, create the `Window` first and put the stage into it; a stage
-is always as big as its window, so a stage has no `super(width, height)`.
-
-The built-in costumes, sounds and backdrops of the library are bundled, so an
-example needs no assets of its own. Browse the costumes on the
-[Sprites](https://scratch4j.openpatch.org/sprites) page of the Scratch for Java
-documentation.
-
-In the example below the bunny follows the mouse pointer and plays a sound
-whenever it reaches the carrot.
-
-:::onlineide{height="500px" libraries="scratch"}
-
-```java MyStage.java
-
-Window window = new Window(480, 360);
-window.setStage(new MyStage());
-
-class MyStage extends Stage {
-
-   MyStage() {
-      addBackdrop("background");
-      add(new Bunny());
-      add(new Carrot());
-   }
-
-}
-
-class Bunny extends Sprite {
-
-   public void whenAddedToStage() {
-      addCostume("bunny1_walk1");
-      addCostume("bunny1_walk2");
-      addSound("handleCoins");
-      setSize(60);
-      setRotationStyle(RotationStyle.LEFT_RIGHT);
-      setPosition(-180, -40);
-      say("Move your mouse!", 2000);
-   }
-
-   public void run() {
-      if (distanceToMousePointer() > 10) {
-         pointTowardsMousePointer();
-         move(2);
-         if (getTimer().everyMillis(150)) {
-            nextCostume();
-         }
-      }
-      if (isTouchingSprite(Carrot.class)) {
-         playSound("handleCoins");
-         getTouchingSprite(Carrot.class).goToRandomPosition();
-      }
-   }
-
-   public void whenClicked() {
-      say("Hop!", 1000);
-   }
-
-}
-
-class Carrot extends Sprite {
-
-   public void whenAddedToStage() {
-      addCostume("carrot");
-      setSize(50);
-      setPosition(120, -40);
-   }
-
-   public void run() {
-      turnRight(1);
-   }
-
-}
-
-```
-
-:::
-
-`````markdown
-:::onlineide{height="500px" libraries="scratch"}
-
-```java MyStage.java
-
-Window window = new Window(480, 360);
-window.setStage(new MyStage());
-
-class MyStage extends Stage {
-
-   MyStage() {
-      addBackdrop("background");
-      add(new Bunny());
-      add(new Carrot());
-   }
-
-}
-
-class Bunny extends Sprite {
-
-   public void whenAddedToStage() {
-      addCostume("bunny1_walk1");
-      addCostume("bunny1_walk2");
-      addSound("handleCoins");
-      setSize(60);
-      setRotationStyle(RotationStyle.LEFT_RIGHT);
-      setPosition(-180, -40);
-      say("Move your mouse!", 2000);
-   }
-
-   public void run() {
-      if (distanceToMousePointer() > 10) {
-         pointTowardsMousePointer();
-         move(2);
-         if (getTimer().everyMillis(150)) {
-            nextCostume();
-         }
-      }
-      if (isTouchingSprite(Carrot.class)) {
-         playSound("handleCoins");
-         getTouchingSprite(Carrot.class).goToRandomPosition();
-      }
-   }
-
-   public void whenClicked() {
-      say("Hop!", 1000);
-   }
-
-}
-
-class Carrot extends Sprite {
-
-   public void whenAddedToStage() {
-      addCostume("carrot");
-      setSize(50);
-      setPosition(120, -40);
-   }
-
-   public void run() {
-      turnRight(1);
-   }
-
-}
-
-```
-
-:::
-`````
-
-# OpenSCAD
-
-# OpenSCAD
-
-The OpenSCAD WebAssembly runtime, optional libraries (BOSL2, BOSL, MCAD, NopSCADlib, fonts), and Roboto font are included locally in the exported book. The CLI downloads and caches them the first time a build uses this element. The editor, libraries, and font work without a CDN connection.
-
-The `openscad` directive provides an interactive OpenSCAD editor with:
-
-- a **code view**,
-- a **parameter view** (JSON object mapped to `-D` variables),
-- and a **3D preview**.
-
-You can render the model, copy the code, and download exports as **STL** or **3MF**.
-
-## Usage
-
-Wrap OpenSCAD code in a `:::openscad` block and use a `scad` (or `openscad`) code fence.
-
-````md
-:::openscad
-
-```scad
-cube([20,20,20], center=true);
-```
-
-:::
-````
-
-:::openscad
-
-```scad
-cube([20,20,20], center=true);
-```
-
-:::
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `id` | Unique id for persistence | auto-generated |
-| `main` | The file that is rendered | `main.scad` |
-| `height` | Height of the editor/preview container | `calc(100dvh - 80px)` |
-| `library` | Comma-separated list of libraries to load into the OpenSCAD environment | none |
-| `files` | What readers may do with files: `create`, `upload`, `rename`, `delete`, comma-separated, or `open` for all | `upload` |
-| `accept` | Extensions of files readers create or rename, comma-separated | `.scad` |
-
-Possible libraries include: BOSL2, BOSL, MCAD, NopSCADlib, fonts
-
-## Load code from file
-
-````md
-:::openscad
-::file{path="main.scad" src="openscad/example.scad"}
-:::
-````
-
-## Several files
-
-Further files get a name with `file="…"` and show up as tabs. The main file can `include` or `use` them:
-
-````md
-:::openscad
-
-```scad
-include <parts.scad>
-part(10);
-```
-
-```scad file="parts.scad"
-module part(s) { cube([s, s, s]); }
-```
-
-:::
-````
-
-## Load binary files into the OpenSCAD filesystem
-
-Use `::file` lines inside the `:::openscad` block to add meshes, images or fonts from your book. They are placed next to the main file, at their `path`:
-
-````md
-:::openscad
-
-::file{path="input/model.stl" src="models/model.stl"}
-
-```scad
-import("input/model.stl");
-```
-
-:::
-````
-
-Readers can upload files of their own with the **⤒** tab; they are saved in the browser with the rest of the model.
-
-Relative paths in `import()` are also supported and resolved like Typst assets (relative to the current page). Example:
-
-````md
-:::openscad
-
-```scad
-import("./koala.svg", center=true);
-```
-
-:::
-````
-
-## Example with variables
-
-````md
-:::openscad
-
-```scad
-segments = 5;
-size = 5;
-height = 10;
-rounded = 1;
-label = "K";
-
-$fn = segments;
-
-module body(size, height, rounded) {
-  if (rounded) {
-    minkowski() {
-      cube([size, size, height], center=true);
-      sphere(r=1);
-    }
-  } else {
-    cube([size, size, height], center=true);
+- The document is compiled with the book's root as Typst's root, so
+  `#import "/templates/header.typ"` and images work from anywhere in the book,
+  and nothing outside the book can be read.
+- `inputs` passes values to the document, read with
+  `sys.inputs.at("solution", default: "false")`. Each set of inputs is its own
+  PDF.
+- A `.typ` file itself is never published, unless a page offers it with
+  [download](/elements/download): `:download[Template]{src="template.typ"}`.
+  To offer the PDF for download only, use `view="button"`.
+- An unchanged document is not compiled again. A document that does not
+  compile fails the build, with Typst's message.
+- The dev server compiles a document when a page shows it.
+
+Which Typst version builds the book, and where its packages and fonts are, is
+set in `hyperbook.json`:
+
+```json
+{
+  "typst": {
+    "version": "0.15.1",
+    "packagePath": "typst-packages",
+    "fontPath": "fonts"
   }
 }
-
-difference() {
-  body(size, height, rounded);
-  translate([0, 0, height / 2 + 0.1])
-    linear_extrude(height=1)
-      text(label, size=8, halign="center", valign="center");
-}
 ```
 
-:::
-````
+| Option | Description |
+|---|---|
+| `version` | The Typst version, one of those Hyperbook supports (0.15.0 and newer). Hyperbook downloads it on first use. Without it the newest is used, with a warning: pin it, so the book builds the same way later. |
+| `packagePath` | A folder in the book with Typst packages, laid out as `<namespace>/<name>/<version>/`. `@local/<name>:<version>` imports come from `local/`; Typst Universe packages the book carries go in `preview/`. Other `@preview` packages are downloaded by Typst. |
+| `fontPath` | A folder in the book with fonts. Fonts installed on the computer are not used, so the book looks the same everywhere. On Hyperbook Cloud, the fonts an admin added under Settings → Typst fonts can be used too. |
 
-:::openscad
+Packages shared by several books can live in one folder outside them: set the
+environment variable `HYPERBOOK_TYPST_PACKAGE_PATH` to it. A package in the
+book's own `packagePath` wins over a shared one of the same name and version.
+`HYPERBOOK_TYPST_BINARY` uses another `typst` binary than the downloaded one.
 
-```scad
-segments = 5;
-size = 5;
-height = 10;
-rounded = 1;
-label = "K";
+## What `pages` and `download` do not do
 
-$fn = segments;
-
-module body(size, height, rounded) {
-  if (rounded) {
-    minkowski() {
-      cube([size, size, height], center=true);
-      sphere(r=1);
-    }
-  } else {
-    cube([size, size, height], center=true);
-  }
-}
-
-difference() {
-  body(size, height, rounded);
-  translate([0, 0, height / 2 + 0.1])
-    linear_extrude(height=1)
-      text(label, size=8, halign="center", valign="center");
-}
-```
-
+:::alert{warn}
+`pages` and `download="false"` change what is shown, not what is published.
+The browser loads the whole file to show two pages of it, and the file's
+address is in the page. A worksheet with the solution on its last page gives
+the solution to everyone who opens the file. Keep solutions in a document of
+their own. The same holds inside a [protect](/elements/protect) block: it
+hides the viewer, not the file.
 :::
 
-## Example with Library
+Files that must not be part of the site at all can be kept out with
+[`exclude`](/configuration/book).
 
-````hyperbook
-:::openscad{library="BOSL2"}
-```scad
-include <BOSL2/std.scad>
-include <BOSL2/walls.scad>
+## Configuration
 
-$fn = 100;
-rod_diameter = 12;
+The viewer ([pdf.js](https://mozilla.github.io/pdf.js/)) is downloaded once and
+copied into your book. To load it from a CDN instead, set `cdn` to `true`, or
+to the address of your own copy:
 
-module bridge(width = 230, height = 80, rod_diameter = 12) {
-  pilar_width = height / 2;
-  pilar_height = height + 5;
-  middle_width = width - pilar_width * 2;
-  middle_thickness = max(rod_diameter, 19);
-  rod_diameter_plus_threshold = rod_diameter + 0.5;
-  module pilar() {
-    difference() {
-      cube([pilar_width, middle_thickness + 10, pilar_height], center=true);
-      rotate([90, 0, 0])
-      translate([0, 0, -middle_thickness/2])
-      cylinder(h=middle_thickness, d=rod_diameter_plus_threshold, center=true);
-      rotate([90, 0, 0])
-      translate([0, 0, middle_thickness/2])
-      cylinder(h=middle_thickness, d=rod_diameter_plus_threshold / 4, center=true);
-      translate([0, 0, pilar_height/2])
-      cylinder(h=rod_diameter_plus_threshold*2, d=rod_diameter_plus_threshold, center=true);
-      translate([0, 0, -pilar_height/2])
-      cylinder(h=rod_diameter_plus_threshold*2, d=rod_diameter_plus_threshold, center=true);
+```json
+{
+  "elements": {
+    "pdf": {
+      "cdn": true
     }
   }
-
-  module middle() {
-    s = [[0, 0], [middle_width, 0], [middle_width, -height / 2 - 20], [middle_width - 20, -height / 2 - 10], [20, -height / 2 - 10], [0, -height / 2 - 20]];
-    rotate([90, 0, 0])
-    translate([0,2.5,0])
-      hex_panel(s, 2, 10, h=12, frame=5);
-  }
-
-  middle();
-  translate([-pilar_width / 2, 0, -height/2])
-    pilar();
-  translate([middle_width + pilar_width / 2, 0, -height/2])
-    pilar();
-}
-
-bridge(rod_diameter=rod_diameter);
-```
-
-:::
-````
-
-:::openscad{library="BOSL2"}
-```scad
-include <BOSL2/std.scad>
-include <BOSL2/walls.scad>
-
-$fn = 100;
-rod_diameter = 12;
-
-module bridge(width = 230, height = 80, rod_diameter = 12) {
-  pilar_width = height / 2;
-  pilar_height = height + 5;
-  middle_width = width - pilar_width * 2;
-  middle_thickness = max(rod_diameter, 19);
-  rod_diameter_plus_threshold = rod_diameter + 0.5;
-  module pilar() {
-    difference() {
-      cube([pilar_width, middle_thickness + 10, pilar_height], center=true);
-      rotate([90, 0, 0])
-      translate([0, 0, -middle_thickness/2])
-      cylinder(h=middle_thickness, d=rod_diameter_plus_threshold, center=true);
-      rotate([90, 0, 0])
-      translate([0, 0, middle_thickness/2])
-      cylinder(h=middle_thickness, d=rod_diameter_plus_threshold / 4, center=true);
-      translate([0, 0, pilar_height/2])
-      cylinder(h=rod_diameter_plus_threshold*2, d=rod_diameter_plus_threshold, center=true);
-      translate([0, 0, -pilar_height/2])
-      cylinder(h=rod_diameter_plus_threshold*2, d=rod_diameter_plus_threshold, center=true);
-    }
-  }
-
-  module middle() {
-    s = [[0, 0], [middle_width, 0], [middle_width, -height / 2 - 20], [middle_width - 20, -height / 2 - 10], [20, -height / 2 - 10], [0, -height / 2 - 20]];
-    rotate([90, 0, 0])
-    translate([0,2.5,0])
-      hex_panel(s, 2, 10, h=12, frame=5);
-  }
-
-  middle();
-  translate([-pilar_width / 2, 0, -height/2])
-    pilar();
-  translate([middle_width + pilar_width / 2, 0, -height/2])
-    pilar();
-}
-
-bridge(rod_diameter=rod_diameter);
-```
-
-:::
-
-## Files readers may change
-
-With `files`, readers get buttons for their own files: **+** creates a file, **⤒** uploads one, and each tab gets **✎** to rename and **×** to delete it. `rename` and `delete` allow it for the files of the page too; the main file and `readonly`, `hidden` and test files always stay as written. Files readers created or uploaded they can always rename and delete. Clicking the tab of a binary file shows a preview: images, audio and video, PDFs, fonts (TTF, OTF, WOFF) and 3D models (STL, OBJ), which you can turn and zoom.
-
-````md
-:::openscad{files="create,upload,rename,delete"}
-...
-:::
-````
-
-## Upgrading from the old syntax
-
-Older books loaded files with `src="…"` on the directive and `@file dest="…" src="…"` lines. Run `npx hyperbook migrate` in your book to convert these pages; it also keeps the models readers saved.
-
-# P5
-
-# P5
-
-This element allows you to create and run [p5.js](https://p5js.org/) sketches in your book. The p5.js library is a JavaScript library that allows you to create graphics and animations in the browser.
-
-Write the sketch as a `js` code block, or load it from a file of your book with `::file{path="sketch.js" src="…"}`. Further JavaScript files get a name with `file="…"`; they are loaded before the sketch, in the order they are written, and show up as tabs in the editor.
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `height` | Height of the preview or editor container | `calc(100dvh - 80px)` |
-| `mode` | `editor` shows the interactive editor next to the sketch | `preview` |
-| `id` | Where the reader's code is saved | derived from the content |
-| `files` | What readers may do with files: `create`, `upload`, `rename`, `delete`, comma-separated, or `open` for all | none |
-| `accept` | Extensions of files readers create or rename, comma-separated | `.js` |
-
-````md
-:::p5{height=200}
-::file{path="sketch.js" src="p5test.js"}
-:::
-
-
-:::p5{height=400 mode="editor"}
-
-```js
-function setup() {
-    createCanvas(400, 400);
-}
-
-function draw() {
-    background(220);
-    ellipse(200, 200, 100, 100);
 }
 ```
-
-:::
-
-````
-
-:::p5{id="ed23460b07bb78f4c7e7d56bb27d9d822ebdfc7a9ca281b7ea897c61476c7266" height="200"}
-::file{path="sketch.js" src="p5test.js"}
-:::
-
-
-:::p5{id="7525a43a3f7a541cb8356b8dcfc0ce4e9d7598392232f11aa47160d961c2a57d" height="400" mode="editor"}
-
-```js
-function setup() {
-    createCanvas(400, 400);
-}
-
-function draw() {
-    background(220);
-    ellipse(200, 200, 100, 100);
-}
-```
-
-:::
-
-## Several files
-
-````md
-:::p5{mode="editor" height=300}
-
-```js
-function setup() {
-  createCanvas(200, 200);
-  background(skyColor());
-}
-```
-
-```js file="colors.js"
-function skyColor() {
-  return color(135, 206, 235);
-}
-```
-
-:::
-````
-
-:::p5{mode="editor" height=300}
-
-```js
-function setup() {
-  createCanvas(200, 200);
-  background(skyColor());
-}
-```
-
-```js file="colors.js"
-function skyColor() {
-  return color(135, 206, 235);
-}
-```
-
-:::
-
-## Files readers may change
-
-With `files`, readers get buttons for their own files: **+** creates a file, **⤒** uploads one, and each tab gets **✎** to rename and **×** to delete it. `rename` and `delete` allow it for the files of the page too; the main file and `readonly`, `hidden` and test files always stay as written. Files readers created or uploaded they can always rename and delete. Clicking the tab of a binary file shows a preview: images, audio and video, PDFs, fonts (TTF, OTF, WOFF) and 3D models (STL, OBJ), which you can turn and zoom.
-
-````md
-:::p5{files="create,upload,rename,delete"}
-...
-:::
-````
-
-## Compare with a solution
-
-Like on [CSSBattle](https://cssbattle.dev/), readers can try to draw a given picture as exactly as possible. Add `compare` and a file with `role="solution"`: every **Update** scores how much of the reader's sketch matches the solution. The picture to draw lies over the reader's own output, at the same size and place, and covers it at first. A line divides them: the reader's drawing on the left ("Yours"), the target on the right ("Target"). After the first change the line moves to the middle; readers drag it by its handle, or with the slider below. The panel below shows the match and the target's colours (click one to copy its hex value). **Overlay** shows the target half see-through over the whole drawing, **Differences** marks what did not match, and holding **Target** shows all of the target. Once solved, the picture is outlined in green.
-
-The score has three parts. **Colour** (half of it) compares every pixel, the background too, with partial credit for colours that are close. **Outline** (30 %) checks that the edges of shapes are where the target has them. **Area** (20 %) checks that the drawn areas cover each other, whatever their colour. Outline and area look only at the drawing, so an empty canvas gets nothing for them and scores at most half. Anything one pixel off still matches fully. A task is solved when the score and each of its parts reach `pass`, so a shape in the wrong colour does not pass on its outline alone. Hovering the score shows the three parts.
-
-`random()` and `noise()` are seeded the same for both, so a sketch that uses them can match exactly.
-
-The target is drawn as soon as the task scrolls into view. In PyIDE that loads Python, and the canvas tab opens first.
-
-````md
-:::p5{mode="editor" compare pass=95}
-
-```js
-function setup() {
-  createCanvas(200, 200);
-}
-```
-
-```js file="solution.js" role="solution"
-function setup() {
-  createCanvas(200, 200);
-  background(240);
-  noStroke();
-  fill(220, 60, 60);
-  circle(100, 100, 100);
-}
-```
-
-:::
-````
-
-:::p5{mode="editor" height=420 compare pass=95}
-
-```js
-function setup() {
-  createCanvas(200, 200);
-}
-```
-
-```js file="solution.js" role="solution"
-function setup() {
-  createCanvas(200, 200);
-  background(240);
-  noStroke();
-  fill(220, 60, 60);
-  circle(100, 100, 100);
-}
-```
-
-:::
-
-| Attribute | Description | Default |
-|---|---|---|
-| `compare` | Compare the sketch with the solution's whole canvas | - |
-| `pass` | The match in percent that counts as solved | `98` |
-| `frame` | The frame of an animated sketch that is compared | `1` |
-
-Instead of a solution, `::file{path="target.png" src="…" role="target"}` can give the picture to draw. A picture made elsewhere is drawn with other fonts and edges, so a solution usually gives fairer scores. The solution is part of the page, so readers who look into the page's source can find it.
-
-## Upgrading from the old syntax
-
-Older books loaded sketches with `src="…"` on the directive and showed the editor with `editor=true`. Run `npx hyperbook migrate` in your book to convert these pages; it also keeps the code readers saved.
 
 # Pagelist
 
@@ -9535,649 +9401,6 @@ a casual reader and from nobody else.
 | `iterations` | PBKDF2 iterations. Higher is slower to unlock and slower to attack | `250000` |
 | `passwordsFile` | Location of the password registry | `passwords.json` |
 
-# Pyide
-
-# PyIDE
-
-PyIDE loads Pyodide from its versioned jsDelivr CDN by default. The full runtime distribution and its bundled packages are very large, so Hyperbook keeps them out of the exported book. Readers need an internet connection; their browsers download the runtime and requested packages and can cache these files for later visits.
-
-To include Pyodide locally for self-hosted or offline books, set `elements.pyide.cdn` to `false` in `hyperbook.json`:
-
-```json
-{
-  "name": "My offline Hyperbook",
-  "elements": {
-    "pyide": { "cdn": false }
-  }
-}
-```
-
-The CLI then downloads and caches the full distribution the first time a build uses PyIDE. To prepare an offline build, run `npx hyperbook assets fetch` while online, then `npx hyperbook build --offline`. In VS Code, also run **Hyperbook: Download Element Runtimes...** and select PyIDE. Bundled packages then work without a CDN connection. Packages installed from PyPI through the `packages` attribute still need a network connection.
-
-See [CDN configuration](/configuration/book#local-assets-and-cdns) for custom asset servers and [hosting and caching](/hosting/caching) for browser and build caches.
-
-The `pyide` element represents a Python Integrated Development Environment (IDE) component.
-It is used to embed a Python coding environment within the hyperbook website.
-This element allows users to write, edit, and execute Python code directly in the browser.
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `packages` | Comma-separated list of PyPI packages to install with `micropip` before running the code | - |
-| `canvas` | Enable the canvas view for libraries such as `pygame` or `turtle` | `false` |
-| `main` | The file that is run | `main.py` |
-| `id` | Where the reader's code is saved. Pin it to keep saved code when you edit the directive | derived from the content |
-| `files` | What readers may do with files: `create`, `upload`, `rename`, `delete`, comma-separated, or `open` for all | none |
-| `accept` | Extensions of files readers create or rename, comma-separated | `.py` |
-
-````md
-:::pyide
-```python
-a = 5 + 2
-print(a)
-```
-:::
-````
-
-:::pyide
-
-
-```python
-a = 5 + 2
-print(a)
-```
-
-:::
-
-You can also use any package listed here: https://pyodide.org/en/stable/usage/packages-in-pyodide.html
-
-If you need packages from PyPI, use the `packages` attribute with a comma-separated list. Hyperbook loads `micropip` and installs these packages before executing your script.
-
-````md
-:::pyide{packages="snowballstemmer"}
-
-```python
-import snowballstemmer
-stemmer = snowballstemmer.stemmer("english")
-print(stemmer.stemWords(["running", "runner", "runs"]))
-```
-
-:::
-````
-
-````md
-:::pyide
-
-
-```python
-import numpy as np
-
-a = np.arange(15).reshape(3, 5)
-print(a)
-```
-
-:::
-````
-
-:::pyide
-
-
-```python
-import numpy as np
-
-a = np.arange(15).reshape(3, 5)
-print(a)
-```
-
-:::
-
-## Multiple files
-
-A code block without `file="…"` is the main file. Further files get a name with `file="…"` and show up as tabs. The main file can import them like any Python module.
-
-Mark a file `readonly` to show it without letting readers change it, or `hidden` to keep it out of the editor while it still is on disk when the program runs.
-
-````md
-:::pyide
-
-```python
-from helpers import greet
-greet("Ada")
-```
-
-```python file="helpers.py" readonly
-def greet(name):
-    print(f"Hi {name}!")
-```
-
-:::
-````
-
-:::pyide
-
-```python
-from helpers import greet
-greet("Ada")
-```
-
-```python file="helpers.py" readonly
-def greet(name):
-    print(f"Hi {name}!")
-```
-
-:::
-
-Files from your book are added with `::file`. Python files and other text files, such as CSV or JSON, are shown in a tab; images and other binary files are only put on disk for the program to open. `src` is resolved like any other file of your book.
-
-````md
-:::pyide
-
-```python
-print(open("data.csv").read())
-```
-
-::file{path="data.csv" src="/data/klasse.csv"}
-
-:::
-````
-
-
-## Add test cases
-
-A test is a file with `role="test"`. Usually it is also `hidden`, so readers do not see it. **Test** runs every test file in order. The `#SCRIPT#` comment is replaced by the code of the main file. It can be placed in any part of the test.
-
-The output then shows a report: how many tests passed, and for each test whether it passed, together with what it printed. A test fails when an `assert` fails (the report shows the assert and its message) or when it prints a line that starts with `Fail` or `Nicht bestanden`. A test that raises any other error is marked as an error, with an explanation of the error. Otherwise it passes.
-
-````md
-:::pyide
-
-```python
-def check_palindrom(s):
-    return True
-```
-
-```python file="test_1.py" role="test" hidden
-#SCRIPT#
-r = check_palindrom("uhu")
-if r:
-    print("Pass")
-else:
-    print("Fail")
-```
-
-```python file="test_2.py" role="test" hidden
-#SCRIPT#
-r = check_palindrom("test")
-if not r:
-    print("Pass")
-else:
-    print("Fail")
-```
-
-:::
-
-````
-
-:::pyide{id="e0c3c794102458243ed5c9edfe037648cf1a3e18c7e4bcbed5afd58d34ac9238"}
-
-```python file="test_1.py" role="test" hidden
-#SCRIPT#
-r = check_palindrom("uhu")
-if r:
-    print("Pass")
-else:
-    print("Fail")
-```
-
-```python file="test_2.py" role="test" hidden
-#SCRIPT#
-r = check_palindrom("test")
-if not r:
-    print("Pass")
-else:
-    print("Fail")
-```
-
-```python
-def check_palindrom(s):
-    return True
-```
-
-:::
-
-When your code calls `input()`, the browser shows a prompt dialog for the value.
-
-````md
-:::pyide
-
-```python
-a = input("Enter a value: ")
-print(a)
-```
-
-:::
-````
-
-:::pyide
-
-
-```python
-a = input("Enter a value: ")
-print(a)
-```
-
-:::
-
-## Stopping the execution
-
-:::alert{info}
-Use the **Stop** button in the editor to end a program. This also works for programs that wait, for example game loops, `input()` and turtle drawings.
-A program that calculates without ever waiting, such as `while True: pass`, keeps the browser so busy that the page no longer reacts. Then only closing or reloading the page helps.
-:::
-
-## Libraries with SDL
-
-### PyGame
-
-Top-level PyGame loops are wrapped automatically for browser execution, so you can write the loop directly without `asyncio.run(...)`.
-
-The drawing area takes its size from `pygame.display.set_mode`, so the canvas is as large as the surface your script asks for.
-
-````hyperbook
-:::pyide{canvas}
-
-```python
-import pygame
-
-pygame.init()
-screen = pygame.display.set_mode((400, 300))
-clock = pygame.time.Clock()
-r = 0
-g = 0
-b = 0
-running = True
-
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_r:
-                r = (r + 50) % 256
-            elif event.key == pygame.K_g:
-                g = (g + 50) % 256
-            elif event.key == pygame.K_b:
-                b = (b + 50) % 256
-            elif event.key == pygame.K_ESCAPE:
-                running = False
-        elif event.type == pygame.QUIT:
-            running = False
-    screen.fill((r, g, b))
-    pygame.display.flip()
-    clock.tick(60)
-```
-
-:::
-````
-
-:::pyide{canvas}
-
-```python
-import pygame
-
-pygame.init()
-screen = pygame.display.set_mode((400, 300))
-clock = pygame.time.Clock()
-r = 0
-g = 0
-b = 0
-running = True
-
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_r:
-                r = (r + 50) % 256
-            elif event.key == pygame.K_g:
-                g = (g + 50) % 256
-            elif event.key == pygame.K_b:
-                b = (b + 50) % 256
-            elif event.key == pygame.K_ESCAPE:
-                running = False
-        elif event.type == pygame.QUIT:
-            running = False
-    screen.fill((r, g, b))
-    pygame.display.flip()
-    clock.tick(60)
-```
-
-:::
-
-## Turtle
-
-`import turtle` gives you Python's own turtle module (the one in Python 3.14), drawing on the canvas of the element. Programs behave as they do with Python installed on a computer: the turtle draws in the same order and at the same speed, and `clear()`, `undo()`, fills, stamps, text and event handlers work as described in the [Python documentation](https://docs.python.org/3/library/turtle.html).
-
-A few things differ because the canvas is part of the page:
-
-- The canvas is 640×480 pixels. `screensize()` and `setup()` change its size; a larger canvas gets scrollbars.
-- `mainloop()`, `done()` and `exitonclick()` are not needed. Functions registered with `onkey()`, `onscreenclick()` or `ontimer()` keep working after the program has ended, until it is run again or stopped. Key presses reach the canvas after `listen()` or a click on it.
-- `textinput()` and `numinput()` ask in the input field below the canvas.
-- `bgpic()` and `register_shape()` load GIF, PNG or JPEG files from the file system of the element.
-- `save()` is not available.
-- The **Stop** button also stops the drawing and the event handlers.
-
-The tables list the most common functions.
-
-### Movement
-
-| Method | Parameters | Description |
-| --- | --- | --- |
-| `forward`, `fd` | `distance` | Move the turtle forward by the given distance. |
-| `backward`, `bk`, `back` | `distance` | Move the turtle backward by the given distance. |
-| `left`, `lt` | `angle` | Turn the turtle left by the given angle in degrees. |
-| `right`, `rt` | `angle` | Turn the turtle right by the given angle in degrees. |
-| `goto`, `setpos`, `setposition` | `x, y` or `(x, y)` | Move the turtle to an absolute position. |
-| `setx` | `x` | Set only the x coordinate. |
-| `sety` | `y` | Set only the y coordinate. |
-| `setheading`, `seth` | `angle` | Set the turtle heading directly. |
-| `home` | none | Move back to the center and reset the heading. |
-| `teleport` | `x=None, y=None` | Jump to a position without drawing a line. |
-| `circle` | `radius, extent=None, steps=None` | Draw a circle, or an arc of `extent` degrees. A positive radius curves to the left. |
-
-### Pen and drawing
-
-| Method | Parameters | Description |
-| --- | --- | --- |
-| `penup`, `pu`, `up` | none | Lift the pen so movement no longer draws lines. |
-| `pendown`, `pd`, `down` | none | Lower the pen so movement draws lines again. |
-| `pensize`, `width` | `width=None` | Set the stroke width for new lines. |
-| `colormode` | `cmode=None` | Set or return the color mode. Use `255` before passing RGB tuples with values from 0 to 255. |
-| `pencolor` | `color` | Set the line color: a name such as `"red"` or `"SpringGreen2"`, `"#ff8800"`, or an RGB tuple. |
-| `fillcolor` | `color` | Set the fill color used by `begin_fill` / `end_fill`. |
-| `color` | `pen` or `pen, fill` | Set line and fill color together. |
-| `dot` | `size=None, *color` | Draw a filled dot at the current position. |
-| `begin_fill` | none | Start recording a filled shape. |
-| `end_fill` | none | Finish and fill the current shape. |
-| `stamp` | none | Stamp a copy of the turtle onto the canvas and return its id. |
-| `write` | `arg, move=False, align="left", font=("Arial", 8, "normal")` | Draw text at the current turtle position. |
-| `bgcolor` | `color` | Set the background color of the canvas. |
-| `bgpic` | `picname=None` | Show an image file as background, or remove it with `"nopic"`. |
-
-### State
-
-| Method | Parameters | Description |
-| --- | --- | --- |
-| `position`, `pos` | none | Return the current turtle position as `(x, y)`. |
-| `xcor` | none | Return the current x coordinate. |
-| `ycor` | none | Return the current y coordinate. |
-| `heading` | none | Return the current heading in degrees. |
-| `towards` | `x, y` | Return the angle from the turtle to the given point. |
-| `distance` | `x, y` | Return the distance from the turtle to the given point. |
-| `isdown` | none | Return whether the pen is down. |
-| `pen` | `pen=None, **pendict` | Return the current pen state, or change parts of it. |
-| `isvisible` | none | Return whether the turtle cursor is currently visible. |
-| `shape` | `name=None` | Set or return the turtle shape: `'classic'` (default), `'arrow'`, `'turtle'`, `'triangle'`, `'square'`, `'circle'` or `'blank'`. |
-
-### Screen and reset
-
-| Method | Parameters | Description |
-| --- | --- | --- |
-| `speed` | `speed=None` | Set the animation speed from 1 (slowest) to 10 (fastest); 0 draws each step without animation. |
-| `tracer` | `n=None, delay=None` | `tracer(0)` turns the animation off until `update()` is called, the quickest way to draw complex pictures. |
-| `update` | none | Show everything drawn since `tracer(0)`. |
-| `screensize` | `canvwidth=None, canvheight=None, bg=None` | Return or change the canvas size and background color. |
-| `showturtle`, `st` | none | Show the turtle cursor. |
-| `hideturtle`, `ht` | none | Hide the turtle cursor. |
-| `undo` | none | Undo the turtle's last action. |
-| `clear` | none | Delete this turtle's drawing but keep its position and pen. |
-| `reset` | none | Delete this turtle's drawing and restore its starting state. |
-| `clearscreen` | none | Delete everything, remove all turtles and reset the canvas. |
-
-### Events
-
-| Method | Parameters | Description |
-| --- | --- | --- |
-| `listen` | none | Send key presses to the canvas. |
-| `onkey`, `onkeyrelease` | `fun, key` | Call `fun()` when the key is released, e.g. `"Up"`, `"space"` or `"a"`. |
-| `onkeypress` | `fun, key=None` | Call `fun()` when the key is pressed. |
-| `onscreenclick` | `fun, btn=1` | Call `fun(x, y)` when the canvas is clicked. |
-| `onclick` | `fun, btn=1` | Call `fun(x, y)` when the turtle is clicked. |
-| `ondrag` | `fun, btn=1` | Call `fun(x, y)` while the turtle is dragged; `ondrag(goto)` lets you move it with the mouse. |
-| `ontimer` | `fun, t=0` | Call `fun()` after `t` milliseconds. |
-
-### Multiple turtles
-
-Use `Turtle()` to create additional independent turtles that share the same canvas. Each turtle has its own position, heading, color, shape, and pen state and is controlled through the object it returns.
-
-````hyperbook
-:::pyide{canvas}
-
-```python
-from turtle import *
-from random import randint
-
-speed(0)
-penup()
-goto(-140, 140)
-
-for step in range(15):
-  write(step, align='center')
-  right(90)
-  for num in range(8):
-    penup()
-    forward(10)
-    pendown()
-    forward(10)
-  penup()
-  backward(160)
-  left(90)
-  forward(20)
-
-red = Turtle()
-red.color('red')
-red.shape('turtle')
-red.penup()
-red.goto(-160, 100)
-red.pendown()
-
-blue = Turtle()
-blue.color('blue')
-blue.shape('turtle')
-blue.penup()
-blue.goto(-160, 70)
-blue.pendown()
-
-green = Turtle()
-green.shape('turtle')
-green.color('green')
-green.penup()
-green.goto(-160, 40)
-green.pendown()
-
-for turn in range(100):
-  red.forward(randint(1, 5))
-  blue.forward(randint(1, 5))
-  green.forward(randint(1, 5))
-```
-
-:::
-````
-
-:::pyide{canvas}
-
-```python
-from turtle import *
-from random import randint
-
-speed(0)
-penup()
-goto(-140, 140)
-
-for step in range(15):
-  write(step, align='center')
-  right(90)
-  for num in range(8):
-    penup()
-    forward(10)
-    pendown()
-    forward(10)
-  penup()
-  backward(160)
-  left(90)
-  forward(20)
-
-red = Turtle()
-red.color('red')
-red.shape('turtle')
-red.penup()
-red.goto(-160, 100)
-red.pendown()
-
-blue = Turtle()
-blue.color('blue')
-blue.shape('turtle')
-blue.penup()
-blue.goto(-160, 70)
-blue.pendown()
-
-green = Turtle()
-green.shape('turtle')
-green.color('green')
-green.penup()
-green.goto(-160, 40)
-green.pendown()
-
-for turn in range(100):
-  red.forward(randint(1, 5))
-  blue.forward(randint(1, 5))
-  green.forward(randint(1, 5))
-```
-
-:::
-
-````hyperbook
-:::pyide{canvas}
-
-```python
-from turtle import *
-
-speed(50)
-colormode(255)
-screensize(900, 700, "#0f172a")
-bgcolor("#0f172a")
-pensize(2)
-
-colors = [
-    (244, 114, 182),
-    (56, 189, 248),
-    (251, 191, 36),
-    (74, 222, 128),
-]
-
-for step in range(48):
-    pencolor(colors[step % len(colors)])
-    circle(160 - step * 2)
-    right(15)
-
-penup()
-goto(0, -20)
-pencolor("#f8fafc")
-write("Hyperbook", align="center", font=("Arial", 24, "bold"))
-hideturtle()
-```
-
-:::
-````
-
-:::pyide{canvas}
-
-```python
-from turtle import *
-
-speed(50)
-colormode(255)
-screensize(900, 700, "#0f172a")
-bgcolor("#0f172a")
-pensize(2)
-
-colors = [
-    (244, 114, 182),
-    (56, 189, 248),
-    (251, 191, 36),
-    (74, 222, 128),
-]
-
-for step in range(48):
-    pencolor(colors[step % len(colors)])
-    circle(160 - step * 2)
-    right(15)
-
-penup()
-goto(0, -20)
-pencolor("#f8fafc")
-write("Hyperbook", align="center", font=("Arial", 24, "bold"))
-hideturtle()
-```
-
-:::
-
-## Files readers may change
-
-With `files`, readers get buttons for their own files: **+** creates a file, **⤒** uploads one, and each tab gets **✎** to rename and **×** to delete it. `rename` and `delete` allow it for the files of the page too; the main file and `readonly`, `hidden` and test files always stay as written. Files readers created or uploaded they can always rename and delete. Clicking the tab of a binary file shows a preview: images, audio and video, PDFs, fonts (TTF, OTF, WOFF) and 3D models (STL, OBJ), which you can turn and zoom.
-
-````md
-:::pyide{files="create,upload,rename,delete"}
-...
-:::
-````
-
-## Compare with a solution
-
-Readers can try to draw a given picture with the turtle as exactly as possible, like on [CSSBattle](https://cssbattle.dev/). Add `canvas`, `compare` and a file with `role="solution"`: the solution is drawn out of sight, and every **Run** that ends without an error scores how much of the drawing matches. The picture to draw lies over the reader's own output, at the same size and place, and covers it at first. A line divides them: the reader's drawing on the left ("Yours"), the target on the right ("Target"). After the first change the line moves to the middle; readers drag it by its handle, or with the slider below. The panel below shows the match and the target's colours (click one to copy its hex value). **Overlay** shows the target half see-through over the whole drawing, **Differences** marks what did not match, and holding **Target** shows all of the target. Once solved, the picture is outlined in green.
-
-The score has three parts. **Colour** (half of it) compares every pixel, the background too, with partial credit for colours that are close. **Outline** (30 %) checks that the edges of shapes are where the target has them. **Area** (20 %) checks that the drawn areas cover each other, whatever their colour. Outline and area look only at the drawing, so an empty canvas gets nothing for them and scores at most half. Anything one pixel off still matches fully. A task is solved when the score and each of its parts reach `pass`, so a shape in the wrong colour does not pass on its outline alone. Hovering the score shows the three parts.
-
-````md
-:::pyide{canvas compare pass=95}
-
-```python
-import turtle
-t = turtle.Turtle()
-```
-
-```python file="solution.py" role="solution"
-import turtle
-t = turtle.Turtle()
-for i in range(4):
-    t.forward(100)
-    t.left(90)
-```
-
-:::
-````
-
-:::pyide{canvas compare pass=95 height=520}
-
-```python
-import turtle
-t = turtle.Turtle()
-```
-
-```python file="solution.py" role="solution"
-import turtle
-t = turtle.Turtle()
-for i in range(4):
-    t.forward(100)
-    t.left(90)
-```
-
-:::
-
-The whole canvas is compared. `pass` (default `98`) is the match in percent that counts as solved. Instead of a solution, `::file{path="target.png" src="…" role="target"}` can give the picture.
-
-## Upgrading from the old syntax
-
-Older books marked tests with ```` ```python test ```` and loaded files with `src="…"` on the directive. Run `npx hyperbook migrate` in your book to convert these pages. It also pins each changed IDE's `id`, so readers keep the code they saved. Review the changes with `git diff` before you publish them.
-
 # QR Code
 
 # QR Code
@@ -10210,79 +9433,6 @@ You can use the QR code element for showing QR codes in your hyperbook.
 
 ::qr{value="WIFI:T:WPA;S:wlan-kabel;P:top-secret;;" size="S" label="Connect Me!"}
 
-# SQL IDE
-
-# SQL IDE
-
-The `sqlide` directive embeds an SQL editor and runner for SQLite databases directly in your book.
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `db` | URL or path to the SQLite database file | bundled demo database |
-| `height` | Height of the editor | `calc(100dvh - 80px)` |
-
-(See: https://github.com/martin-pabst/SQL-IDE).
-
-## Load files
-
-Use `::file` directives inside the `:::sqlide` block to add files from your project to the editor. A `.sql` file becomes another editor tab, a Markdown file a hint.
-
-:::sqlide
-
-```mysql Statements.sql
-
-SELECT * from fluss;
-
-```
-
-::file{path="setup.sql" src="/setup.sql"}
-
-:::
-
-````markdown
-:::sqlide
-
-```mysql Statements.sql
-
-SELECT * from fluss;
-
-```
-
-::file{path="setup.sql" src="/setup.sql"}
-
-:::
-````
-
-The `::file` directive takes two parameters:
-- `path`: The name under which the file shows up in the editor. If left out, the file name of `src` is used.
-- `src`: The source path to the file in your project (e.g., `data/setup.sql`).
-
-## Examples
-
-:::sqlide{height="500px"}
-
-```mysql Statements.sql
-
-SELECT * from fluss;
-
-```
-
-:::
-
-````markdown
-:::sqlide{height="500px"}
-
-```mysql Statements.sql
-
-SELECT * from fluss;
-
-```
-
-:::
-````
-
 # Scratchblock
 
 # Scratchblock
@@ -10308,6 +9458,27 @@ move (1) steps
 when green flag clicked
 move (1) steps
 :::
+
+## A block inside text
+
+With one colon, a single block sits inside a sentence or a table cell:
+
+```md
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+```
+
+| Scratch | Java |
+| --- | --- |
+| :scratchblock[move (10) steps] | `move(10);` |
+| :scratchblock[say [Hello!] for (2) seconds] | `say("Hello!", 2);` |
+
+The text between the brackets is read as scratchblocks code, not as Markdown, so
+brackets, underscores and stars stay as they are.
+
+## Languages
 
 You can add a specific language by providing a language parameter.
 
@@ -10602,9 +9773,9 @@ classes built in rejects them. With the filter, both come from the same file:
 ````md
 Download the project: ::archive[Project]{name="project-1"}
 
-:::onlineide
+:::codebude
 
-```java Main.java
+```java file="Main.java"
 {{{rfile "/archives/project-1/Main.java" "reg:^import "}}}
 ```
 
@@ -10762,7 +9933,7 @@ Parameters:
 # Struktog [Deprecated]
 
 :::alert{warn}
-Please use [Struktolab](./struktolab) instead. Struktog integration is no developed anymore.
+**Deprecated:** Struktog is no longer developed. Use [Struktolab](/elements/struktolab) instead.
 :::
 
 Struktog is a Nashi-Shneidermann-Diagram-Editor. It was originally
@@ -10805,6 +9976,70 @@ For more information on how to use Struktolab, see the [Struktolab documentation
 | `lang` | UI language: `de` or `en` | hyperbook language |
 | `colorMode` | Color mode: `color`, `greyscale`, or `bw` | `color` |
 | `src` | A structogram file (`.struktolab`, its tree as JSON) instead of a code block, e.g. `::struktolab{src="/loop.struktolab"}` | - |
+| `code` | The language the structogram is written in: `pseudocode`, `java`, `python` or `javascript`. A code block's language (` ```java `) sets it too. (`none` hides the code, the older way of saying `hideCode`.) | `pseudocode` |
+| `hideCode` | In edit mode, the diagram alone, without the code under it; the language stays. A flag (`{hideCode}`), or `true`/`false`. | off |
+
+## Java, Python and JavaScript
+
+Instead of pseudocode, write the algorithm in Java, Python or JavaScript and give the code block its language. The structogram is built from the code; nothing is translated between languages. Imports, the class, `main` and I/O setup are left out of the diagram. For Java, `IO.readln` and `IO.println` (Java 25) are input and output, as are `Scanner` and `System.out.println`.
+
+:::struktolab
+
+```java
+void main() {
+    int n = Integer.parseInt(IO.readln("n: "));
+    int f = 1;
+    for (int i = 2; i <= n; i++) {
+        f = f * i;
+    }
+    IO.println(f);
+}
+```
+
+:::
+
+````md
+:::struktolab
+```java
+void main() {
+    int n = Integer.parseInt(IO.readln("n: "));
+    int f = 1;
+    for (int i = 2; i <= n; i++) {
+        f = f * i;
+    }
+    IO.println(f);
+}
+```
+:::
+````
+
+In edit mode, students write their algorithm in the code box under the diagram and get the structogram as they type. Their code is saved in the browser with the structogram, comments and all.
+
+:::struktolab{mode="edit"}
+
+```python
+n = int(input("n: "))
+summe = 0
+for i in range(1, n + 1):
+    summe += i
+print(summe)
+```
+
+:::
+
+````md
+:::struktolab{mode="edit"}
+```python
+n = int(input("n: "))
+summe = 0
+for i in range(1, n + 1):
+    summe += i
+print(summe)
+```
+:::
+````
+
+An empty structogram for students to write in Java: `::struktolab{mode="edit" code="java"}`.
 
 ## View
 
@@ -10854,6 +10089,30 @@ if x > 0:
 else:
     output("not positiv")
 
+```
+:::
+````
+
+### Without the code
+
+`hideCode` shows the diagram alone in edit mode. The language stays: Java's function headers read like Java, and *Show code* in the editor's View brings the code back in that language.
+
+:::struktolab{mode="edit" hideCode}
+
+```java
+int twice(int x) {
+    return x * 2;
+}
+```
+
+:::
+
+````md
+:::struktolab{mode="edit" hideCode}
+```java
+int twice(int x) {
+    return x * 2;
+}
 ```
 :::
 ````
@@ -11166,395 +10425,6 @@ The `:::tiles` container has no attributes.
 
 :::
 
-# Typst
-
-# Typst
-
-The Typst browser compiler, renderer, JavaScript bundle, and standard fonts are included locally in the exported book. The CLI downloads and caches them the first time a build uses this element. Typst `@preview` packages and external resources referenced by your document still need a network connection.
-
-The Typst directive allows you to render [Typst](https://typst.app/) documents directly in your hyperbook. Typst is a modern markup-based typesetting system that is easy to learn and produces beautiful documents.
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `id` | Unique identifier for the Typst block | Auto-generated |
-| `mode` | Display mode: `preview` (view only) or `edit` (with editor) | `preview` |
-| `height` | Height of the preview container | `auto` |
-| `main` | The file that is compiled | `main.typ` |
-| `files` | What readers may do with files: `create`, `upload`, `rename`, `delete`, comma-separated, or `open` for all | `create,upload` |
-| `accept` | Extensions of files readers create or rename, comma-separated | `.typ` |
-
-## Important Notes
-
-- **Multiple Typst Blocks**: When multiple Typst blocks are present on the same page, they render sequentially (one at a time) to ensure file isolation. Each block maintains its own independent file system during rendering.
-- **File Isolation**: Files loaded in one Typst block (via `::file` or named code blocks) are completely isolated from other blocks on the same page. This means you can use the same filename (e.g., `other.typ`) in different blocks without conflicts.
-- **Project Download**: When downloading a Typst project as ZIP, all referenced assets are automatically included:
-  - Source files defined with named code blocks (e.g., `main.typ`, `helper.typ`)
-  - Files added with `::file` (fonts excepted)
-  - Files readers created or uploaded
-
-  Images that the document only references by URL are not part of the ZIP; add them with `::file` to include them.
-
-
-## Usage
-
-To use the Typst directive, wrap your Typst code in a `:::typst` block with a code block using the `typ` or `typst` language.
-
-### Preview Mode
-
-In preview mode, only the rendered output is shown with a download button for exporting to PDF.
-
-````md
-:::typst{mode="preview"}
-
-```typ
-= Hello World!
-
-This is a simple Typst document.
-
-- First item
-- Second item
-- Third item
-```
-
-:::
-````
-
-:::typst{mode="preview"}
-
-```typ
-= Hello World!
-
-This is a simple Typst document.
-
-- First item
-- Second item
-- Third item
-```
-
-:::
-
-### Edit Mode
-
-In edit mode, an editor is shown alongside the preview, allowing users to modify the Typst code and see live updates.
-
-````md
-:::typst{mode="edit"}
-
-```typ
-= Interactive Document
-
-You can edit this text and see the changes live!
-
-$ sum_(i=1)^n i = (n(n+1))/2 $
-```
-
-:::
-````
-
-:::typst{mode="edit"}
-
-```typ
-= Interactive Document
-
-You can edit this text and see the changes live!
-
-$ sum_(i=1)^n i = (n(n+1))/2 $
-```
-
-:::
-
-### Loading from External Files
-
-You can load files of your book with `::file` lines inside the `:::typst` block. Assets like images are automatically fetched from the server or from remote addresses.
-
-#### Loading Source Files
-
-Use `::file{path="…" src="…"}` to load Typst source files that can be included in your main document:
-
-````md
-:::typst{mode="preview"}
-
-::file{path="other.typ" src="typst-doc.typ"}
-
-```typ
-= Main Document
-
-#include "/other.typ"
-```
-:::
-````
-
-:::typst{id="ddcf9e8cb2be54d6b0f305d6f7a4608fd272aea84c5f0d92dbeda377b24e88bc" mode="preview"}
-
-::file{path="other.typ" src="typst-doc.typ"}
-
-```typ
-= Main Document
-
-#include "/other.typ"
-```
-:::
-
-#### Loading Images
-
-Images referenced in your Typst code are automatically loaded from the server or from remote URLs:
-
-````md
-:::typst{mode="preview"}
-
-```typ
-= Document with Image
-
-#figure(
-  image("my-image.jpg", width: 80%),
-  caption: "My image"
-)
-```
-:::
-````
-
-#### File Search Locations
-
-Files referenced in the `src` attribute of `::file` and images referenced in `image()` calls are resolved as follows:
-
-- **Absolute paths** (starting with `/`): The `basePath` is prepended to the path
-- **Relative paths**: Resolved relative to the current page's directory (`pagePath`)
-
-### Loading Fonts
-
-Use `::file` with the `font` flag to load custom fonts for your Typst documents. Only `.otf` (OpenType) and `.ttf` (TrueType) fonts are supported.
-
-````md
-:::typst{mode="preview"}
-
-::file{src="/fonts/FiraSans-Regular.otf" font}
-
-```typ
-#set text(font: "Fira Sans")
-
-= Custom Font Example
-
-This text uses the Fira Sans font.
-```
-:::
-````
-
-#### Emoji Support
-
-For emoji support in Typst, you need to load the NotoColorEmoji font:
-
-````md
-:::typst{mode="preview"}
-
-::file{src="/fonts/NotoColorEmoji.ttf" font}
-
-```typ
-= Emoji Example
-
-Hello World! 🎉🚀✨
-```
-:::
-````
-
-#### Reusing Fonts with Snippets
-
-For reusing fonts across many Typst instances, it is recommended to create a snippet. Create a file `fonts.md.hbs` in the `snippets` folder:
-
-```hbs
-::file{src="/fonts/NotoColorEmoji.ttf" font}
-::file{src="/fonts/FiraSans-Regular.otf" font}
-```
-
-Then use the snippet in your Typst blocks:
-
-````md
-:::typst
-
-::file{src="/fonts/NotoColorEmoji.ttf" font}
-::file{src="/fonts/FiraSans-Regular.otf" font}
-
-
-```typ
-#set text(font: "Fira Sans")
-
-= Document with Custom Fonts
-
-This text uses Fira Sans and supports emojis! 🎉
-```
-
-:::
-````
-
-#### Multiple Source Files
-
-You can define multiple source files by using named code blocks:
-
-````md
-:::typst{mode="preview"}
-
-```typ
-= Main Document
-
-#include "/helper.typ"
-```
-
-```typ file="helper.typ"
-= Helper Content
-
-This content is in a separate file.
-```
-:::
-````
-
-## Examples
-
-### Mathematical Formulas
-
-````md
-:::typst{mode="preview" height="300px"}
-
-```typ
-= Mathematical Formulas
-
-Typst supports beautiful mathematical typesetting:
-
-$ integral_0^infinity e^(-x^2) dif x = sqrt(pi)/2 $
-
-The quadratic formula:
-
-$ x = (-b plus.minus sqrt(b^2 - 4a c)) / (2a) $
-```
-:::
-````
-
-:::typst{mode="preview" height="300px"}
-
-```typ
-= Mathematical Formulas
-
-Typst supports beautiful mathematical typesetting:
-
-$ integral_0^infinity e^(-x^2) dif x = sqrt(pi)/2 $
-
-The quadratic formula:
-
-$ x = (-b plus.minus sqrt(b^2 - 4a c)) / (2a) $
-```
-:::
-
-### Tables
-
-````md
-:::typst{mode="preview" height="250px"}
-```typ
-= Data Table
-
-#table(
-  columns: (auto, auto, auto),
-  [*Name*], [*Age*], [*City*],
-  [Alice], [25], [Berlin],
-  [Bob], [30], [Munich],
-  [Carol], [28], [Hamburg],
-)
-```
-:::
-````
-
-:::typst{mode="preview" height="250px"}
-```typ
-= Data Table
-
-#table(
-  columns: (auto, auto, auto),
-  [*Name*], [*Age*], [*City*],
-  [Alice], [25], [Berlin],
-  [Bob], [30], [Munich],
-  [Carol], [28], [Hamburg],
-)
-```
-:::
-
-### Complex Example with Multiple Files
-
-This example demonstrates loading source files with multiple named Typst files:
-
-````md
-:::typst{mode="preview" height="250px"}
-
-```typ
-= Code Example
-
-Here is some inline `code` and a code block:
-
-#raw(block: true, lang: "python",
-"def hello():
-    print('Hello, World!')")
-
-#figure(
-  image("/test.jpg", width: 80%),
-  caption: "A complex figure with an image."
-)
-
-#include "/other.typ"
-```
-
-```typ file="other.typ"
-= Additional Content
-
-#figure(
-  image("/test.jpg", width: 80%),
-  caption: "Another view of the image."
-)
-```
-:::
-````
-
-:::typst{id="41090e9fba09270ee375e582062d9d143600dc175c9b67c995036efe2db85924" mode="preview" height="250px"}
-
-```typ file="main.typ"
-= Code Example
-
-Here is some inline `code` and a code block:
-
-#raw(block: true, lang: "python",
-"def hello():
-    print('Hello, World!')")
-
-#figure(
-  image("/test.jpg", width: 80%),
-  caption: "A complex figure with an image."
-)
-
-#include "/other.typ"
-
-```
-
-```typ file="other.typ"
-= Another Code Block
-
-#figure(
-  image("/test.jpg", width: 80%),
-  caption: "A complex figure with an image."
-)
-```
-:::
-
-## Files readers may change
-
-With `files`, readers get buttons for their own files: **+** creates a file, **⤒** uploads one, and each tab gets **✎** to rename and **×** to delete it. `rename` and `delete` allow it for the files of the page too; the main file and `readonly`, `hidden` and test files always stay as written. Files readers created or uploaded they can always rename and delete. Clicking the tab of a binary file shows a preview: images, audio and video, PDFs, fonts (TTF, OTF, WOFF) and 3D models (STL, OBJ), which you can turn and zoom.
-
-````md
-:::typst{files="create,upload,rename,delete"}
-...
-:::
-````
-
-## Upgrading from the old syntax
-
-Older books loaded files with `@source`, `@file` and `@font` lines and named code blocks by their bare meta (```` ```typ other.typ ````). Run `npx hyperbook migrate` in your book to convert these pages and the snippets they use; it also keeps the documents readers saved.
-
 # Video
 
 # Video
@@ -11588,186 +10458,6 @@ The `<video>` tag is supported by all modern browsers, see [Browser compatibilit
 
 ::video{src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" poster="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg" title="For Bigger Escape" author="By Google"}
 
-# Web IDE
-
-# Web IDE
-
-The Web IDE runs a small website of HTML, CSS and JavaScript files in a sandboxed frame. The page updates while you type. It is useful for teaching and learning, as well as for trying out code snippets.
-
-## Usage
-
-Write the page as an `html` code block inside a `:::webide` block. It is the website's `index.html`. Further files get a name with `file="…"` and show up as tabs; `index.html` links them as it would on any web server.
-
-````md
-:::webide
-
-```html
-<!DOCTYPE html>
-<html>
-  <head>
-    <title>My page</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <h1 class="title">My Heading</h1>
-    <script src="script.js"></script>
-  </body>
-</html>
-```
-
-```css file="style.css"
-.title {
-  color: palevioletred;
-}
-```
-
-```js file="script.js"
-document.querySelector(".title").textContent += "!";
-```
-
-:::
-````
-
-:::webide
-
-```html
-<!DOCTYPE html>
-<html>
-  <head>
-    <title>My page</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <h1 class="title">My Heading</h1>
-    <script src="script.js"></script>
-  </body>
-</html>
-```
-
-```css file="style.css"
-.title {
-  color: palevioletred;
-}
-```
-
-```js file="script.js"
-document.querySelector(".title").textContent += "!";
-```
-
-:::
-
-The frame's title bar shows the page's `<title>`.
-
-## Attributes
-
-| Attribute | Description | Default |
-|---|---|---|
-| `height` | Height of the Web IDE | `calc(100dvh - 80px)` |
-| `main` | The page shown in the frame | `index.html` |
-| `id` | Where the reader's code is saved | derived from the content |
-| `files` | What readers may do with files: `create`, `upload`, `rename`, `delete`, comma-separated, or `open` for all | none |
-| `accept` | Extensions of files readers create or rename, comma-separated | `.html,.css,.js` |
-
-## Files
-
-Mark a file `readonly` to show it without letting readers change it, or `hidden` to keep it out of the editor while the page still loads it. `::file{path="…" src="…"}` adds a file from your book, for example an image the page shows or a library it loads:
-
-````md
-:::webide
-
-```html
-<img src="logo.png" alt="Logo" />
-<script src="confetti.js"></script>
-```
-
-::file{path="logo.png" src="/logo.png"}
-::file{path="confetti.js" src="/js/confetti.js" hidden}
-
-:::
-````
-
-Libraries from a CDN work too: link them by their full URL.
-
-## Files readers may change
-
-With `files`, readers get buttons for their own files: **+** creates a file, **⤒** uploads one, and each tab gets **✎** to rename and **×** to delete it. `rename` and `delete` allow it for the files of the page too; the main file and `readonly`, `hidden` and test files always stay as written. Files readers created or uploaded they can always rename and delete. Clicking the tab of a binary file shows a preview: images, audio and video, PDFs, fonts (TTF, OTF, WOFF) and 3D models (STL, OBJ), which you can turn and zoom.
-
-````md
-:::webide{files="create,upload,rename,delete"}
-...
-:::
-````
-
-## Compare with a solution
-
-Like on [CSSBattle](https://cssbattle.dev/), readers can try to build a given page as exactly as possible. Add `compare` and a page with `role="solution"`: the solution and the reader's page are rendered at the same size, and the page is scored as the reader types. The picture to draw lies over the reader's own output, at the same size and place, and covers it at first. A line divides them: the reader's drawing on the left ("Yours"), the target on the right ("Target"). After the first change the line moves to the middle; readers drag it by its handle, or with the slider below. The panel below shows the match and the target's colours (click one to copy its hex value). **Overlay** shows the target half see-through over the whole drawing, **Differences** marks what did not match, and holding **Target** shows all of the target. Once solved, the picture is outlined in green.
-
-The score has three parts. **Colour** (half of it) compares every pixel, the background too, with partial credit for colours that are close. **Outline** (30 %) checks that the edges of shapes are where the target has them. **Area** (20 %) checks that the drawn areas cover each other, whatever their colour. Outline and area look only at the drawing, so an empty canvas gets nothing for them and scores at most half. Anything one pixel off still matches fully. A task is solved when the score and each of its parts reach `pass`, so a shape in the wrong colour does not pass on its outline alone. Hovering the score shows the three parts.
-
-````md
-:::webide{compare pass=95}
-
-```html
-<!DOCTYPE html>
-<html>
-  <head><link rel="stylesheet" href="style.css" /></head>
-  <body><div class="box"></div></body>
-</html>
-```
-
-```css file="style.css"
-body { margin: 0; background: #5d3a3a; }
-.box { width: 150px; height: 150px; background: #b5e0ba; }
-```
-
-```html file="solution.html" role="solution"
-<!DOCTYPE html>
-<html>
-  <head><link rel="stylesheet" href="style.css" /></head>
-  <body style="margin: 0; background: #5d3a3a">
-    <div style="width: 200px; height: 200px; margin: 50px 100px; background: #b5e0ba; border-radius: 50%"></div>
-  </body>
-</html>
-```
-
-:::
-````
-
-:::webide{compare pass=95 height=480}
-
-```html
-<!DOCTYPE html>
-<html>
-  <head><link rel="stylesheet" href="style.css" /></head>
-  <body><div class="box"></div></body>
-</html>
-```
-
-```css file="style.css"
-body { margin: 0; background: #5d3a3a; }
-.box { width: 150px; height: 150px; background: #b5e0ba; }
-```
-
-```html file="solution.html" role="solution"
-<!DOCTYPE html>
-<html>
-  <head><link rel="stylesheet" href="style.css" /></head>
-  <body style="margin: 0; background: #5d3a3a">
-    <div style="width: 200px; height: 200px; margin: 50px 100px; background: #b5e0ba; border-radius: 50%"></div>
-  </body>
-</html>
-```
-
-:::
-
-The solution page is shown with the reader's other files, so it can link the same `style.css`. A page has no size of its own, so both pages are rendered at the same size: 400×300 pixels, or what `compare="600x400"` gives. The reader's page is shown in a frame of that size, and only what fits in it counts. `pass` (default `98`) is the match in percent that counts as solved. Scripts run before the picture is taken.
-
-A page is drawn for comparing through an SVG image, which cannot load anything itself: stylesheets, images and canvases are put in, but CSS background images (`url(…)`) and fonts from other servers are left out. This happens to the solution as well, so the comparison stays fair, but use colours, shapes and the browser's fonts for such tasks. The solution is part of the page, so readers who look into the page's source can find it.
-
-## Upgrading from the old syntax
-
-The Web IDE used to take one unnamed `html`, `css` and `js` block each and put them into a fixed template, which an `html template` block could replace. Run `npx hyperbook migrate` in your book to turn such pages into an `index.html` with linked `style.css` and `script.js`.
-
 # YouTube
 
 # YouTube
@@ -11799,10 +10489,6 @@ a static hosting service. Choose [GitHub Pages](/hosting/ghpages),
 [GitLab Pages](/hosting/glpages), [Vercel](/hosting/vercel), or
 [your own server](/hosting/custom).
 
-PyIDE uses Pyodide's CDN by default to keep the exported book small. Readers
-need access to that CDN. Set `elements.pyide.cdn` to `false` to host the full
-runtime yourself; see [PyIDE](/elements/pyide).
-
 See [Caching](/hosting/caching) for faster CI builds and cache headers that let
 readers reuse large runtime files while receiving updated pages.
 
@@ -11815,10 +10501,6 @@ a static hosting service. Choose [GitHub Pages](/hosting/ghpages),
 [GitLab Pages](/hosting/glpages), [Vercel](/hosting/vercel), or
 [your own server](/hosting/custom).
 
-PyIDE uses Pyodide's CDN by default to keep the exported book small. Readers
-need access to that CDN. Set `elements.pyide.cdn` to `false` to host the full
-runtime yourself; see [PyIDE](/elements/pyide).
-
 See [Caching](/hosting/caching) for faster CI builds and cache headers that let
 readers reuse large runtime files while receiving updated pages.
 
@@ -11828,6 +10510,9 @@ readers reuse large runtime files while receiving updated pages.
 
 Hyperbook's build cache stores downloaded runtimes on the machine running the
 CLI. HTTP caches store the files readers request from your host or a CDN.
+The development server also keeps its file listings (`vdirectory.*.json`,
+`vfiles.json`) in the project directory, so a restart picks up where the last
+session left off; it deletes them whenever a file changes.
 
 ## Cache runtime downloads between builds
 
@@ -11870,11 +10555,33 @@ On GitLab, cache `.cache/hyperbook-assets` and set the same
 `HYPERBOOK_ASSET_CACHE` variable in your Pages job. Do not publish this directory;
 publish only `.hyperbook/out`.
 
-CDN-enabled elements need no local runtime download. PyIDE uses a CDN by
-default. For an offline book, set `elements.pyide.cdn` to `false`, run
+CDN-enabled elements need no local runtime download. For an offline book, run
 `npx hyperbook assets fetch` while online, and then build with
 `npx hyperbook build --offline`. The `--offline` flag controls the build's
 downloads; it does not make a book with CDN URLs usable offline.
+
+## Serve the runtimes from your own host
+
+A host that serves many books — Hyperbook Cloud, or a server of your own —
+can serve the element runtimes itself, one copy for all books, instead of
+copying them into every build or sending readers to the public CDNs. Set
+`HYPERBOOK_SHARED_ASSETS_BASE` to a root-relative address (it starts with
+`/` and ends with `/`) under which the `directive-<element>/` directories of
+a local build are reachable, like in `__hyperbook_assets/`:
+
+```bash
+HYPERBOOK_SHARED_ASSETS_BASE=/assets/1.2.0/ hyperbook build
+```
+
+Elements whose `cdn` is not set or set to `true` load their runtimes from
+there; `false` and custom URLs keep their meaning. To serve only some
+elements yourself, list the others in `HYPERBOOK_CDN_ELEMENTS` (comma-
+separated): they keep their public CDN, also when the built-in default would
+keep their runtime local. Put the Hyperbook version in the address and serve
+the files with `Cache-Control: public, max-age=31536000, immutable`, so
+readers fetch a runtime once and reuse it for every book. Hyperbook Cloud
+does this automatically, at `/_hyperbook/assets/<version>/`; its admin
+chooses per element under Settings → Element runtimes.
 
 ## Cache files for readers
 
@@ -11900,9 +10607,7 @@ on your hosting service or web server; adding them to `hyperbook.json` does not
 configure HTTP caching.
 
 Openpatch's versioned runtime releases on `cdn.openpatch.org` already send
-`Cache-Control: public, max-age=31536000, immutable`. Pyodide's versioned
-jsDelivr distribution is also cached by browsers; see the
-[Pyodide deployment documentation](https://pyodide.org/en/stable/usage/downloading-and-deploying.html).
+`Cache-Control: public, max-age=31536000, immutable`.
 Your book's hosting settings do not change headers sent by these CDNs.
 
 # Custom
@@ -11954,7 +10659,17 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
+      - name: Cache Hyperbook runtimes
+        uses: actions/cache@v4
+        with:
+          path: .cache/hyperbook-assets
+          key: ${{ runner.os }}-hyperbook-assets-${{ hashFiles('package-lock.json', 'pnpm-lock.yaml', 'hyperbook.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-hyperbook-assets-
+
       - name: Build
+        env:
+          HYPERBOOK_ASSET_CACHE: .cache/hyperbook-assets
         run: |
           npx hyperbook build
 
@@ -12356,6 +11071,244 @@ styles:
 
 <div class="custom">I am styled!</div>
 
+# Dock
+
+# Dock
+
+A page often has one working element — an IDE, a drawing, a text field — and many tasks around it with pictures and diagrams. Scrolling between the two loses the element from view.
+
+Add `dock` to an element and readers get a **Dock** tab under it. The element moves into the dock at the right edge of the screen (on phones: at the bottom) and stays there while they scroll through the tasks. The text makes room for the dock.
+
+- Several docked elements share the dock as tabs.
+- The rail on the dock's edge slides it in and out; dragging the rail resizes it.
+- Where the element was, a line shows it in the dock when clicked; ↩ brings it back.
+- The element keeps its state: it is never re-created, only moved on screen.
+
+## Usage
+
+```md
+:::codebude{type="python" dock}
+:::
+
+::textinput{dock="My notes"}
+```
+
+| Value | Effect |
+| --- | --- |
+| no `dock` | The element can't be docked (default). |
+| `dock` | It can; the tab is named after the element's kind (Python, Notes, …). |
+| `dock="Label"` | It can, and the tab shows `Label`. |
+| `dock=false` | It can't. |
+
+`dock` works on `codebude`, `excalidraw`, `textinput`, `struktolab`, `blockflow-editor` and `jmp`.
+
+## Example: a worksheet
+
+Try **Dock** on several of the elements below, then scroll through the tasks.
+
+:::codebude{type="python" dock height=400}
+
+```python
+numbers = [3, 1, 4, 1, 5, 9, 2, 6]
+print(numbers)
+```
+
+:::
+
+::textinput{dock placeholder="Notes for the tasks …"}
+
+### Task 1: Sum
+
+Write a program that adds up all numbers in the list `numbers`. Use a loop, not the built-in `sum`. Note your idea in the text field first.
+
+![](/clouds.jpg)
+
+### Task 2: Draw the flow
+
+Sketch the flow of your program from task 1 as a diagram.
+
+::excalidraw{dock="Flow" edit=true aspectRatio="4/3"}
+
+### Task 3: Maximum
+
+Find the largest number without using `max`. Which value do you start with?
+
+| Pass | Element | Largest so far |
+| --- | --- | --- |
+| 1 | 3 | 3 |
+| 2 | 1 | 3 |
+| 3 | 4 | 4 |
+| 4 | 1 | 4 |
+| 5 | 5 | 5 |
+
+### Task 4: The same in Java
+
+:::codebude{type="java" dock height=400}
+
+```java file="Main.java"
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello");
+  }
+}
+```
+
+:::
+
+Print every even number from 1 to 100.
+
+### Task 5: Query the rivers
+
+:::codebude{type="sql" dock}
+
+```sql file="queries.sql"
+SELECT * FROM fluss;
+```
+
+::file{path="setup.sql" src="/setup.sql"}
+
+:::
+
+Which river is the longest? Write a query that answers it with one row.
+
+### Task 6: A sketch
+
+:::codebude{type="p5" dock mode="editor" height=400}
+
+```js
+function setup() {
+  createCanvas(200, 200);
+}
+
+function draw() {
+  background(220);
+  circle(mouseX, mouseY, 20);
+}
+```
+
+:::
+
+Change the sketch so the circle leaves a trail.
+
+### Task 7: A web page
+
+:::codebude{type="web" dock height=400}
+
+```html
+<!DOCTYPE html>
+<html>
+  <body>
+    <h1>My numbers</h1>
+  </body>
+</html>
+```
+
+:::
+
+Show the list of numbers from task 1 as an HTML list.
+
+### Task 8: A structogram
+
+Draw the loop from task 1 as a structogram.
+
+:::struktolab{mode="edit" dock}
+
+```
+sum = 0
+repeat for i = 0 to 7:
+    sum = sum + numbers[i]
+output(sum)
+```
+
+:::
+
+### Task 9: Memory
+
+Draw what is in memory after `int[] a = {1, 2}; int[] b = a;`.
+
+::jmp{src="../elements/memory.jmp" dock}
+
+### Task 10: Blocks
+
+Make the cat walk to the right edge and say "Done".
+
+::::blockflow-editor{title="Blocks" src="../elements/platformer.sb3" dock}
+
+:::step{title="Walk"}
+Use a loop to move the cat.
+:::
+
+::::
+
+### Bonus
+
+Write a function `median(list)` that returns the median. Test it with lists of even and odd length.
+
+![](/clouds.jpg)
+
+# Lint
+
+# Lint
+
+`hyperbook lint` finds problems in your pages without building the book. It runs every page through the same pipeline a build uses, but writes nothing.
+
+```sh
+hyperbook lint                  # every page of the book or library
+hyperbook lint book/intro.md    # only these pages or folders
+hyperbook lint --json           # machine-readable, for scripts and AI agents
+```
+
+It reports:
+
+| Rule | What it means |
+| --- | --- |
+| `unknown-directive` | An element name Hyperbook does not know, like `:::alret`. Its content is dropped from the page. Lint suggests the closest name. |
+| `unclosed-directive` | A `:::` block without its closing `:::`. Everything after it ends up inside the block. |
+| `malformed-directive` | A line that was meant to be an element but could not be read, e.g. `:: youtube` with a space, or an unclosed quote in `{…}`. It shows up as plain text. |
+| `stray-directive-fence` | A `:::` that closes nothing. It shows up as plain text. |
+| `unknown-attribute` | An attribute the element does not read, like `titel=` on `:::collapsible`. It has no effect. Lint suggests the closest one. |
+| `invalid-attribute-value` | A value the element does not know, like `mode="edit"` on `:::codebude` (it takes `preview` or `editor`). |
+| `missing-file` | A file an element points at (`src`, `poster`, …) that is neither in `public/` nor next to the page. |
+| `broken-link` | A link or image pointing at a page or file that does not exist. |
+| `duplicate-permaid` | Two pages with the same `permaid`. |
+| `unknown-config-key` | An option in `hyperbook.json` that Hyperbook does not know. |
+| `not-a-page` | A path given to lint is not a page of the book. |
+
+The elements also report their own problems, such as a `src` attribute that is missing or an element written with the wrong number of colons (`wrong-directive-form`). These are the same messages `hyperbook build` prints, and every one of them has a rule.
+
+Lint exits with code 1 if it finds an error or a warning. With `--strict`, infos fail too.
+
+## For AI agents
+
+Add something like this to the `AGENTS.md` or `CLAUDE.md` of your book, so an agent checks its own work:
+
+```md
+After editing pages, run `npx hyperbook lint --json <changed files>` and fix
+every finding before you finish. Each finding has a file, line, rule and message.
+```
+
+The JSON looks like this:
+
+```json
+{
+  "ok": false,
+  "pages": 1,
+  "errors": 0,
+  "warnings": 1,
+  "infos": 0,
+  "findings": [
+    {
+      "file": "book/index.md",
+      "line": 5,
+      "column": 1,
+      "severity": "warning",
+      "rule": "unknown-directive",
+      "message": "Unknown directive \":::alret\". It is shown as plain text and its content is dropped. Did you mean \":::alert\"?"
+    }
+  ]
+}
+```
+
 # Single Use Templates
 
 # Single Use Templates
@@ -12435,7 +11388,7 @@ Example: :t[Test]
 
 Double colons are block elements.
 
-Example: ::p5{src="sketch.js"}
+Example: ::pdf{src="lesson.pdf"}
 
 Triple colons are special elements that can contain other elements inside them.
 

@@ -73,21 +73,21 @@ it("shares verified runtimes with the CLI's asset cache", async () => {
 
   // An installed extension: integration files only, plus the CLI manifest.
   const extension = path.join(root, "extension");
-  const core = path.join(extension, "assets", "hyperbook", "directive-pyide");
+  const core = path.join(extension, "assets", "hyperbook", "directive-pdf");
   mkdirSync(core, { recursive: true });
   writeFileSync(path.join(core, "client.js"), "client");
 
   // The runtime bundle a CLI release publishes.
   const content = path.join(root, "content");
-  const runtime = path.join(content, "directive-pyide", "pyodide");
+  const runtime = path.join(content, "directive-pdf");
   mkdirSync(runtime, { recursive: true });
-  writeFileSync(path.join(runtime, "pyodide.js"), "pyodide");
-  writeFileSync(path.join(runtime, "pyodide-lock.json"), "{}");
+  writeFileSync(path.join(runtime, "pdf.min.mjs"), "runtime");
+  writeFileSync(path.join(runtime, "pdf.worker.min.mjs"), "{}");
   const files = {
-    "directive-pyide/pyodide/pyodide-lock.json": 2,
-    "directive-pyide/pyodide/pyodide.js": 7,
+    "directive-pdf/pdf.worker.min.mjs": 2,
+    "directive-pdf/pdf.min.mjs": 7,
   };
-  const archive = path.join(root, "pyide.tar.gz");
+  const archive = path.join(root, "pdf.tar.gz");
   await create(
     { file: archive, cwd: content, gzip: true, portable: true, noMtime: true },
     Object.keys(files),
@@ -96,8 +96,8 @@ it("shares verified runtimes with the CLI's asset cache", async () => {
     format: 1,
     version: "1.0.0",
     bundles: {
-      pyide: {
-        url: "https://example.invalid/pyide.tar.gz",
+      pdf: {
+        url: "https://example.invalid/pdf.tar.gz",
         sha256: createHash("sha256")
           .update(readFileSync(archive))
           .digest("hex"),
@@ -116,31 +116,31 @@ it("shares verified runtimes with the CLI's asset cache", async () => {
   const RuntimeAssets = loadRuntimeAssets(messages);
   const runtimes = new RuntimeAssets(extension);
   expect(runtimes.cacheDir).toBe(cacheDir);
-  expect(await runtimes.locate("pyide")).toEqual({ kind: "missing" });
-  expect(await runtimes.locate("typst")).toEqual({ kind: "missing" });
+  expect(await runtimes.locate("pdf")).toEqual({ kind: "missing" });
+  expect(await runtimes.locate("excalidraw")).toEqual({ kind: "missing" });
 
   // Serve the download from the verified archive instead of the network.
   const fetch = vi.fn(async () => new Response(readFileSync(archive)));
   vi.stubGlobal("fetch", fetch);
   let changed = 0;
   runtimes.onDidChange(() => changed++);
-  expect(await runtimes.download(["pyide"])).toBe(true);
+  expect(await runtimes.download(["pdf"])).toBe(true);
   vi.unstubAllGlobals();
   expect(fetch).toHaveBeenCalledWith(
-    manifest.bundles.pyide.url,
+    manifest.bundles.pdf.url,
     expect.anything(),
   );
   expect(changed).toBe(1);
 
-  const location = await runtimes.locate("pyide");
+  const location = await runtimes.locate("pdf");
   expect(location.kind).toBe("cached");
   expect(location.directory.startsWith(cacheDir)).toBe(true);
   expect(
     readFileSync(
-      path.join(location.directory, "pyodide", "pyodide.js"),
+      path.join(location.directory, "pdf.min.mjs"),
       "utf8",
     ),
-  ).toBe("pyodide");
+  ).toBe("runtime");
 
   // The CLI finds the same bundle offline, so neither downloads it twice.
   const cli = new hyperbookFs.AssetManager({
@@ -150,19 +150,19 @@ it("shares verified runtimes with the CLI's asset cache", async () => {
     manifestPath: path.join(extension, "out", "asset-manifest.json"),
     bundlesPath: path.join(root, "cli-bundles"),
   });
-  expect(await cli.ensure("pyide")).toBe(location.directory);
+  expect(await cli.ensure("pdf")).toBe(location.directory);
 
   // A runtime the extension ships counts as bundled.
   const bundled = path.join(
     extension,
     "assets",
     "hyperbook",
-    "directive-typst",
+    "directive-excalidraw",
   );
-  mkdirSync(path.join(bundled, "fonts"), { recursive: true });
-  for (const file of types.elementRuntimeFiles.typst)
+  mkdirSync(bundled, { recursive: true });
+  for (const file of types.elementRuntimeFiles.excalidraw)
     writeFileSync(path.join(bundled, file), "");
-  expect(await runtimes.locate("typst")).toEqual({ kind: "bundled" });
+  expect(await runtimes.locate("excalidraw")).toEqual({ kind: "bundled" });
 });
 
 it("reports runtimes it cannot download", async () => {

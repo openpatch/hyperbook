@@ -3,21 +3,16 @@ type ElementConfig = {
 };
 
 export type ElementAssetConfig = ElementConfig & {
-  /** Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements. */
+  /** Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to local assets unless the host supplies a runtime. */
   cdn?: boolean | string;
 };
 
 /** Small integration files retained locally when an element uses a CDN. */
 export const elementCoreFiles = {
   blockflow: [] as string[],
-  onlineide: ["style.css"],
   codebude: ["client.js", "legacy.js", "style.css"],
-  sqlide: ["client.js", "style.css"],
   excalidraw: ["client.js", "style.css"],
-  openscad: ["client.js", "worker.js", "style.css"],
   geogebra: ["client.js", "geogebra-web-component.js", "style.css"],
-  pyide: ["client.js", "python-friendly-error-messages.js", "style.css"],
-  typst: ["client.js", "style.css"],
   pdf: ["client.js", "style.css"],
   // MathLive and the Compute Engine, for the math fields of a multievent;
   // multievent.js is the integration and stays in directive-multievent.
@@ -29,22 +24,9 @@ export type DownloadableElement = keyof typeof elementCoreFiles;
 /** Files whose presence shows that an element's full runtime is available locally. */
 export const elementRuntimeFiles: Record<DownloadableElement, string[]> = {
   blockflow: ["player.html"],
-  onlineide: ["include/online-ide-embedded.js"],
   codebude: ["include/codebude-ide.js", "include/jaja/compiler.wasm"],
-  sqlide: ["include/sql-ide-embedded.js"],
   excalidraw: ["hyperbook-excalidraw.umd.js"],
   geogebra: ["GeoGebra/deployggb.js"],
-  pyide: ["pyodide/pyodide.js", "pyodide/pyodide-lock.json"],
-  typst: [
-    "typst-bundle.js",
-    "typst-compiler.wasm",
-    "fonts/LibertinusSerif-Regular.otf",
-  ],
-  openscad: [
-    "openscad.wasm",
-    "libraries/BOSL2.zip",
-    "fonts/Roboto-Regular.ttf",
-  ],
   pdf: ["pdf.min.mjs", "pdf.worker.min.mjs"],
   mathfield: ["mathlive.min.mjs", "compute-engine/compute-engine.js"],
 };
@@ -166,9 +148,7 @@ export function elementCdn(
   if (!Object.prototype.hasOwnProperty.call(elementCoreFiles, element))
     return false;
   const value = config.elements?.[element as DownloadableElement]?.cdn;
-  // Unset follows the host's choice — shared base or public CDN — and only
-  // without a host falls back to the built-in default: PyIDE on a CDN.
-  if (value === undefined) return hosted ? true : element === "pyide";
+  if (value === undefined) return !!hosted;
   if (value === false) return false;
   if (value === true) return true;
   if (typeof value === "string") {
@@ -546,9 +526,6 @@ export type HyperbookJson = {
     };
     blockflow?: ElementAssetConfig;
     geogebra?: ElementAssetConfig;
-    openscad?: ElementAssetConfig;
-    pyide?: ElementAssetConfig;
-    typst?: ElementAssetConfig;
     pdf?: ElementAssetConfig;
     /** The math fields of a multievent: MathLive and the Compute Engine. */
     mathfield?: ElementAssetConfig;
@@ -557,10 +534,6 @@ export type HyperbookJson = {
       center?: boolean;
       aspectRatio?: string;
       edit?: boolean;
-    };
-    onlineide?: ElementAssetConfig & {
-      height?: string | number;
-      outputWidth?: string;
     };
     codebude?: ElementAssetConfig & {
       height?: string | number;
@@ -572,10 +545,6 @@ export type HyperbookJson = {
     kirimoto?: ElementConfig & {
       height?: string;
       settings?: string;
-    };
-    sqlide?: ElementAssetConfig & {
-      db?: string;
-      height?: string | number;
     };
     emoji?: ElementConfig & {
       /**

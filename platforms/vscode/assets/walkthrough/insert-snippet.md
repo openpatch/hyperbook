@@ -14,7 +14,7 @@ Hyperbook provides many interactive elements through snippets. These make your b
 - **:youtube** - Embed YouTube videos
 - **:collapsible** - Add expandable sections
 - **:tabs** - Create tabbed content
-- **:onlineide** - Add interactive code editors
+- **:codebude** - Add interactive code editors
 
 Try adding an alert to your index.md file:
 ```

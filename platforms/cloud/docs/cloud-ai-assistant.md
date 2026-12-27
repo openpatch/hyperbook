@@ -245,8 +245,8 @@ the assistant write _hyperbook_, not generic Markdown:
 - the page conventions: `book/`, `glossary/`, `public/`, frontmatter
   (`title`, `description`), links and routes (a link to `book/foo/bar.md`
   addresses `/foo/bar`; index pages are their folder), glossary terms;
-- the directive vocabulary: `pyide`, `quiz`, `code`, `term`, `video`,
-  `bitflow`, `learningmap`, `struktolab`, `jmp`, `sqlide`, `excalidraw`,
+- the directive vocabulary: `codebude`, `quiz`, `code`, `term`, `video`,
+  `bitflow`, `learningmap`, `struktolab`, `jmp`, `excalidraw`,
   `…`, with the attributes that reference book files (`src`, `db`, `poster`,
   …), and the rule that files named there must exist (the editor shows what
   they are);

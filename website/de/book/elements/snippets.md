@@ -215,9 +215,9 @@ Quelle:
 ````md
 Projekt herunterladen: ::archive[Projekt]{name="project-1"}
 
-:::onlineide
+:::codebude
 
-```java Main.java
+```java file="Main.java"
 {{{rfile "/archives/project-1/Main.java" "reg:^import "}}}
 ```
 

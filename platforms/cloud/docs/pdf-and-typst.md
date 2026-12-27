@@ -19,8 +19,8 @@ lock.
 | Element | A new leaf directive `::pdf[Label]{src="…"}`. Leaf, not container: it has no Markdown content. The label is the title and the download button's text, as in `:download`. |
 | Sources | `src` may be a `.pdf` or a `.typ` file. A `.typ` source is compiled to a PDF at build time; from then on both are handled the same. |
 | Rendering | pdf.js in the browser for every view, Typst or not. Rasterising at build time would need native tools (poppler, MuPDF) in every local install or AGPL code (MuPDF WASM) in an MIT project. pdf.js is pure JS (Apache 2.0) and gives a text layer (selection, search, screen readers) for free. |
-| pdf.js delivery | A downloadable element runtime (`pdf`) like `typst` or `geogebra`: pinned in `runtime-assets.json`, loaded from the CDN by default, served by the Cloud's shared assets, loaded lazily per page. The **legacy build** of pdf.js, because school tablets often run old browsers. |
-| Typst compiler | The official `typst` CLI, not typst.ts. It supports the current Typst version, `--root`, `--input`, `--package-path`, fonts and dependency output; typst.ts lags behind and stays the runtime of the interactive `:::typst` element. |
+| pdf.js delivery | A downloadable element runtime (`pdf`) like `codebude` or `geogebra`: pinned in `runtime-assets.json`, available locally or from a CDN, served by the Cloud's shared assets, loaded lazily per page. The **legacy build** of pdf.js, because school tablets often run old browsers. |
+| Typst compiler | The official `typst` CLI, not typst.ts. It supports the current Typst version, `--root`, `--input`, `--package-path`, fonts and dependency output; typst.ts lags behind and stays the runtime of the interactive Codebude Typst element. |
 | Typst versions | **0.15.0 and newer.** The book pins one in `hyperbook.json` (`typst.version`). Hyperbook supports a fixed set of versions listed in `runtime-assets.json` with SHA-256 per platform. A version stays supported once it is listed, because books pin it. No reliance on a `typst` on `PATH` (overridable for development, see [Configuration](#configuration)). |
 | What gets published | A `.typ` source is **never** copied into the site by default. A compiled PDF exists in the site only if a `::pdf` references it. New `exclude` globs in `hyperbook.json` keep any other file out of the site. |
 | `:download` of a `.typ` | Unchanged: `:download` hands out the file it names, as it is — for a `.typ` that is the source, and naming it there is what copies it into the site. The compiled PDF comes from `::pdf` only, which has a `button` view for a plain download. One rule each: `:download` = this file, `::pdf` = this document. |
@@ -126,7 +126,7 @@ a word.
   `book/intern/…` alike), applied to `public/` and the non-page files under
   `book/` and `glossary/`. Supported: `*`, `**`, `?`, `{a,b}`. `**/*.typ` is excluded
   implicitly; a source reaches the site only through a `:download` that
-  names it or as part of a package a `:::typst` block imports.
+  names it or as part of a package a Codebude Typst block imports.
 - Development override: `HYPERBOOK_TYPST_BINARY=/usr/bin/typst` uses a local
   binary (any version, with a warning).
 
@@ -237,7 +237,7 @@ neither folder are looked up on Typst Universe as before.
   as the Cloud does. Without it, a book that imports a shared package fails
   locally with Typst's "package not found" — and Hyperbook adds a hint
   naming the variable.
-- `:::typst` blocks get shared packages the same way as the book's own
+- Codebude Typst blocks get shared packages the same way as the book's own
   (see [Packages from the book](#packages-from-the-book)): the build packs
   the ones a block imports into the site.
 
@@ -247,7 +247,7 @@ neither folder are looked up on Typst Universe as before.
   runner builds the merged view from it; the sandboxed CLI gets it as
   `HYPERBOOK_TYPST_PACKAGE_PATH` with **read** permission only
   (`--allow-fs-read`), which it needs to follow imports and pack archives
-  for `:::typst` blocks.
+  for Codebude Typst blocks.
 - **Admin page** (instance settings, admins only): the list of packages
   and versions, and an upload of a package archive (`.zip` or `.tar.gz`).
   The upload is checked like a zip upload of a book — size limit, no
@@ -267,35 +267,18 @@ neither folder are looked up on Typst Universe as before.
 - **Editor:** the `.typ` editor completes `#import "@…"` with the packages
   of the library and of the book, with their versions.
 - **Everyone can read these packages.** Every teacher of the instance can
-  import them, and a package a `:::typst` block imports is published with
+  import them, and a package a Codebude Typst block imports is published with
   that book. The library is for teaching libraries, not for anything
   private; the admin page says so.
 
-## The `:::typst` element
+## Interactive Typst in Codebude
 
-The interactive element compiles in the browser with typst.ts. Today that
-is typst.ts 0.7.0, whose compiler is Typst 0.14.2, and the element sees
-only the files given to it in the page. Two changes bring it in line with
-`::pdf`.
-
-### Typst 0.15
-
-typst.ts 0.8.0 carries Typst 0.15.1 (checked in the compiler of
-0.8.0-rc4, published 2026-11-09; 0.8.0 itself is not out yet). The update
-is a change of pins in `runtime-assets.json`: the bundle, the compiler and
-renderer wasm, and the `typst-assets` fonts (v0.13.1 today) to the release
-that matches.
-
-- Decided 2026-11-11: released with 0.8.0-rc4 rather than waiting for
-  0.8.0; move to 0.8.0 when it is out.
-- The element has one Typst version per Hyperbook release; a wasm compiler
-  per supported version would be ~30 MB each. A book that pins a newer
-  `typst.version` for `::pdf` than the element carries gets a build warning
-  on pages that use both.
+Codebude supplies the browser compiler and fonts through its Typst runtime.
+The native compiler and the book's Typst version setting apply to PDF builds.
 
 ### Packages from the book
 
-A `:::typst` block can import the packages in the book's `packagePath`
+A Codebude Typst block can import the packages in the book's `packagePath`
 (`@local/…`, and `@preview/…` packages the book carries) and the
 [shared packages](#shared-packages), like a `::pdf` document.
 
@@ -308,18 +291,11 @@ A `:::typst` block can import the packages in the book's `packagePath`
   folder, once per package, however many blocks use it. A `packages="…"`
   attribute adds packages that no source imports yet, for blocks in edit
   mode where students write the import themselves.
-- **Client:** typst.ts's browser bundle exports `FetchPackageRegistry`,
-  `MemoryAccessModel`, `withPackageRegistry` and `withAccessModel`. The
-  registry's `resolvePath(spec)` returns the address of a package archive;
-  as shipped it always answers with
-  `https://packages.typst.org/preview/<name>-<version>.tar.gz`, whatever
-  the namespace. The element registers a subclass that answers with the
-  book's own archive when the build listed that package for the page, and
-  with Typst Universe otherwise.
+- **Client** — Codebude receives the package URLs in the project configuration.
 - **Cloud:** the page renderer writes the archives too (it is Node code,
   no child process), so the page preview has them.
 - **These packages are public.** The browser compiles, so it must load the
-  package's sources: a package used by a `:::typst` block is in the site,
+  package's sources: a package used by a Codebude Typst block is in the site,
   for everyone who can read the book. This is the second way a `.typ`
   source reaches the site, next to `:download`, and like there it happens
   only for what a page names. The build lists the packages it publishes; a
@@ -444,7 +420,7 @@ own, `DATA_DIR/typst/`, which is in none of the CLI's permission flags:
   `.ttf`/`.otf`/`.ttc`/`.otc` files. Only the admin page writes it (files
   are checked for a font header, never replaced, every change audited);
   only the server's Typst compiles read it, not the sandboxed CLI, so
-  `:::typst` blocks in the browser do not get them. In backups, like the
+  Codebude Typst blocks in the browser do not get them. In backups, like the
   library.
 - If the download fails (no network, wrong hash), the build fails with a
   message that says so and names the folder. An operator of an instance
@@ -561,7 +537,7 @@ click.
   `inputs` variant) that is referenced only where it may be seen. Say this
   on the `pdf` documentation page, next to the `pages` attribute.
 - **Sources stay private by default:** `**/*.typ` is never copied unless a
-  page names it in a `:download`, or a `:::typst` block imports the package
+  page names it in a `:download`, or a Codebude Typst block imports the package
   it belongs to (see [Packages from the book](#packages-from-the-book));
   this is the guarantee that matters for exams.
 - **Typst never runs from a place a build can write.** Binaries and the
@@ -584,13 +560,8 @@ click.
   that reach a source with a plain Markdown link: that link breaks (with the
   build warning described under [The element](#the-element)). Release it as
   a minor version with a changeset that names the change and the fix (use
-  `:download`). `:::typst` is not
+  `:download`). Codebude Typst is not
   affected: it inlines its `.typ` files at build time (`ideWorkspace.ts`).
-- **`:::typst` moves from Typst 0.14.2 to 0.15** with the typst.ts update
-  (see [The `:::typst` element](#the-typst-element)). Documents in existing
-  books that use something 0.15 removed need a change; name it in the
-  changeset. The element still has one Typst version per Hyperbook release:
-  `typst.version` in `hyperbook.json` applies to `::pdf` only.
 
 ## Tests
 
@@ -601,7 +572,7 @@ click.
   library and cannot write it; the admin upload refuses links, paths that
   leave the archive, a missing `typst.toml` and an existing version; only
   admins reach the page.
-- **`:::typst` packages:** imports are found in a block's sources and
+- **Codebude Typst packages:** imports are found in a block's sources and
   inside packages, each package is written once, a package matched by
   `exclude` fails the block, the `packages` attribute adds one, a page
   without such imports publishes no package; in the browser (e2e) a block
@@ -686,16 +657,14 @@ and the Cloud's page preview all have them.
 8. **Cloud preview:** compile on request in the preview host, the `.typ`
    preview pane, diagnostics, the instance-wide queue.
 9. **Cloud editor:** `::pdf` snippets, references, AI docs.
-10. **`:::typst` on Typst 0.15:** the typst.ts 0.8.0 pins and fonts, the
-    changeset for existing books. Waits for the 0.8.0 release; independent
-    of every other step.
-11. **Packages in `:::typst`:** the spike, package archives in the build
+10. **Interactive Typst** uses the Codebude runtime.
+11. **Packages in Codebude Typst:** the spike, package archives in the build
     and the page renderer, the registry in the client, the `packages`
     attribute, docs. Needs step 5 (`packagePath`) and step 10.
 12. **Shared packages:** `HYPERBOOK_TYPST_PACKAGE_PATH` and the merged view
     in the CLI; in the Cloud the library folder, the runner's merged view,
     the CLI's read permission, the admin page, import completion in the
-    editor. Needs step 7; `:::typst` blocks get shared packages once step
+    editor. Needs step 7; Codebude Typst blocks get shared packages once step
     11 is in.
 
 Steps 1–3 need no Typst at all; step 4 is the Cloud's safeguard; steps 5–6

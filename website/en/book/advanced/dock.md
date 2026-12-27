@@ -17,7 +17,7 @@ Add `dock` to an element and readers get a **Dock** tab under it. The element mo
 ## Usage
 
 ```md
-:::pyide{dock}
+:::codebude{type="python" dock}
 :::
 
 ::textinput{dock="My notes"}
@@ -30,13 +30,13 @@ Add `dock` to an element and readers get a **Dock** tab under it. The element mo
 | `dock="Label"` | It can, and the tab shows `Label`. |
 | `dock=false` | It can't. |
 
-`dock` works on `pyide`, `webide`, `p5`, `openscad`, `typst`, `onlineide`, `sqlide`, `excalidraw`, `textinput`, `struktolab`, `blockflow-editor` and `jmp`.
+`dock` works on `codebude`, `excalidraw`, `textinput`, `struktolab`, `blockflow-editor` and `jmp`.
 
 ## Example: a worksheet
 
 Try **Dock** on several of the elements below, then scroll through the tasks.
 
-:::pyide{dock height=400}
+:::codebude{type="python" dock height=400}
 
 ```python
 numbers = [3, 1, 4, 1, 5, 9, 2, 6]
@@ -73,10 +73,14 @@ Find the largest number without using `max`. Which value do you start with?
 
 ### Task 4: The same in Java
 
-:::onlineide{dock height=400}
+:::codebude{type="java" dock height=400}
 
-```java Main.java
-println("Hello World");
+```java file="Main.java"
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("Hello");
+  }
+}
 ```
 
 :::
@@ -85,9 +89,9 @@ Print every even number from 1 to 100.
 
 ### Task 5: Query the rivers
 
-:::sqlide{dock}
+:::codebude{type="sql" dock}
 
-```mysql Statements.sql
+```sql file="queries.sql"
 SELECT * FROM fluss;
 ```
 
@@ -99,7 +103,7 @@ Which river is the longest? Write a query that answers it with one row.
 
 ### Task 6: A sketch
 
-:::p5{dock mode="editor" height=400}
+:::codebude{type="p5" dock mode="editor" height=400}
 
 ```js
 function setup() {
@@ -118,7 +122,7 @@ Change the sketch so the circle leaves a trail.
 
 ### Task 7: A web page
 
-:::webide{dock height=400}
+:::codebude{type="web" dock height=400}
 
 ```html
 <!DOCTYPE html>

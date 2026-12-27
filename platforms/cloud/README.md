@@ -321,7 +321,7 @@ page of the platform and from the students' login page on book hosts.
 
 ### Element runtimes
 
-Element runtimes (Pyodide for PyIDE, Excalidraw, GeoGebra, ...) are the bulk
+Element runtimes (Codebude, Excalidraw, GeoGebra, ...) are the bulk
 of a built book — together about 500 MB. The platform extracts them once per
 Hyperbook version into `data/shared-runtimes/<version>/` and serves them on
 every book host at `/_hyperbook/assets/<version>/`, with a year of immutable

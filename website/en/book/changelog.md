@@ -13,6 +13,22 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.130.0
+
+::::tabs
+
+:::tab{title="Changed :warning:" id="changed"}
+
+**Breaking change** — [Codebude](/elements/codebude) replaces the Online IDE, PyIDE, SQL IDE, Web IDE, p5, OpenSCAD and Typst editors. The old directives no longer render. PDF generation and Typst source downloads still work.
+
+Run `npx hyperbook migrate --codebude --dry-run` to preview the changes, then `npx hyperbook migrate --codebude` to update your book. Review any blocks the command could not convert before publishing.
+
+Codebude uses the existing project IDs to recover readers’ saved work. Changes readers made to examples generated from data templates do not carry over. See [Migrating to Codebude](/elements/codebude#in-place-of-the-other-ides) for details.
+
+:::
+
+::::
+
 ## v0.126.0
 
 ::::tabs

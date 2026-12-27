@@ -55,19 +55,7 @@
     "geogebra": {
       "cdn": true
     },
-    "onlineide": {
-      "cdn": true
-    },
-    "openscad": {
-      "cdn": true
-    },
-    "pyide": {
-      "cdn": true
-    },
-    "sqlide": {
-      "cdn": true
-    },
-    "typst": {
+    "codebude": {
       "cdn": true
     }
   },

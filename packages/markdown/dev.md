@@ -1,6 +1,6 @@
 ---
-name: Web IDE
-permaid: webide
+name: Learning Map
+permaid: learningmap
 lang: de 
 ---
 

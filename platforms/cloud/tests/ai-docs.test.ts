@@ -32,23 +32,25 @@ describe("readDocumentation", () => {
   });
 
   it("puts a curated file before the official reference", () => {
-    const text = readDocumentation("pyide")!;
-    expect(text.indexOf("# pyide (Python IDE)")).toBe(0);
+    const text = readDocumentation("codebude")!;
+    expect(text.indexOf("# codebude")).toBe(0);
     expect(text).toContain("Official reference:");
-    expect(text).toMatch(/^# Pyide/m);
+    expect(text).toMatch(/^# Codebude/m);
   });
 
   it("answers directive names documented under another topic", () => {
     expect(documentationKey("tab")).toBe("tabs");
     expect(documentationKey("blockflow-player")).toBe("blockflow");
-    expect(documentationKey("P5")).toBe("p5");
+    for (const name of ["P5", "typst", "openscad", "pyide", "webide", "onlineide", "sqlide"]) {
+      expect(documentationKey(name)).toBeNull();
+    }
     expect(documentationKey("nonsense")).toBeNull();
   });
 
   it("caches reads", () => {
     clearDocumentationCache();
-    const first = readDocumentation("p5");
-    expect(readDocumentation("p5")).toBe(first);
+    const first = readDocumentation("codebude");
+    expect(readDocumentation("codebude")).toBe(first);
   });
 
   it("covers the file-based formats the prompt names", () => {

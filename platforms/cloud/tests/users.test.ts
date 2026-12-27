@@ -125,15 +125,15 @@ describe("user management", () => {
 
     const { admin } = await adminAndTeacher();
     // Unknown elements are rejected.
-    const bad = await admin.c.put("/api/instance", { elementRuntimes: { pyide: "cdn", nosuch: "cdn" } });
+    const bad = await admin.c.put("/api/instance", { elementRuntimes: { codebude: "cdn", nosuch: "cdn" } });
     expect(bad.status).toBe(400);
 
-    const saved = await admin.c.put("/api/instance", { elementRuntimes: { pyide: "cdn", typst: "local" } });
+    const saved = await admin.c.put("/api/instance", { elementRuntimes: { codebude: "cdn", pdf: "local" } });
     expect(saved.status).toBe(200);
-    expect(saved.body.elementRuntimes).toEqual({ pyide: "cdn", typst: "local" });
+    expect(saved.body.elementRuntimes).toEqual({ codebude: "cdn", pdf: "local" });
     expect((await admin.c.get("/api/instance")).body.elementRuntimes).toEqual({
-      pyide: "cdn",
-      typst: "local",
+      codebude: "cdn",
+      pdf: "local",
     });
   });
 });
