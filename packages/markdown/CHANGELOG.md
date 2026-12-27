@@ -1,5 +1,21 @@
 # @hyperbook/markdown
 
+## 0.102.0
+
+### Minor Changes
+
+- [`ea24247`](https://github.com/openpatch/hyperbook/commit/ea24247b7fac3bcc0a217d51a2d3a2889909da95) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - New element `codebude`: one IDE for Java, Python, websites, SQL, p5.js, Typst, OpenSCAD, PythonSCAD and EV3 robots. It runs in the browser, with hidden tests, drawings to copy and a debugger. A build takes along only the parts a book uses; with `cdn`, readers load them from a CDN.
+
+  `hyperbook migrate --codebude` converts the other IDEs of a book to it. Readers keep their saved work.
+
+- [`d308a73`](https://github.com/openpatch/hyperbook/commit/d308a73f5656f89e70b5e610b00fe5a74c9e0c21) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Codebude replaces the Online IDE, PyIDE, SQL IDE, Web IDE, p5, OpenSCAD and Typst directives. Run `hyperbook migrate --codebude --dry-run` to preview the conversion, then `hyperbook migrate --codebude` to update your book. Review any blocks the command could not convert before publishing. The old directives no longer render.
+
+  The migration pins project IDs so Codebude can adopt readers' saved work. Changes readers made to examples generated from data templates do not carry over. See [Migrating to Codebude](https://hyperbook.openpatch.org/elements/codebude#in-place-of-the-other-ides) for details. PDF generation and Typst source downloads remain available.
+
+### Patch Changes
+
+- [`bbe02b0`](https://github.com/openpatch/hyperbook/commit/bbe02b029d1930d4e40b003863620a8d77a12e39) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Fix GeoGebra fullscreen overflowing the page when the browser refuses native fullscreen. The applet is now pinned to the viewport instead, and the fullscreen button and Escape leave this mode again.
+
 ## 0.101.3
 
 ### Patch Changes
