@@ -29,7 +29,7 @@ describe("the directive catalog", () => {
 
   it("links to documentation pages that exist", () => {
     for (const d of DIRECTIVES) {
-      expect(existsSync(path.join(repo, "website/en/book", `${d.docs}.md`)), d.name).toBe(true);
+      expect(existsSync(path.join(repo, "website/book", `${d.docs}.md`)), d.name).toBe(true);
     }
   });
 

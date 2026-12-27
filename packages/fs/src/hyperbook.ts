@@ -50,10 +50,12 @@ export const makeRepoLink = (
   repoTemplate: HyperbookJson["repo"],
   vfile: VFile,
 ): string | null => {
-  const relative = path.posix.join(
-    vfile.folder.replaceAll(path.sep, "/"),
-    vfile.path.relative.replaceAll(path.sep, "/"),
-  );
+  const relative = vfile.translation?.absolute
+    ? path.relative(vfile.root, vfile.translation.absolute).replaceAll(path.sep, "/")
+    : path.posix.join(
+        vfile.folder.replaceAll(path.sep, "/"),
+        vfile.path.relative.replaceAll(path.sep, "/"),
+      );
   if (typeof repoTemplate === "string") {
     if (repoTemplate.includes("%path%")) {
       return repoTemplate.replace("%path%", relative);

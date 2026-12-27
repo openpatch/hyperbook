@@ -19,7 +19,7 @@
     "examples:build": "cd examples && node ../packages/hyperbook/dist/index.js build",
     "website:dev": "cd website && node ../packages/hyperbook/dist/index.js dev",
     "website:build": "cd website && node ../packages/hyperbook/dist/index.js build",
-    "website:diff": "node scripts/diffFolders.mjs ./website/en ./website/de"
+    "website:diff": "cd website && node ../packages/hyperbook/dist/index.js check"
   },
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",

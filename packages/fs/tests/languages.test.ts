@@ -80,6 +80,17 @@ describe("languages", () => {
     expect((await hyperbook.getJson(root)).name).toBe("Handbook");
   });
 
+  it("links edits to the translation when present and the source otherwise", async () => {
+    const files = await book("de");
+    const repo = "https://example.org/edit";
+    expect(hyperbook.makeRepoLink(repo, byHref(files, "/setup"))).toBe(
+      repo + "/book/setup.de.md",
+    );
+    expect(hyperbook.makeRepoLink(repo, byHref(files, "/notes"))).toBe(
+      repo + "/book/notes.md",
+    );
+  });
+
   it("lists the source pages only, never the translation files", async () => {
     for (const language of ["en", "de"] as const) {
       const files = await book(language);

@@ -634,7 +634,7 @@ and the Cloud's page preview all have them.
 2. **`::pdf` for `.pdf` files:** directive, pdf.js runtime as downloadable
    element `pdf` (`elementCoreFiles`, `elementRuntimeFiles`,
    `runtime-assets.json`, `elementAssetUrl`), client for `pages`, `thumb`,
-   `embed`; docs in `website/en` and `website/de`. Useful to every book on
+   `embed`; docs in `website/book`. Useful to every book on
    its own.
 3. **`slides` view** and the `pages`/`height`/`download` attributes.
 4. **Publishing lock:** migration, routes, the check in `finish()`, UI,

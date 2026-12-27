@@ -103,7 +103,7 @@ pnpm build
 pnpm website:dev
 ```
 
-Edit files in the `website/` folder. The documentation is available in English (`website/en/`) and German (`website/de/`).
+Edit English pages in `website/book/` and place German translations beside them (for example, `setup.md` and `setup.de.md`). Run `pnpm website:diff` to check translations and links. See the [translation guide](website/book/configuration/translations.md) for details.
 
 ### VSCode Extension
 

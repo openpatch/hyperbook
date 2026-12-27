@@ -263,7 +263,7 @@ the assistant write _hyperbook_, not generic Markdown:
 Sources of truth, kept in step by tests: the directive list must match the
 editor's `src/web/pages/editor/directives.ts` (a test extracts the directive
 names from the prompt and compares), and the conventions must not
-contradict `website/en/book/markdown` and `…/elements` — reviewed when
+contradict `website/book/markdown` and `…/elements` — reviewed when
 the docs change. Curated by hand; a generator script is deliberately _not_
 built (docs prose is not prompt material).
 

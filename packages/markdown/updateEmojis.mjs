@@ -11,6 +11,7 @@
 // system font instead of rendering as Twemoji.
 //
 // Run `pnpm emojis:update` to refresh.
+import { createHash } from "node:crypto";
 import fs from "fs";
 import path from "path";
 import { gemoji } from "gemoji";
@@ -178,9 +179,12 @@ Diese Datei listet alle unterstützten GitHub-Emoji-Kürzel und ihre entsprechen
     .map(([name, emoji]) => `| ${emoji} | \`:${name}:\` |`)
     .join("\n");
 
-  for (const [lang, base, header] of [
-    ["en", enBase, enHeader],
-    ["de", deBase, deHeader],
+  const english = enBase + "\n" + enHeader + rows + "\n";
+  const version = createHash("sha256").update(english).digest("hex").slice(0, 10);
+  const german = deBase.replace("---", `---\ntranslationOf: "${version}"`) + "\n" + deHeader + rows + "\n";
+  for (const [filename, content] of [
+    ["emoji.md", english],
+    ["emoji.de.md", german],
   ]) {
     fs.writeFileSync(
       path.join(
@@ -188,16 +192,15 @@ Diese Datei listet alle unterstützten GitHub-Emoji-Kürzel und ihre entsprechen
         "..",
         "..",
         "website",
-        lang,
         "book",
         "elements",
-        "emoji.md",
+        filename,
       ),
-      base + "\n" + header + rows + "\n",
+      content,
       "utf8",
     );
   }
-  console.log("✅ Updated the cheat sheet in website/en and website/de");
+  console.log("✅ Updated the cheat sheet in website/book/elements");
 }
 
 updateDocs(buildEmojiJson());

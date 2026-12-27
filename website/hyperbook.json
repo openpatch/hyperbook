@@ -1,0 +1,105 @@
+{
+  "name": "Hyperbook Documentation",
+  "version": "text",
+  "qrcode": true,
+  "breadcrumb": true,
+  "llms": true,
+  "importExport": true,
+  "search": true,
+  "description": "Documentation for Hyperbook created with Hyperbook",
+  "author": {
+    "name": "OpenPatch",
+    "url": "https://openpatch.org"
+  },
+  "allowDangerousHtml": true,
+  "links": [
+    {
+      "label": "Contact",
+      "links": [
+        {
+          "label": "Mail",
+          "icon": "📧",
+          "href": "mailto:contact@openpatch.org"
+        },
+        {
+          "label": "Twitter",
+          "icon": "🐦",
+          "href": "https://twitter.com/openpatchorg"
+        },
+        {
+          "label": "Mastodon",
+          "icon": "🐘",
+          "href": "https://fosstodon.org/@openpatch"
+        },
+        {
+          "label": "Matrix (Chat)",
+          "icon": "👨‍💻",
+          "href": "https://matrix.to/#/#hyperbook:matrix.org"
+        }
+      ]
+    }
+  ],
+  "elements": {
+    "blockflow": {
+      "cdn": true
+    },
+    "code": {
+      "showLineNumbers": true
+    },
+    "emoji": {
+      "style": "twemoji"
+    },
+    "excalidraw": {
+      "cdn": true
+    },
+    "geogebra": {
+      "cdn": true
+    },
+    "codebude": {
+      "cdn": true
+    }
+  },
+  "logo": "/logo.svg",
+  "repo": "https://github.com/openpatch/hyperbook/edit/main/website",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "translations": {
+    "de": {
+      "name": "Hyperbook Dokumentation",
+      "description": "Dokumentation für Hyperbook erstellt mit Hyperbook",
+      "links": [
+        {
+          "label": "Changelog",
+          "href": "/changelog"
+        },
+        {
+          "label": "Kontakt",
+          "links": [
+            {
+              "label": "Mail",
+              "icon": "📧",
+              "href": "mailto:contact@openpatch.org"
+            },
+            {
+              "label": "Twitter",
+              "icon": "🐦",
+              "href": "https://twitter.com/openpatchorg"
+            },
+            {
+              "label": "Mastodon",
+              "icon": "🐘",
+              "href": "https://fosstodon.org/@openpatch"
+            },
+            {
+              "label": "Matrix (Chat)",
+              "icon": "👨‍💻",
+              "href": "https://matrix.to/#/#hyperbook:matrix.org"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

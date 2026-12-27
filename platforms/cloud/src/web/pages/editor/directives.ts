@@ -1,7 +1,7 @@
 /*
  * The directives a page can use, for completion, hover help and checks in
  * the Markdown editor. Taken from the element documentation
- * (website/en/book/elements); keep them in step when an element changes.
+ * (website/book/elements); keep them in step when an element changes.
  */
 
 export const DOCS = "https://hyperbook.openpatch.org";
@@ -630,5 +630,5 @@ export function docsUrl(d: Directive): string {
   return DOCS + d.docs;
 }
 
-/** Settings a page sets in its frontmatter; see website/en/book/configuration/page.md. */
+/** Settings a page sets in its frontmatter; see website/book/configuration/page.md. */
 export const PAGE_DOCS = `${DOCS}/configuration/page`;

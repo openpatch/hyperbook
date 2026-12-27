@@ -1,6 +1,0 @@
-template: template-demo
-name: Templates - Demo
-src: main.c
-description: |
-  Hi I am a template demo
-  for YAML.

@@ -180,7 +180,7 @@ pnpm website:build
 - Core types: `packages/types/src/index.ts` 
 - Build scripts: `scripts/build.mjs`, `scripts/buildPackage.mjs`
 - Templates: `packages/hyperbook/templates/default/`
-- Documentation: `website/en/` and `website/de/`
+- Documentation: `website/book/` (English `.md`, German `.de.md`)
 - VSCode extension: `platforms/vscode/src/extension.ts`
 - Test fixtures: `packages/*/tests/fixtures/`
 

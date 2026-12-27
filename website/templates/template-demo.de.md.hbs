@@ -1,0 +1,20 @@
+---
+name: {{ name }}
+hide: true
+translationOf: "{{translationOf}}"
+---
+
+# Beschreibung
+
+{{ description }}
+
+Vorlagen werden zuerst verarbeitet, also kannst du auch Snippets benutzen.
+
+:snippet{#smiley n=5}
+
+# Codebeispiel
+
+```c
+{{{ file src "3-4" "// ..." }}}
+{{{ file src }}}
+```
