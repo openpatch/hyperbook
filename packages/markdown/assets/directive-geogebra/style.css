@@ -1,3 +1,24 @@
 .directive-geogebra {
   margin: 12px auto;
 }
+
+/*
+ * GeoGebra's fullscreen button resizes the applet to the window size and
+ * marks its scaler with the class "fullscreen". When the browser refuses the
+ * native fullscreen request (e.g. inside an iframe or a webview), the enlarged
+ * applet would overflow the surrounding text. Pin it to the viewport instead.
+ */
+.directive-geogebra:has(.applet_scaler.fullscreen) {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  margin: 0;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  background: white;
+}
+
+html:has(.directive-geogebra .applet_scaler.fullscreen) {
+  overflow: hidden;
+}
