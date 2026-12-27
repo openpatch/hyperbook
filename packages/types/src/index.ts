@@ -69,7 +69,7 @@ export const elementRuntimeParts: Partial<
     openscad: ["include/openscad/openscad.wasm"],
     pythonscad: [
       "include/openscad/pythonscad.wasm",
-      "include/openscad/pythonscad.data.gz",
+      "include/openscad/pythonscad.bin",
     ],
     scad: ["include/openscad"],
     ev3: [
