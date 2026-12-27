@@ -1,5 +1,17 @@
 # @hyperbook/fs
 
+## 0.33.0
+
+### Minor Changes
+
+- [`ea24247`](https://github.com/openpatch/hyperbook/commit/ea24247b7fac3bcc0a217d51a2d3a2889909da95) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - New element `codebude`: one IDE for Java, Python, websites, SQL, p5.js, Typst, OpenSCAD, PythonSCAD and EV3 robots. It runs in the browser, with hidden tests, drawings to copy and a debugger. A build takes along only the parts a book uses; with `cdn`, readers load them from a CDN.
+
+  `hyperbook migrate --codebude` converts the other IDEs of a book to it. Readers keep their saved work.
+
+### Patch Changes
+
+- [`900a68d`](https://github.com/openpatch/hyperbook/commit/900a68d904f8da43ab8a4348a53681c0834a2a94) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - The edit link on a translated page now opens its translation file. Pages shown in the source language still link to the source file.
+
 ## 0.32.0
 
 ### Minor Changes
