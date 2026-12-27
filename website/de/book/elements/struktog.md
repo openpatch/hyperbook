@@ -1,12 +1,13 @@
 ---
 name: Struktog [Deprecated]
 lang: de
+navigation: hidden
 ---
 
 # Struktog [Deprecated]
 
 :::alert{warn}
-Bitte benutze stattdessen [Struktolab](./struktolab). Die Struktog-Integration wird nicht mehr weiterentwickelt.
+**Veraltet:** Struktog wird nicht mehr weiterentwickelt. Verwende stattdessen [Struktolab](/elements/struktolab).
 :::
 
 Struktog ist ein Nashi-Schneidermann-Diagramm-Editor. Er wurde von der [TU

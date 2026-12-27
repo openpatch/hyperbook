@@ -6,6 +6,7 @@ domain `cdn.openpatch.org`. Each repository owns its release uploads:
 | Repository             | Object prefix                      | Trigger                                                       |
 | ---------------------- | ---------------------------------- | ------------------------------------------------------------- |
 | `openpatch/online-ide` | `onlineide/<release-tag>/include/` | Published GitHub release, after attaching `dist-embedded.zip` |
+| `openpatch/codebude` | `codebude/<release-tag>/include/` | Tag `v…`; its workflow attaches `dist-embedded.zip` to the release. Upload to the CDN by hand (`scripts/publish-cdn.mjs`) |
 | `openpatch/sql-ide`    | `sqlide/<release-tag>/include/`    | Published GitHub release, after attaching `dist-embedded.zip` |
 | `openpatch/hyperbook`  | `openscad/<cdnVersion>/`           | Hyperbook release workflow, before publishing packages        |
 

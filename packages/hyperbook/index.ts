@@ -197,10 +197,18 @@ program
   )
   .option("--dry-run", "show what would change without writing")
   .option("--force", "run even with uncommitted changes")
+  .option(
+    "--codebude [elements]",
+    "also convert the IDEs to the codebude element: all, or for example onlineide,sqlide",
+  )
   .action(async (options) => {
     const ok = await runMigrate(await withProject(), {
       dryRun: options.dryRun,
       force: options.force,
+      codebude:
+        typeof options.codebude === "string"
+          ? options.codebude.split(/[\s,]+/).filter(Boolean)
+          : options.codebude,
     }).catch((e) => {
       reportError(e);
       process.exit(1);

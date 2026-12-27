@@ -164,6 +164,36 @@
     "prefix": [":embed"],
     "body": ["::embed{src=\"$CLIPBOARD\"}", "$0"]
   },
+  "Element Codebude: another type": {
+    "prefix": [":codebude-type"],
+    "description": "Python, websites, SQL and more that readers edit and run",
+    "body": [
+      ":::codebude{height=\"${1:500px}\"}",
+      "",
+      "```${2|python,html,js,sql,typ,scad|}",
+      "${TM_SELECTED_TEXT:${3}}$0",
+      "```",
+      "",
+      ":::"
+    ]
+  },
+  "Element Codebude": {
+    "prefix": [":codebude"],
+    "description": "Java programs that readers edit, run and test",
+    "body": [
+      ":::codebude{height=\"${1:500px}\"}",
+      "",
+      "```java file=\"Main.java\"",
+      "public class Main {",
+      "  public static void main(String[] args) {",
+      "    ${TM_SELECTED_TEXT:${2:System.out.println(\"Hello\");}}$0",
+      "  }",
+      "}",
+      "```",
+      "",
+      ":::"
+    ]
+  },
   "Element Online-IDE": {
     "prefix": [":onlineide"],
     "description": "Java programs that readers edit and run",

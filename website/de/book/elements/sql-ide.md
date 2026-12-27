@@ -1,7 +1,12 @@
 ---
 name: SQL IDE
 lang: de
+navigation: hidden
 ---
+
+:::alert{warn}
+**Veraltet:** Diese IDE ist veraltet. Verwende stattdessen das [Codebude-Element](/elements/codebude).
+:::
 
 Das SQL-IDE Element akzeptiert verschiedene Parameter:
 

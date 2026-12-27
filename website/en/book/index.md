@@ -149,6 +149,8 @@ The command refuses to run while your project has uncommitted changes. Commit th
 npx hyperbook migrate --dry-run
 ```
 
+With `--codebude`, it also converts the IDEs of a book to [Codebude](/elements/codebude), one element for all of them.
+
 ## Support
 
 We are [happy to hear from you](mailto:contact@openpatch.org), if you need custom support or features for your application.

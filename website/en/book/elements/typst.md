@@ -1,9 +1,14 @@
 ---
 name: Typst
 permaid: typst
+navigation: hidden
 ---
 
 # Typst
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 The Typst browser compiler, renderer, JavaScript bundle, and standard fonts are included locally in the exported book. The CLI downloads and caches them the first time a build uses this element. Typst `@preview` packages and external resources referenced by your document still need a network connection.
 

@@ -141,6 +141,10 @@ async function postbuild() {
       dst: path.join("./dist", "assets", "directive-onlineide", "include"),
     },
     {
+      url: `https://github.com/openpatch/codebude/releases/download/${ideReleases.codebude}/dist-embedded.zip`,
+      dst: path.join("./dist", "assets", "directive-codebude", "include"),
+    },
+    {
       url: openscadConfig.wasmBuild.url,
       sha256: openscadConfig.wasmBuild.sha256,
       dst: path.join("./dist", "assets", openscadConfig.wasmBuild.target),

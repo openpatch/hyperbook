@@ -29,10 +29,19 @@ export interface MigrateContext {
   source: string;
   /** The id the directive at this source range had before migrating. */
   oldId: (name: string, start: number, end: number) => string | undefined;
+  /** The directive at this source range as the build sees it. */
+  rendered?: (name: string, start: number) => MdNode | undefined;
+  /**
+   * For a template: the directives of this name on all pages it makes. Their
+   * ids differ from page to page, so none can be pinned.
+   */
+  onPages?: (name: string) => MdNode[];
+  /** What to convert; by default to the current syntax of each element. */
+  rules?: Record<string, Rule>;
 }
 
 /** What a rule wants changed in one directive. */
-interface RuleResult {
+export interface RuleResult {
   /** Attributes to write, when they change. */
   attributes?: Record<string, string | null | undefined>;
   /** Edits inside the directive: code fences, file lines. */
@@ -40,32 +49,45 @@ interface RuleResult {
   /** `::file` lines to add right after the opening line. */
   fileLines: string[];
   notes: Note[];
+  /** For a template: lines to put above code that a page's data holds. */
+  inData?: { code: string; lines: string[] }[];
   /** Leave the directive alone, e.g. because it cannot be converted safely. */
   skip?: boolean;
 }
 
-interface Rule {
+export interface Rule {
+  /** The directive's new name, when it becomes another element. */
+  to?: string;
   /** Pin the id even when nothing else changes, because the id's derivation changed. */
   alwaysPin?: boolean;
   /** Whether readers' saved data is worth keeping (a pinned id). */
   pin: boolean;
-  migrate: (node: MdNode, source: string) => RuleResult;
+  /**
+   * `rendered` is the directive as the build sees it, with templates filled
+   * in; undefined when it could not be matched to the source.
+   */
+  migrate: (
+    node: MdNode,
+    source: string,
+    rendered?: MdNode,
+    onPages?: MdNode[],
+  ) => RuleResult;
 }
 
-const offsetsOf = (node: MdNode) => ({
+export const offsetsOf = (node: MdNode) => ({
   start: node.position?.start.offset,
   end: node.position?.end.offset,
   line: node.position?.start.line,
 });
 
 /** A code block already in the workspace syntax. */
-const isNamed = (code: MdNode) => /(^|\s)file\s*=/.test(code.meta || "");
+export const isNamed = (code: MdNode) => /(^|\s)file\s*=/.test(code.meta || "");
 
-const codeChildren = (node: MdNode) =>
+export const codeChildren = (node: MdNode) =>
   (node.children || []).filter((child) => child.type === "code");
 
 /** Replaces a fenced code block's info string (`python test` → …). */
-const fenceInfoEdit = (
+export const fenceInfoEdit = (
   source: string,
   node: MdNode,
   info: string,
@@ -87,7 +109,7 @@ const fenceFor = (content: string) => {
   return "`".repeat(longest + 1);
 };
 
-const fileLine = (attributes: Record<string, string>) =>
+export const fileLine = (attributes: Record<string, string>) =>
   `::file${formatAttributes(attributes)}`;
 
 const stripSlash = (path: string) => path.replace(/^\/+/, "");
@@ -117,7 +139,7 @@ export const convertAtLine = (
  * anything else as well is reported and left alone, because a `::file` line
  * inside running text would not be a directive.
  */
-const atLines = (
+export const atLines = (
   node: MdNode,
   source: string,
   kinds: ("file" | "source" | "font")[],
@@ -132,7 +154,12 @@ const atLines = (
     const text = source.slice(start, end);
     if (!/(^|\n)\s*@(file|source|font)\b/.test(text)) continue;
 
-    const converted = text.split("\n").map((l) => convertAtLine(l, kinds));
+    // A template repeats the lines: {{#each files}} … {{/each}}
+    const converted = text
+      .split("\n")
+      .map((l) =>
+        /^\s*\{\{[#/][^{}]*\}\}\s*$/.test(l) ? l : convertAtLine(l, kinds),
+      );
     if (converted.some((l) => l === null)) {
       notes.push({
         line,
@@ -476,13 +503,16 @@ export const snippetUses = (tree: MdNode): { name: string; inside: string }[] =>
 };
 
 /** Collects the directives the rules cover, in document order. */
-const findDirectives = (tree: MdNode): MdNode[] => {
+export const findDirectives = (
+  tree: MdNode,
+  names: string[] = Object.keys(RULES),
+): MdNode[] => {
   const found: MdNode[] = [];
   const walk = (node: MdNode) => {
     if (
       (node.type === "containerDirective" || node.type === "leafDirective") &&
       node.name &&
-      node.name in RULES
+      names.includes(node.name)
     ) {
       found.push(node);
     }
@@ -494,19 +524,30 @@ const findDirectives = (tree: MdNode): MdNode[] => {
 
 export const migrateIdes = (
   tree: MdNode,
-  { source, oldId }: MigrateContext,
-): { edits: Edit[]; notes: Note[]; migrated: number } => {
+  { source, oldId, rendered, onPages, rules = RULES }: MigrateContext,
+): {
+  edits: Edit[];
+  notes: Note[];
+  migrated: number;
+  inData: { code: string; lines: string[] }[];
+} => {
   const edits: Edit[] = [];
   const notes: Note[] = [];
+  const inData: { code: string; lines: string[] }[] = [];
   let migrated = 0;
 
-  for (const node of findDirectives(tree)) {
+  for (const node of findDirectives(tree, Object.keys(rules))) {
     const name = node.name!;
-    const rule = RULES[name];
+    const rule = rules[name];
     const { start, end, line } = offsetsOf(node);
     if (start === undefined || end === undefined) continue;
 
-    const result = rule.migrate(node, source);
+    const result = rule.migrate(
+      node,
+      source,
+      rendered?.(name, start),
+      onPages?.(name),
+    );
     notes.push(...result.notes);
     if (result.skip) continue;
     // An edit that writes what is already there changes nothing.
@@ -517,12 +558,13 @@ export const migrateIdes = (
     const before = formatAttributes(node.attributes || {});
     const attributes = { ...(result.attributes ?? node.attributes ?? {}) };
     const changed =
+      !!rule.to ||
       result.edits.length > 0 ||
       result.fileLines.length > 0 ||
       formatAttributes(attributes) !== before;
     if (!changed && !(rule.alwaysPin && !attributes.id)) continue;
 
-    if (rule.pin && !attributes.id) {
+    if (rule.pin && !attributes.id && !onPages) {
       const id = oldId(name, start, end);
       if (id) {
         attributes.id = id;
@@ -545,7 +587,12 @@ export const migrateIdes = (
     }
 
     const own: Edit[] = [...result.edits];
-    if (node.type === "leafDirective") {
+    const newName = rule.to ?? name;
+    if (rule.to) {
+      const at = start + source.slice(start).match(/^:+/)![0].length;
+      own.push({ start: at, end: at + name.length, text: newName });
+    }
+    if (node.type === "leafDirective" && !(rule.to && result.fileLines.length === 0)) {
       // A leaf cannot hold the ::file lines, so it becomes a container.
       const colons = source.slice(start).match(/^:+/)![0].length + 1;
       const fence = ":".repeat(Math.max(colons, 3));
@@ -573,8 +620,9 @@ export const migrateIdes = (
     }
 
     edits.push(...own);
+    inData.push(...(result.inData ?? []));
     migrated += 1;
   }
 
-  return { edits, notes, migrated };
+  return { edits, notes, migrated, inData };
 };

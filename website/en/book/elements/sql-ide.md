@@ -1,9 +1,14 @@
 ---
 name: SQL IDE
 permaid: sql-ide
+navigation: hidden
 ---
 
 # SQL IDE
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 The `sqlide` directive embeds an SQL editor and runner for SQLite databases directly in your book.
 

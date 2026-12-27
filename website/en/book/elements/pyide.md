@@ -1,9 +1,14 @@
 ---
 name: Pyide
 permaid: pyide
+navigation: hidden
 ---
 
 # PyIDE
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 PyIDE loads Pyodide from its versioned jsDelivr CDN by default. The full runtime distribution and its bundled packages are very large, so Hyperbook keeps them out of the exported book. Readers need an internet connection; their browsers download the runtime and requested packages and can cache these files for later visits.
 

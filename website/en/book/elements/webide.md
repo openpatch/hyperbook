@@ -1,9 +1,14 @@
 ---
 name: Web IDE
 permaid: webide
+navigation: hidden
 ---
 
 # Web IDE
+
+:::alert{warn}
+**Deprecated:** This IDE is deprecated. Use the [Codebude element](/elements/codebude) instead.
+:::
 
 The Web IDE runs a small website of HTML, CSS and JavaScript files in a sandboxed frame. The page updates while you type. It is useful for teaching and learning, as well as for trying out code snippets.
 

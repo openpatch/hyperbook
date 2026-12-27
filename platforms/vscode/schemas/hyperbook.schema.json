@@ -246,6 +246,49 @@
                                 }
                             ]
                         },
+                        "codebude": {
+                            "allOf": [
+                                {
+                                    "properties": {
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "cdn": {
+                                            "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                            "type": [
+                                                "string",
+                                                "boolean"
+                                            ]
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                {
+                                    "properties": {
+                                        "files": {
+                                            "description": "What readers may do with files where a directive does not say it, comma-separated: create, upload, rename, delete; \"open\" for all, \"none\" for nothing.",
+                                            "type": "string"
+                                        },
+                                        "height": {
+                                            "type": [
+                                                "string",
+                                                "number"
+                                            ]
+                                        },
+                                        "libraries": {
+                                            "description": "What Java programs may import, comma-separated: scratch, nrw, junit.",
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        },
                         "emoji": {
                             "allOf": [
                                 {
@@ -776,6 +819,49 @@
                                             "type": "string"
                                         }
                                     ]
+                                }
+                            },
+                            "type": "object"
+                        }
+                    ]
+                },
+                "codebude": {
+                    "allOf": [
+                        {
+                            "properties": {
+                                "version": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "properties": {
+                                "cdn": {
+                                    "description": "Use the default CDN (true), a custom HTTP(S) asset base URL, or local assets (false). Defaults to true for PyIDE and false for other elements.",
+                                    "type": [
+                                        "string",
+                                        "boolean"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        },
+                        {
+                            "properties": {
+                                "files": {
+                                    "description": "What readers may do with files where a directive does not say it, comma-separated: create, upload, rename, delete; \"open\" for all, \"none\" for nothing.",
+                                    "type": "string"
+                                },
+                                "height": {
+                                    "type": [
+                                        "string",
+                                        "number"
+                                    ]
+                                },
+                                "libraries": {
+                                    "description": "What Java programs may import, comma-separated: scratch, nrw, junit.",
+                                    "type": "string"
                                 }
                             },
                             "type": "object"

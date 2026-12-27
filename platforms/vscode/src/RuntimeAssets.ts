@@ -11,6 +11,7 @@ export const runtimeLabels: Record<DownloadableElement, string> = {
   blockflow: "Blockflow",
   excalidraw: "Excalidraw",
   geogebra: "GeoGebra",
+  codebude: "Codebude",
   onlineide: "Online IDE",
   openscad: "OpenSCAD",
   mathfield: "Math fields (MathLive)",

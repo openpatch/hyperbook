@@ -112,6 +112,11 @@ hyperbook.store = (function () {
       hyperbook.storeIdeMigration.moveLegacyIdeRows((name) => tx.table(name)),
     );
 
+  // Codebude, the Java IDE: what a reader changed, as plain data Codebude defines.
+  db.version(12).stores({
+    codebude: `id`,
+  });
+
   /**
    * Re-applies the data migrations from v6, v7 and v11 to rows that were imported
    * from an older export. Dexie's `.upgrade()` callbacks only run during a

@@ -1,12 +1,13 @@
 ---
 name: Struktog [Deprecated]
 permaid: struktog
+navigation: hidden
 ---
 
 # Struktog [Deprecated]
 
 :::alert{warn}
-Please use [Struktolab](./struktolab) instead. Struktog integration is no developed anymore.
+**Deprecated:** Struktog is no longer developed. Use [Struktolab](/elements/struktolab) instead.
 :::
 
 Struktog is a Nashi-Shneidermann-Diagram-Editor. It was originally

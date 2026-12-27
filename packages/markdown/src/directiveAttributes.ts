@@ -110,6 +110,36 @@ const ELEMENTS: Record<string, ElementSpec> = {
       "hide-save",
     ),
   },
+  codebude: {
+    attributes: {
+      type: [
+        "java",
+        "python",
+        "web",
+        "p5",
+        "sql",
+        "typst",
+        "openscad",
+        "pythonscad",
+        "ev3",
+      ],
+      mode: ["editor", "preview"],
+      main: true,
+      files: true,
+      compare: true,
+      pass: true,
+      frame: true,
+      ...attrs(
+        "height",
+        "libraries",
+        "packages",
+        "assets",
+        "db",
+        "autorun",
+        "readonly",
+      ),
+    },
+  },
   jsxgraph: {
     attributes: attrs(
       "height",

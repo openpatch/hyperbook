@@ -1,7 +1,12 @@
 ---
 name: Online IDE
 lang: de
+navigation: hidden
 ---
+
+:::alert{warn}
+**Veraltet:** Diese IDE ist veraltet. Verwende stattdessen das [Codebude-Element](/elements/codebude).
+:::
 
 Java-ähnliche Programmiersprache (Compiler, Interpreter, Debugger) mit IDE, die
 komplett im Browser ausgeführt wird.

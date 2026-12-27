@@ -11,6 +11,7 @@ export type ElementAssetConfig = ElementConfig & {
 export const elementCoreFiles = {
   blockflow: [] as string[],
   onlineide: ["style.css"],
+  codebude: ["client.js", "legacy.js", "style.css"],
   sqlide: ["client.js", "style.css"],
   excalidraw: ["client.js", "style.css"],
   openscad: ["client.js", "worker.js", "style.css"],
@@ -29,6 +30,7 @@ export type DownloadableElement = keyof typeof elementCoreFiles;
 export const elementRuntimeFiles: Record<DownloadableElement, string[]> = {
   blockflow: ["player.html"],
   onlineide: ["include/online-ide-embedded.js"],
+  codebude: ["include/codebude-ide.js", "include/jaja/compiler.wasm"],
   sqlide: ["include/sql-ide-embedded.js"],
   excalidraw: ["hyperbook-excalidraw.umd.js"],
   geogebra: ["GeoGebra/deployggb.js"],
@@ -48,6 +50,85 @@ export const elementRuntimeFiles: Record<DownloadableElement, string[]> = {
 };
 
 /**
+ * Parts of a runtime that only some pages need. A directive that uses a part
+ * registers "<element>-<part>" beside "<element>"; a local build then copies
+ * the files under these paths for the parts it met, and everything that
+ * belongs to no part always. The download is still one bundle per element.
+ */
+export const elementRuntimeParts: Partial<
+  Record<DownloadableElement, Record<string, string[]>>
+> = {
+  codebude: {
+    java: ["include/jaja/compiler.wasm"],
+    scratch: ["include/scratch"],
+    python: ["include/python"],
+    sql: ["include/sql"],
+    typst: ["include/typst"],
+    p5: ["include/p5"],
+    // Both have the 3D view; each has a WebAssembly program of its own.
+    openscad: ["include/openscad/openscad.wasm"],
+    pythonscad: [
+      "include/openscad/pythonscad.wasm",
+      "include/openscad/pythonscad.bin",
+    ],
+    scad: ["include/openscad"],
+    ev3: [
+      "include/ev3",
+      "include/blockly",
+      "include/codebude-edit-blocks.js",
+    ],
+  },
+};
+
+/** The element a registered directive belongs to, and the part of its runtime. */
+export function runtimePart(directive: string): {
+  element: string;
+  part?: string;
+} {
+  for (const [element, parts] of Object.entries(elementRuntimeParts)) {
+    const part = directive.slice(element.length + 1);
+    if (
+      directive.startsWith(`${element}-`) &&
+      Object.prototype.hasOwnProperty.call(parts, part)
+    )
+      return { element, part };
+  }
+  return { element: directive };
+}
+
+/**
+ * Whether a file of a runtime belongs to this part, or, without one, to no
+ * part. A file belongs to the part that names the longest path to it.
+ */
+export function isInRuntimePart(
+  element: string,
+  part: string | undefined,
+  file: string,
+): boolean {
+  const parts = elementRuntimeParts[element as DownloadableElement] || {};
+  let owner: string | undefined;
+  let longest = 0;
+  for (const [name, paths] of Object.entries(parts))
+    for (const p of paths)
+      if ((file === p || file.startsWith(`${p}/`)) && p.length > longest) {
+        owner = name;
+        longest = p.length;
+      }
+  return owner === part;
+}
+
+/** Whether a part's files lie somewhere under this folder. */
+export function isAboveRuntimePart(
+  element: string,
+  part: string,
+  folder: string,
+): boolean {
+  return (
+    elementRuntimeParts[element as DownloadableElement]?.[part] || []
+  ).some((p) => p.startsWith(`${folder}/`));
+}
+
+/**
  * Where a host serves this element's runtime from: its shared base (a
  * root-relative string), the element's public CDN ("cdn", an admin's choice
  * for elements the host does not want to serve itself), or nothing (no host,
@@ -64,7 +145,7 @@ export function hostedRuntime(
   ctx: HyperbookContext,
   element: string,
 ): HostedRuntime {
-  if (ctx.cdnElements?.includes(element)) return "cdn";
+  if (ctx.cdnElements?.includes(runtimePart(element).element)) return "cdn";
   return ctx.sharedAssetsBase;
 }
 
@@ -78,9 +159,10 @@ export function hostedRuntime(
  */
 export function elementCdn(
   config: HyperbookJson,
-  element: string,
+  directive: string,
   hosted?: HostedRuntime,
 ): boolean | string {
+  const { element } = runtimePart(directive);
   if (!Object.prototype.hasOwnProperty.call(elementCoreFiles, element))
     return false;
   const value = config.elements?.[element as DownloadableElement]?.cdn;
@@ -479,6 +561,13 @@ export type HyperbookJson = {
     onlineide?: ElementAssetConfig & {
       height?: string | number;
       outputWidth?: string;
+    };
+    codebude?: ElementAssetConfig & {
+      height?: string | number;
+      /** What Java programs may import, comma-separated: scratch, nrw, junit. */
+      libraries?: string;
+      /** What readers may do with files where a directive does not say it, comma-separated: create, upload, rename, delete; "open" for all, "none" for nothing. */
+      files?: string;
     };
     kirimoto?: ElementConfig & {
       height?: string;

@@ -8,6 +8,7 @@ import {
   LeafDirective,
   TextDirective,
 } from "mdast-util-directive";
+import fs from "fs";
 import path from "path";
 import { VFile } from "vfile";
 import { readFile } from "./helper";
@@ -74,6 +75,14 @@ export interface WorkspaceOptions {
   langs: string[];
   /** The main file when the directive does not name one. */
   defaultMain: string;
+  /** Extensions `::file` reads as text here, besides the usual ones. */
+  textExtensions?: string[];
+  /** A name behind the language counts as `file=`: ```java Main.java hidden */
+  bareNames?: boolean;
+  /** Any file will do; none has to be called like the main file. */
+  anyMain?: boolean;
+  /** The solution's files may be named like the reader's. */
+  solutionApart?: boolean;
 }
 
 /** Extensions read as text by `::file`; anything else is fetched as binary. */
@@ -137,7 +146,15 @@ export const collectWorkspace = (
   node: ContainerDirective | LeafDirective | TextDirective,
   file: VFile,
   ctx: HyperbookContext,
-  { name, langs, defaultMain }: WorkspaceOptions,
+  {
+    name,
+    langs,
+    defaultMain,
+    textExtensions = [],
+    bareNames = false,
+    anyMain = false,
+    solutionApart = false,
+  }: WorkspaceOptions,
 ): Workspace => {
   const attributes = node.attributes || {};
   const main =
@@ -147,7 +164,13 @@ export const collectWorkspace = (
 
   const files: WorkspaceFile[] = [];
   const add = (entry: WorkspaceFile, at: unknown) => {
-    if (files.some((f) => f.path === entry.path)) {
+    const isSolution = (f: WorkspaceFile) =>
+      solutionApart && f.role === "solution";
+    if (
+      files.some(
+        (f) => f.path === entry.path && isSolution(f) === isSolution(entry),
+      )
+    ) {
       fileWarning(
         file,
         "duplicate-file",
@@ -167,6 +190,10 @@ export const collectWorkspace = (
       const meta = parseCodeMeta(code.meta);
       let filePath =
         typeof meta.file === "string" ? normalizePath(meta.file) : "";
+      if (!filePath && bareNames) {
+        const word = (code.meta ?? "").trim().split(/\s+/)[0];
+        if (/^[^\s"'=]+\.\w+$/.test(word)) filePath = normalizePath(word);
+      }
 
       if (!filePath) {
         const unknown = Object.keys(meta).filter((k) => !KNOWN_META.has(k));
@@ -240,7 +267,10 @@ export const collectWorkspace = (
           : {}),
       };
 
-      if (isTextPath(filePath) && !isFont) {
+      const isText =
+        isTextPath(filePath) ||
+        textExtensions.includes(path.posix.extname(filePath).toLowerCase());
+      if (isText && !isFont) {
         const content = readFile(src, ctx);
         if (content === null) {
           fileWarning(
@@ -263,7 +293,7 @@ export const collectWorkspace = (
     }
   }
 
-  if (!files.some((f) => f.path === main)) {
+  if (!files.some((f) => f.path === main) && !(anyMain && files.length > 0)) {
     if (files.length > 0) {
       fileWarning(
         file,
@@ -316,6 +346,63 @@ export const scriptFlagsAttribute = (flags: {
   if (flags.readOnly) entries.push("'readOnly': true");
   return entries.length > 0 ? `{${entries.join(", ")}}` : undefined;
 };
+
+/**
+ * The files in the folders `assets` names ("assets", or "assets,levels"),
+ * which lie next to the page, as paths from the page's folder
+ * ("assets/actor/held.png") - the paths a program loads them by. A folder is
+ * looked for in book/ and in public/, which are both served from the site's
+ * root, so the files of both are there to be loaded.
+ */
+export function listAssetFiles(
+  assets: string,
+  ctx: HyperbookContext,
+): { paths: string[]; missing: string[] } {
+  const directory = ctx.navigation.current?.path?.directory || "";
+  const paths = new Set<string>();
+  const missing: string[] = [];
+  for (const folder of assets.split(",").map((f) => f.trim()).filter(Boolean)) {
+    // from the page's folder, and never above the book's root
+    const fromRoot = path.posix.resolve("/", directory, folder);
+    let found = false;
+    for (const base of ["book", "public"]) {
+      const absolute = path.join(ctx.root, base, fromRoot);
+      ctx.dependencies?.add(absolute);
+      let stat: fs.Stats | undefined;
+      try {
+        stat = fs.statSync(absolute);
+      } catch {
+        continue;
+      }
+      if (!stat.isDirectory()) continue;
+      found = true;
+      const walk = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          // hidden files, and the pages and templates a book folder may hold
+          if (entry.name.startsWith(".")) continue;
+          const child = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            walk(child);
+          } else if (entry.isFile() && !/\.(md|hbs)$/i.test(entry.name)) {
+            const site = path.posix.join(
+              fromRoot,
+              path.relative(absolute, child).split(path.sep).join("/"),
+            );
+            const relative = path.posix.relative(
+              path.posix.resolve("/", directory),
+              site,
+            );
+            // the list is JSON inside a <script>
+            if (!/[<>]/.test(relative)) paths.add(relative);
+          }
+        }
+      };
+      walk(absolute);
+    }
+    if (!found) missing.push(folder);
+  }
+  return { paths: [...paths].sort(), missing };
+}
 
 /** The `data-workspace` attribute: base64 of the UTF-8 JSON. */
 export const encodeWorkspace = (workspace: Workspace) =>
@@ -443,10 +530,17 @@ export const fileActionAttributes = (
     name,
     defaults = [],
     accept,
-  }: { name: string; defaults?: FileAction[]; accept: string },
+    configured,
+  }: {
+    name: string;
+    defaults?: FileAction[];
+    accept: string;
+    /** `files` from hyperbook.json, for directives without the attribute. */
+    configured?: string;
+  },
 ): Record<string, string> => {
   const attributes = node.attributes || {};
-  const value = attributes.files;
+  const value = attributes.files ?? configured;
   let actions: FileAction[] = defaults;
   if (typeof value === "string") {
     const words = value

@@ -5,11 +5,14 @@ import { HyperbookContext, elementCdn, hostedRuntime } from "@hyperbook/types";
 import { elementAssetUrl } from "./elementAssets";
 import { Code, Root, Text } from "mdast";
 import path from "path";
-import fs from "fs";
 import { createHash } from "crypto";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
-import { scriptFlagsAttribute, splitScriptFlags } from "./ideWorkspace";
+import {
+  listAssetFiles,
+  scriptFlagsAttribute,
+  splitScriptFlags,
+} from "./ideWorkspace";
 import {
   expectContainerDirective,
   isCode,
@@ -35,63 +38,6 @@ function workspaceFileDataType(dest: string): string {
   if (IMAGE_FILES.test(dest)) return "image";
   if (ASSET_FILES.test(dest)) return "asset";
   return "java";
-}
-
-/**
- * The files in the folders `assets` names ("assets", or "assets,levels"),
- * which lie next to the page, as paths from the page's folder
- * ("assets/actor/held.png") - the paths a program loads them by. A folder is
- * looked for in book/ and in public/, which are both served from the site's
- * root, so the files of both are there to be loaded.
- */
-function listAssetFiles(
-  assets: string,
-  ctx: HyperbookContext,
-): { paths: string[]; missing: string[] } {
-  const directory = ctx.navigation.current?.path?.directory || "";
-  const paths = new Set<string>();
-  const missing: string[] = [];
-  for (const folder of assets.split(",").map((f) => f.trim()).filter(Boolean)) {
-    // from the page's folder, and never above the book's root
-    const fromRoot = path.posix.resolve("/", directory, folder);
-    let found = false;
-    for (const base of ["book", "public"]) {
-      const absolute = path.join(ctx.root, base, fromRoot);
-      ctx.dependencies?.add(absolute);
-      let stat: fs.Stats | undefined;
-      try {
-        stat = fs.statSync(absolute);
-      } catch {
-        continue;
-      }
-      if (!stat.isDirectory()) continue;
-      found = true;
-      const walk = (dir: string) => {
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-          // hidden files, and the pages and templates a book folder may hold
-          if (entry.name.startsWith(".")) continue;
-          const child = path.join(dir, entry.name);
-          if (entry.isDirectory()) {
-            walk(child);
-          } else if (entry.isFile() && !/\.(md|hbs)$/i.test(entry.name)) {
-            const site = path.posix.join(
-              fromRoot,
-              path.relative(absolute, child).split(path.sep).join("/"),
-            );
-            const relative = path.posix.relative(
-              path.posix.resolve("/", directory),
-              site,
-            );
-            // the list is JSON inside a <script>
-            if (!/[<>]/.test(relative)) paths.add(relative);
-          }
-        }
-      };
-      walk(absolute);
-    }
-    if (!found) missing.push(folder);
-  }
-  return { paths: [...paths].sort(), missing };
 }
 
 export default (ctx: HyperbookContext) => () => {

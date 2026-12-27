@@ -141,6 +141,8 @@ Der Befehl verweigert den Lauf, solange das Projekt nicht committete Änderungen
 npx hyperbook migrate --dry-run
 ```
 
+Mit `--codebude` wandelt es auch die IDEs eines Buchs in [Codebude](/elements/codebude) um, ein Element für alle.
+
 ## Unterstützung
 
 Wir [freuen uns von dir zu hören](mailto:contact@openpatch.org), wenn du Unterstützung oder neue Features für deinen Anwendungszweck benötigst.
