@@ -128,6 +128,8 @@ class AccountTest {
 
 `height`, `libraries` und `cdn` lassen sich für das ganze Buch in der `hyperbook.json` unter `elements.codebude` einstellen.
 
+Auf schmalen Bildschirmen stehen die Bereiche übereinander und brauchen mehr Platz, als die `height` hergibt: Das Element wächst dann darüber hinaus, damit nichts abgeschnitten wird und die Seite stattdessen scrollt. Auf breiten Bildschirmen behält das Element genau die `height`.
+
 ## Tests
 
 Eine Datei mit `@Test`-Methoden fügt den Knopf „Tests starten“ hinzu. Mit `hidden` sehen Lernende die Datei nicht, sondern nur den Bericht: eine Zeile für jeden Test, mit seinem `@DisplayName` und dem erwarteten Ergebnis. Braucht ein Test eine Methode, die es noch nicht gibt, steht das im Bericht, und das Programm selbst läuft trotzdem. Geheim ist ein versteckter Test nicht: Er ist Teil der Seite.

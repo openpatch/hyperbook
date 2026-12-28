@@ -127,6 +127,8 @@ class AccountTest {
 
 `height`, `libraries` and `cdn` can be set for the whole book in `hyperbook.json` under `elements.codebude`.
 
+On narrow screens the panels stack above each other and need more room than the `height` gives: the element then grows past it, so that nothing is cut off and the page scrolls instead. On wide screens the element keeps exactly the `height`.
+
 ## Tests
 
 A file with `@Test` methods adds the button "Run tests". With `hidden`, readers do not see the file, only the report: one line for each test, with its `@DisplayName` and what was expected. If the test needs a method that the reader has not written yet, the report says so, and the program itself still runs. A hidden test is not a secret: it is part of the page.

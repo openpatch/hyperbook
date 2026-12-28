@@ -14,6 +14,19 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.130.2
+
+::::tabs
+
+:::tab{title="New :rocket:" id="new"}
+
+**codebude**: updated to version 0.3.1
+
+:::
+
+::::
+
+
 ## v0.130.0
 
 ::::tabs
