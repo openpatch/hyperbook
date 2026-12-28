@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.102.2
+
+### Patch Changes
+
+- [`eda1beb`](https://github.com/openpatch/hyperbook/commit/eda1beb4748a1f0184474f35295bd876921b9791) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Update codebude to 0.3.1.
+
 ## 0.102.1
 
 ### Patch Changes
