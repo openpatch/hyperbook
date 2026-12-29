@@ -39,11 +39,11 @@
 }
 
 /* Narrow screens: Codebude stacks its panels (its own container query at
-   760px), and the stack often needs more room than the configured height.
+   760px, which is a 792px screen with the page's padding), and the stack often needs more room than the configured height.
    The height becomes a minimum: the element grows with its content and the
    page scrolls, instead of panels being cut off. Docked elements fill their
    box and keep the fixed height; previews size to their result either way. */
-@media screen and (max-width: 760px) {
+@media screen and (max-width: 792px) {
   .directive-codebude:not(.preview):not(.hb-docked) {
     height: auto;
     min-height: var(--codebude-height, 500px);
