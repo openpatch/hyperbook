@@ -1,0 +1,9 @@
+{
+  "isStage": true,
+  "variables": {
+    "points": ["Points",0]
+  },
+  "monitors": [
+    {"id":"points","mode":"default","opcode":"data_variable","params":{"VARIABLE":"Points"},"spriteName":null,"value":0,"width":0,"height":0,"x":5,"y":5,"visible":true,"sliderMin":0,"sliderMax":100,"isDiscrete":true}
+  ]
+}

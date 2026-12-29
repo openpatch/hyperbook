@@ -80,6 +80,8 @@ export interface WorkspaceOptions {
   anyMain?: boolean;
   /** The solution's files may be named like the reader's. */
   solutionApart?: boolean;
+  /** Files from elsewhere, which those in the directive replace. */
+  given?: WorkspaceFile[];
 }
 
 /** Extensions read as text by `::file`; anything else is fetched as binary. */
@@ -151,6 +153,7 @@ export const collectWorkspace = (
     bareNames = false,
     anyMain = false,
     solutionApart = false,
+    given = [],
   }: WorkspaceOptions,
 ): Workspace => {
   const attributes = node.attributes || {};
@@ -289,6 +292,10 @@ export const collectWorkspace = (
       }
     }
   }
+
+  for (const entry of given)
+    if (!files.some((f) => f.path === entry.path && !isSecretRole(f.role)))
+      files.push(entry);
 
   if (!files.some((f) => f.path === main) && !(anyMain && files.length > 0)) {
     if (files.length > 0) {

@@ -1,12 +1,12 @@
 ---
-translationOf: "003fac0ad3"
+translationOf: "0fc6e19cc2"
 name: Codebude
 permaid: codebude
 ---
 
 # Codebude
 
-Eine IDE für Java, Python, Websites, SQL, p5.js, Typst, OpenSCAD, PythonSCAD und Roboter, die ganz im Browser läuft: Dateien in Reitern, Ausgabe, Tests, und ein Debugger für Java und Python. [Mehr über Codebude](https://codebude.openpatch.org/) (englisch).
+Eine IDE für Java, Python, Websites, SQL, p5.js, Typst, OpenSCAD, PythonSCAD, Figuren mit Blöcken, Roboter, den Calliope mini und Assembler, die ganz im Browser läuft: Dateien in Reitern, Ausgabe, Tests, und ein Debugger für Java und Python. [Mehr über Codebude](https://codebude.openpatch.org/) (englisch).
 
 Jede Datei ist ein Codeblock mit ihrem Namen. Die Sprache des ersten Blocks sagt, was für ein Projekt es ist; `type` sagt es, wo das nicht reicht.
 
@@ -21,6 +21,9 @@ Jede Datei ist ein Codeblock mit ihrem Namen. Die Sprache des ersten Blocks sagt
 | `scad` | `openscad` | `main.scad` |
 | `python` | `pythonscad` (nötig) | `main.py` |
 | `json` | `ev3` (nötig) | den Blöcken eines Roboters (LEGO EV3) |
+| `calliope` | `calliope` | `main.calliope`, den Blöcken eines Calliope mini |
+| `scratch` | `blockflow` | den Figuren, je ein Ordner mit einer `code.scratch` |
+| `asm` | `assembler` | `main.asm` |
 
 Mit `main="…"` beginnt ein Projekt mit einer anderen Datei.
 
@@ -111,22 +114,25 @@ class AccountTest {
 
 | Attribut | Beschreibung | Standard |
 |---|---|---|
-| `type` | `java`, `python`, `web`, `p5`, `sql`, `typst`, `openscad`, `pythonscad` oder `ev3` | nach dem ersten Block |
+| `type` | `java`, `python`, `web`, `p5`, `sql`, `typst`, `openscad`, `pythonscad`, `ev3`, `calliope`, `blockflow` oder `assembler` | nach dem ersten Block |
 | `mode` | `preview` zeigt nur das Ergebnis, ohne den Code | `editor` |
+| `layout` | `page` zeigt [die ganze IDE](#die-ganze-ide): Dateibaum, Bereiche, Klassendiagramm und Editoren für Bilder und Töne | `compact` |
+| `project` | Ein Ordner des Buchs, dessen Dateien [das Projekt](#ein-projekt-in-einem-ordner) sind | - |
+| `asset-library` | Bilder, Töne und andere Dateien, die Lesende [in ihr Projekt kopieren](#eine-asset-bibliothek) können | - |
 | `main` | Die Datei, mit der das Projekt beginnt | siehe oben |
-| `height` | Höhe des Elements | `500px` |
+| `height` | Höhe des Elements | `500px`, mit `layout="page"` `700px` |
 | `files` | Was Lesende mit Dateien tun dürfen: `create`, `upload`, `rename`, `delete` in beliebiger Auswahl, oder `none` | je nach Art |
 | `readonly` | Lesende können das Projekt starten, aber nicht ändern | - |
 | `autorun` | Startet von selbst, sobald jemand in die Nähe kommt | - |
 | `compare`, `pass`, `frame` | Vergleicht die Zeichnung [mit einer Vorlage](#eine-zeichnung-nachbauen) | - |
 | `packages` | Python: Pakete von [PyPI](https://pypi.org), durch Kommas getrennt. Typst: Pakete, die Lesende importieren dürfen | - |
 | `db` | SQL: eine Datenbank in `public/`, etwa `/welt.sqlite` | - |
-| `libraries` | Java: was Programme importieren dürfen, durch Kommas getrennt: `scratch`, `nrw`, `junit` | `nrw`, `junit`, und `scratch`, wenn eine Datei es importiert |
+| `libraries` | Java: was Programme importieren dürfen, durch Kommas getrennt: `scratch`, `nrw`, `junit`, `zeichnen` | `nrw`, `junit`, und `scratch`, wenn eine Datei es importiert |
 | `assets` | Ordner neben der Seite, durch Kommas getrennt, deren Dateien das Projekt laden kann, zum Beispiel `assets` | - |
 | `id` | Name, unter dem Änderungen gespeichert werden | aus dem Inhalt |
 | `dock` | Lesende können das Element [neben den Text](/advanced/dock) legen | - |
 
-`height`, `libraries` und `cdn` lassen sich für das ganze Buch in der `hyperbook.json` unter `elements.codebude` einstellen.
+`height`, `layout`, `files`, `libraries`, `asset-library` (als `assetLibrary`) und `cdn` lassen sich für das ganze Buch in der `hyperbook.json` unter `elements.codebude` einstellen.
 
 Auf schmalen Bildschirmen stehen die Bereiche übereinander und brauchen mehr Platz, als die `height` hergibt: Das Element wächst dann darüber hinaus, damit nichts abgeschnitten wird und die Seite stattdessen scrollt. Auf breiten Bildschirmen behält das Element genau die `height`.
 
@@ -153,6 +159,224 @@ for _ in range(4):
 - **SQL** arbeitet mit einer Datenbank (`db="/welt.sqlite"`), mit einer Datei `setup.sql` aus `CREATE TABLE` und `INSERT`, oder mit beidem. Alle Lesenden haben ihre eigene Kopie.
 - **Typst**, **OpenSCAD** und **PythonSCAD** folgen dem, was geschrieben wird. Für OpenSCAD sind BOSL2 und MCAD da. Das PDF oder das Modell für den 3D-Drucker gibt es auf Knopfdruck.
 - Mit `mode="preview"` steht nur das Ergebnis auf der Seite: ein Dokument, ein Modell, eine Skizze.
+
+## Figuren mit Blöcken
+
+Ein Projekt der Art `blockflow` hat Figuren, Kostüme, Klänge und die Blöcke von Scratch 3. Es besteht aus vielen Dateien und liegt deshalb [in einem Ordner](#ein-projekt-in-einem-ordner) des Buchs:
+
+::codebude{type="blockflow" project="/codebude/fish" height="620px" id="codebude-fish"}
+
+```md
+::codebude{type="blockflow" project="/codebude/fish" height="620px"}
+```
+
+```
+public/codebude/fish/
+├─ Stage/code.scratch   die Bühne: Blöcke, und Variablen für alle Figuren
+├─ Stage/sea.svg        ein Bühnenbild
+├─ Fish/code.scratch    eine Figur: Blöcke, Position, Größe
+└─ Fish/fish-1.svg      ein Kostüm
+```
+
+Ohne `project` beginnen Lesende mit einer leeren Bühne. Lesende können Figuren hinzufügen und ändern; `files="none"` verbietet neue Dateien. Mit `mode="preview"` steht nur die Bühne auf der Seite.
+
+Diese Dateien schreibst du nicht von Hand: Erstelle das Projekt in [Codebude](https://codebude.openpatch.org/), das auch `.sb3`-Dateien aus Scratch öffnet, lade es als ZIP-Datei herunter und entpacke es in `public/`.
+
+:::alert{info}
+
+Dieser Teil von Codebude enthält die Engine von Scratch und steht, anders als der Rest, unter der Lizenz AGPL-3.0. Ein Buch bekommt ihn nur, wenn eine Seite ihn benutzt.
+
+:::
+
+## Calliope mini und EV3
+
+Mit `calliope` programmiert man einen [Calliope mini](https://calliope.cc) mit den Blöcken von MakeCode. Daneben ist ein Simulator, und ein Knopf speichert das Programm für die Platine oder schickt es in Chrome und Edge über USB dorthin.
+
+::codebude{type="calliope" project="/codebude/face" height="560px" id="codebude-face"}
+
+```md
+::codebude{type="calliope" project="/codebude/face" height="560px"}
+```
+
+`::codebude{type="calliope"}` beginnt ohne Blöcke. `ev3` geht genauso, für einen Roboter LEGO EV3 und mit der Datei `main.blocks`.
+
+## Assembler
+
+`assembler` ist ein kleiner Computer mit Bildschirm, Tasten und einem Speicher, dem Lesende zusehen können, während sie das Programm Schritt für Schritt durchgehen.
+
+:::codebude{height="560px" id="codebude-assembler"}
+
+```asm file="main.asm"
+; Eine rote Linie oben auf dem Bildschirm.
+; Schiebe den Regler für die Geschwindigkeit nach links und sieh ihr zu.
+        LOAD #SCREEN
+        STORE pointer       ; die Adresse des nächsten Pixels
+
+loop:   LOAD #RED
+        STORE [pointer]     ; in die Zelle, deren Adresse in pointer steht
+        LOAD pointer
+        ADD one
+        STORE pointer
+        SUB end             ; 0, wenn die Zeile voll ist
+        JZERO done
+        JUMP loop
+
+done:   HALT
+
+pointer: 0
+one:     1
+end:     SCREEN+32          ; eine Zeile hat 32 Pixel
+```
+
+:::
+
+Das Programm lässt sich für den Game Boy speichern. Alle Befehle stehen in der [Beschreibung des Mini-PCs](https://github.com/openpatch/codebude/tree/main/packages/assembler#readme) (englisch).
+
+## Die ganze IDE
+
+Ohne `layout` ist Codebude für eine Aufgabe in einem Text gemacht. Mit `layout="page"` ist es die IDE von [codebude.openpatch.org](https://codebude.openpatch.org/): ein Dateibaum, Bereiche für Probleme, Konsole, Klassendiagramm und Objekte, die Referenz der Bibliotheken, der Bühnen-Designer und Editoren für Bilder, Töne und Karten.
+
+:::codebude{layout="page" height="640px" files="open" id="codebude-page"}
+
+```java file="Main.java"
+public class Main {
+  public static void main(String[] args) {
+    Animal bee = new Animal("Biene", 6);
+    System.out.println(bee.describe());
+  }
+}
+```
+
+```java file="Animal.java"
+public class Animal {
+  private String name;
+  private int legs;
+
+  public Animal(String name, int legs) {
+    this.name = name;
+    this.legs = legs;
+  }
+
+  public String describe() {
+    return name + " hat " + legs + " Beine";
+  }
+}
+```
+
+:::
+
+````md
+:::codebude{layout="page" height="640px" files="open"}
+
+```java file="Main.java"
+…
+```
+
+:::
+````
+
+Das braucht Platz: Nimm eine Seite mit [`layout: wide`](/advanced/wide-layout-demo), oder lass Lesende das Vollbild öffnen. Ist es schmaler als 760 Pixel, zeigt es den Code oder die Ausgabe, mit Knöpfen zum Wechseln. Für das ganze Buch:
+
+```json title="hyperbook.json"
+{
+  "elements": {
+    "codebude": { "layout": "page" }
+  }
+}
+```
+
+Einzelne Elemente kehren mit `layout="compact"` zurück. Bei `mode="preview"` hat `layout` keine Wirkung.
+
+## Ein Projekt in einem Ordner
+
+`project="/codebude/fish"` nimmt alle Dateien eines Ordners in `public/` oder `book/` als Projekt. Ohne den Schrägstrich am Anfang liegt der Ordner neben der Seite. Das geht mit jeder Art; nenne sie mit `type`.
+
+- Ein Codeblock mit demselben Dateinamen ersetzt die Datei aus dem Ordner. So können sich mehrere Aufgaben ein Projekt teilen.
+- Dateien, die mit einem Punkt beginnen, bleiben weg, in `book/` auch Markdown-Dateien, weil das Seiten sind.
+- `assets` ist etwas anderes: Es fügt Dateien unter dem Pfad hinzu, den sie neben der Seite haben, für Programme, die sie laden.
+
+## Eine Asset-Bibliothek
+
+In einer Asset-Bibliothek suchen Lesende Bilder, Töne und andere Dateien aus und kopieren, was sie brauchen, in ihr Projekt. Nenne einen Ordner des Buchs:
+
+:::codebude{asset-library="/codebude/art" height="460px" id="codebude-library"}
+
+```html file="index.html"
+<!doctype html>
+<html>
+<body>
+  <h1>Mein Haustier</h1>
+  <!-- Nimm ein Bild aus der Asset-Bibliothek, dann: <img src="…"> -->
+</body>
+</html>
+```
+
+:::
+
+````md
+:::codebude{asset-library="/codebude/art"}
+
+```html file="index.html"
+…
+```
+
+:::
+````
+
+Der Knopf für die Bibliothek ist über dem Dateibaum, den der erste Knopf in der Leiste der Reiter öffnet. In Projekten mit Figuren ist er unter der Bühne.
+
+| `asset-library="…"` | |
+|---|---|
+| `/codebude/art` | Ein Ordner in `public/` oder `book/`. Seine Unterordner werden Ordner und Kategorien |
+| `/codebude/art/library.json` | Eine Liste, die du geschrieben hast, etwa mit Namen in mehreren Sprachen. Sie gilt auch, wenn sie in dem Ordner liegt |
+| `https://example.com/art/` | Ein Ordner mit einer `library.json` auf einer anderen Website, die das erlauben muss ([CORS](https://developer.mozilla.org/docs/Web/HTTP/CORS)) |
+| `https://github.com/du/art` | Ein Repository auf GitHub mit einer `library.json`, oder ein Ordner darin |
+
+Mehrere trennst du mit Kommas. `npx @code-bude/cli assets mein-ordner` schreibt die `library.json` eines Ordners; nur Bibliotheken außerhalb des Buchs brauchen sie.
+
+Für Projekte mit Figuren hat eine Bibliothek diese Ordner. Eine Figur kann ihre Blöcke mitbringen:
+
+```
+art/
+├─ costumes/Tiere/biene.svg
+├─ backdrops/wiese.svg
+├─ sounds/plopp.wav
+└─ sprites/Tiere/Katze/   katze-1.svg, katze-2.svg, miau.wav, code.scratch
+```
+
+Mit einer Bibliothek dürfen Lesende Dateien anlegen, wenn `files` nichts anderes sagt. Für das ganze Buch steht sie in `hyperbook.json`:
+
+```json title="hyperbook.json"
+{
+  "elements": {
+    "codebude": { "assetLibrary": "/codebude/art" }
+  }
+}
+```
+
+Dort beginnen Pfade im Hauptordner des Buchs. Ein Element mit `asset-library=""` hat keine. `ev3`, `calliope` und `assembler` haben keine Asset-Bibliothek.
+
+## Eine Anleitung
+
+Eine Datei `tutorial.md` in einem Projekt erscheint als Karte, immer ein Schritt auf einmal. Jede Überschrift mit `##` beginnt einen Schritt:
+
+````md
+:::codebude
+
+```python file="main.py"
+import turtle
+```
+
+```md file="tutorial.md"
+## Vorwärts
+Schreibe `turtle.forward(100)` und starte das Programm.
+
+## Drehen
+Drehe dich jetzt mit `turtle.left(90)`.
+```
+
+:::
+````
 
 ## Eine Zeichnung nachbauen
 

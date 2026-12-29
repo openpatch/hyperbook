@@ -34,7 +34,7 @@ Available:
 \`alert\`, \`audio\`, \`archive\` (files to browse),
 \`bitflow\` (assessments), \`blockflow-editor\`, \`blockflow-player\` (Scratch-like),
 \`bookmarks\`, \`collapsible\`, \`download\`, \`embed\`, \`excalidraw\` (drawings),
-\`file\`, \`geogebra\`, \`h5p\`, \`codebude\` (one IDE for Java, Python, websites, SQL, p5.js, Typst and OpenSCAD, with tests), \`jmp\` (Java memory diagrams),
+\`file\`, \`geogebra\`, \`h5p\`, \`codebude\` (one IDE for Java, Python, websites, SQL, p5.js, Typst, OpenSCAD, Scratch blocks, EV3, Calliope and assembler, with tests), \`jmp\` (Java memory diagrams),
 \`jsxgraph\`, \`kirimoto\` (3D models), \`learningmap\`, \`mermaid\` (diagrams),
 \`multievent\`, \`pagelist\`, \`passwordlist\`,
 \`pdf\` (PDF documents, also built from Typst),

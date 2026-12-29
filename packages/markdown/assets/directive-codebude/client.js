@@ -68,6 +68,14 @@ hyperbook.codebude = (function () {
     return project;
   }
 
+  /** The asset libraries: addresses, or "#id" for a list in this page. */
+  const librariesOf = (refs) =>
+    JSON.parse(refs).flatMap((ref) => {
+      if (!ref.startsWith("#")) return new URL(ref, document.baseURI).href;
+      const list = document.getElementById(ref.slice(1))?.textContent;
+      return list ? JSON.parse(list) : [];
+    });
+
   /**
    * What the reader changed. Without anything of Codebude's own, the work saved
    * under the same id by the element that was here before, which stays saved.
@@ -93,7 +101,8 @@ hyperbook.codebude = (function () {
 
   /** @param {HTMLElement} elem */
   async function start(elem) {
-    const { src, libraries, readonly, mode, autorun, files } = elem.dataset;
+    const { src, libraries, readonly, mode, autorun, files, layout } =
+      elem.dataset;
     try {
       await import(new URL(src, document.baseURI).href);
     } catch (e) {
@@ -111,6 +120,9 @@ hyperbook.codebude = (function () {
     ide.setAttribute("file-actions", files ?? "none");
     if (readonly) ide.setAttribute("readonly", "");
     if (mode === "preview") ide.setAttribute("layout", "player");
+    else if (layout) ide.setAttribute("layout", layout);
+    if (elem.dataset.assetLibrary)
+      ide.assetLibrary = librariesOf(elem.dataset.assetLibrary);
     if (autorun) ide.setAttribute("autorun", "");
     const table = hyperbook.store.db.codebude;
     // Only the result: there is nothing a reader could change or lose.

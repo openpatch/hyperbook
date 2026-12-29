@@ -1,0 +1,36 @@
+{
+  "x": -120,
+  "y": 0,
+  "rotationStyle": "left-right",
+  "layerOrder": 2,
+  "costumes": [
+    {"file":"fish-1.svg"},
+    {"file":"fish-2.svg"}
+  ],
+  "blocks": {
+    "b23": {"opcode":"event_whenflagclicked","next":"b24","parent":null,"inputs":{},"fields":{},"shadow":false,"topLevel":true,"x":40,"y":40},
+    "b24": {"opcode":"control_forever","next":null,"parent":"b23","inputs":{"SUBSTACK":[2,"b25"]},"fields":{},"shadow":false,"topLevel":false},
+    "b25": {"opcode":"control_if","next":"b28","parent":"b24","inputs":{"CONDITION":[2,"c16"],"SUBSTACK":[2,"b26"]},"fields":{},"shadow":false,"topLevel":false},
+    "b26": {"opcode":"motion_pointindirection","next":"b27","parent":"b25","inputs":{"DIRECTION":[1,[8,"90"]]},"fields":{},"shadow":false,"topLevel":false},
+    "b27": {"opcode":"motion_changexby","next":null,"parent":"b26","inputs":{"DX":[1,[4,"6"]]},"fields":{},"shadow":false,"topLevel":false},
+    "b28": {"opcode":"control_if","next":"b31","parent":"b25","inputs":{"CONDITION":[2,"c18"],"SUBSTACK":[2,"b29"]},"fields":{},"shadow":false,"topLevel":false},
+    "b29": {"opcode":"motion_pointindirection","next":"b30","parent":"b28","inputs":{"DIRECTION":[1,[8,"-90"]]},"fields":{},"shadow":false,"topLevel":false},
+    "b30": {"opcode":"motion_changexby","next":null,"parent":"b29","inputs":{"DX":[1,[4,"-6"]]},"fields":{},"shadow":false,"topLevel":false},
+    "b31": {"opcode":"control_if","next":"b33","parent":"b28","inputs":{"CONDITION":[2,"c20"],"SUBSTACK":[2,"b32"]},"fields":{},"shadow":false,"topLevel":false},
+    "b32": {"opcode":"motion_changeyby","next":null,"parent":"b31","inputs":{"DY":[1,[4,"6"]]},"fields":{},"shadow":false,"topLevel":false},
+    "b33": {"opcode":"control_if","next":null,"parent":"b31","inputs":{"CONDITION":[2,"c22"],"SUBSTACK":[2,"b34"]},"fields":{},"shadow":false,"topLevel":false},
+    "b34": {"opcode":"motion_changeyby","next":null,"parent":"b33","inputs":{"DY":[1,[4,"-6"]]},"fields":{},"shadow":false,"topLevel":false},
+    "m15": {"opcode":"sensing_keyoptions","next":null,"parent":"c16","inputs":{},"fields":{"KEY_OPTION":["right arrow",null]},"shadow":true,"topLevel":false},
+    "c16": {"opcode":"sensing_keypressed","next":null,"parent":"b25","inputs":{"KEY_OPTION":[1,"m15"]},"fields":{},"shadow":false,"topLevel":false},
+    "m17": {"opcode":"sensing_keyoptions","next":null,"parent":"c18","inputs":{},"fields":{"KEY_OPTION":["left arrow",null]},"shadow":true,"topLevel":false},
+    "c18": {"opcode":"sensing_keypressed","next":null,"parent":"b28","inputs":{"KEY_OPTION":[1,"m17"]},"fields":{},"shadow":false,"topLevel":false},
+    "m19": {"opcode":"sensing_keyoptions","next":null,"parent":"c20","inputs":{},"fields":{"KEY_OPTION":["up arrow",null]},"shadow":true,"topLevel":false},
+    "c20": {"opcode":"sensing_keypressed","next":null,"parent":"b31","inputs":{"KEY_OPTION":[1,"m19"]},"fields":{},"shadow":false,"topLevel":false},
+    "m21": {"opcode":"sensing_keyoptions","next":null,"parent":"c22","inputs":{},"fields":{"KEY_OPTION":["down arrow",null]},"shadow":true,"topLevel":false},
+    "c22": {"opcode":"sensing_keypressed","next":null,"parent":"b33","inputs":{"KEY_OPTION":[1,"m21"]},"fields":{},"shadow":false,"topLevel":false},
+    "b1": {"opcode":"event_whenflagclicked","next":"b2","parent":null,"inputs":{},"fields":{},"shadow":false,"topLevel":true,"x":420,"y":40},
+    "b2": {"opcode":"control_forever","next":null,"parent":"b1","inputs":{"SUBSTACK":[2,"b3"]},"fields":{},"shadow":false,"topLevel":false},
+    "b3": {"opcode":"looks_nextcostume","next":"b4","parent":"b2","inputs":{},"fields":{},"shadow":false,"topLevel":false},
+    "b4": {"opcode":"control_wait","next":null,"parent":"b3","inputs":{"DURATION":[1,[5,"0.2"]]},"fields":{},"shadow":false,"topLevel":false}
+  }
+}

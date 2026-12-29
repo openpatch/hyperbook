@@ -1,0 +1,67 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block id="jGCoM^JHk)rwRjlhqxhB" type="device_button_selected_event" x="0" y="170">
+    <field name="NAME">Button.A</field>
+    <value name="eventType">
+      <shadow type="control_button_event_click">
+      </shadow>
+    </value>
+    <statement name="HANDLER">
+      <block id="E7oM^)L@qyxg;0TlOy9#" type="basic_show_icon">
+        <field name="i">IconNames.Happy</field>
+        <next>
+          <block id="DYk58D+W7f+m#ljW.Jmv" type="device_set_led_color">
+            <value name="color">
+              <shadow type="colorNumberPicker">
+                <field name="value">0x00ff00</field>
+              </shadow>
+            </value>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block id=",xA4:j9s2gGO*cTIBpW@" type="device_button_selected_event" x="0" y="390">
+    <field name="NAME">Button.B</field>
+    <value name="eventType">
+      <shadow type="control_button_event_click">
+      </shadow>
+    </value>
+    <statement name="HANDLER">
+      <block id="m3]OeHCD7gP.;ioHBPP!" type="basic_show_icon">
+        <field name="i">IconNames.Sad</field>
+        <next>
+          <block id="NfKF~VvnSrdV*.eca9l(" type="device_set_led_color">
+            <value name="color">
+              <shadow type="colorNumberPicker">
+                <field name="value">0xff0000</field>
+              </shadow>
+            </value>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block id="bH+l9N-8pESF1D]4,.)y" type="device_button_selected_event" x="0" y="610">
+    <field name="NAME">Button.AB</field>
+    <value name="eventType">
+      <shadow type="control_button_event_click">
+      </shadow>
+    </value>
+    <statement name="HANDLER">
+      <block id="CtFzkR!N+$AYN4_T}M8]" type="basic_show_icon">
+        <field name="i">IconNames.Asleep</field>
+        <next>
+          <block id="0.=SM[sAitJKIt~pT,7?" type="device_turn_rgb_led_off">
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block id="xRRgvHNlG#rZ^u`HECiY" type="pxt-on-start" x="0" y="0">
+    <statement name="HANDLER">
+      <block id="F[bdJSL0=G@.7GrY6?~l" type="basic_show_icon">
+        <field name="i">IconNames.Heart</field>
+      </block>
+    </statement>
+  </block>
+</xml>

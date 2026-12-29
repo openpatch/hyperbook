@@ -1,0 +1,17 @@
+{
+  "x": 120,
+  "y": 60,
+  "layerOrder": 1,
+  "blocks": {
+    "b9": {"opcode":"event_whenflagclicked","next":"b10","parent":null,"inputs":{},"fields":{},"shadow":false,"topLevel":true,"x":40,"y":40},
+    "b10": {"opcode":"data_setvariableto","next":"b11","parent":"b9","inputs":{"VALUE":[1,[10,"0"]]},"fields":{"VARIABLE":["Points","points"]},"shadow":false,"topLevel":false},
+    "b11": {"opcode":"control_forever","next":null,"parent":"b10","inputs":{"SUBSTACK":[2,"b12"]},"fields":{},"shadow":false,"topLevel":false},
+    "b12": {"opcode":"control_if","next":null,"parent":"b11","inputs":{"CONDITION":[2,"c6"],"SUBSTACK":[2,"b13"]},"fields":{},"shadow":false,"topLevel":false},
+    "b13": {"opcode":"data_changevariableby","next":"b14","parent":"b12","inputs":{"VALUE":[1,[4,"1"]]},"fields":{"VARIABLE":["Points","points"]},"shadow":false,"topLevel":false},
+    "b14": {"opcode":"motion_gotoxy","next":null,"parent":"b13","inputs":{"X":[3,"r7",[4,"0"]],"Y":[3,"r8",[4,"0"]]},"fields":{},"shadow":false,"topLevel":false},
+    "m5": {"opcode":"sensing_touchingobjectmenu","next":null,"parent":"c6","inputs":{},"fields":{"TOUCHINGOBJECTMENU":["Fish",null]},"shadow":true,"topLevel":false},
+    "r7": {"opcode":"operator_random","next":null,"parent":"b14","inputs":{"FROM":[1,[4,"-210"]],"TO":[1,[4,"210"]]},"fields":{},"shadow":false,"topLevel":false},
+    "r8": {"opcode":"operator_random","next":null,"parent":"b14","inputs":{"FROM":[1,[4,"-110"]],"TO":[1,[4,"160"]]},"fields":{},"shadow":false,"topLevel":false},
+    "c6": {"opcode":"sensing_touchingobject","next":null,"parent":"b12","inputs":{"TOUCHINGOBJECTMENU":[1,"m5"]},"fields":{},"shadow":false,"topLevel":false}
+  }
+}

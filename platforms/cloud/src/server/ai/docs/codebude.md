@@ -14,6 +14,13 @@ of the project; `type="…"` names it where that is not enough:
 | `typst` | `typ` | `main.typ` |
 | `openscad` | `scad` | `main.scad` |
 | `pythonscad` (name it) | `python` | `main.py` |
+| `ev3` (name it) | `json` | `main.blocks`, blocks for a LEGO EV3 |
+| `calliope` | `calliope` | `main.calliope`, MakeCode blocks |
+| `blockflow` | `scratch` | sprites with Scratch blocks, `Cat/code.scratch` for each |
+| `assembler` | `asm` | `main.asm`, a mini PC with one accumulator |
+
+Never write the files of `ev3`, `calliope` and `blockflow` yourself: leave them out, or take a
+project the book has with `project="/folder"`.
 
 ## Java
 
@@ -75,7 +82,10 @@ Scratch for Java.
 
 ## Attributes
 
-`type`, `mode="preview"` (only the result, no code), `main`, `height` (default
+`type`, `mode="preview"` (only the result, no code), `layout="page"` (the whole
+IDE with file tree and panels), `project` (a folder in `public/` with the files
+of the project), `asset-library` (folders in `public/` or addresses with
+pictures and sounds readers can copy into their project), `main`, `height` (default
 `500px`), `files` (what readers may do: `create,upload,rename,delete` or
 `none`), `readonly`, `autorun`, `compare`, `pass`, `frame`, `packages` (Python:
 PyPI), `db` (SQL), `libraries` (Java: `scratch` for
@@ -87,3 +97,6 @@ Pictures, sounds and maps: `::file{path="bee.png" src="/bee.png"}`. Files next
 to the page that the code names in quotation marks are found by themselves.
 
 Not available in Java: Swing, JavaFX, networking, `DatabaseConnector`.
+
+A block `md file="tutorial.md"` is a card beside the program that shows one step
+at a time; each `##` begins a step.

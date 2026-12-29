@@ -58,6 +58,9 @@ const CODEBUDE_LABELS: Record<string, string> = {
   openscad: "dock-label-openscad",
   pythonscad: "dock-label-pythonscad",
   ev3: "dock-label-ev3",
+  calliope: "dock-label-calliope",
+  blockflow: "dock-label-blockflow",
+  assembler: "dock-label-assembler",
 };
 
 export default (_ctx: HyperbookContext, legacyLabels?: Record<string, string>) => () => {

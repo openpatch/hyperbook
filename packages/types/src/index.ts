@@ -59,6 +59,9 @@ export const elementRuntimeParts: Partial<
       "include/blockly",
       "include/codebude-edit-blocks.js",
     ],
+    calliope: ["include/calliope", "include/codebude-edit-calliope.js"],
+    blockflow: ["include/blockflow"],
+    assembler: ["include/assembler"],
   },
 };
 
@@ -537,10 +540,14 @@ export type HyperbookJson = {
     };
     codebude?: ElementAssetConfig & {
       height?: string | number;
-      /** What Java programs may import, comma-separated: scratch, nrw, junit. */
+      /** What Java programs may import, comma-separated: scratch, nrw, junit, zeichnen. */
       libraries?: string;
       /** What readers may do with files where a directive does not say it, comma-separated: create, upload, rename, delete; "open" for all, "none" for nothing. */
       files?: string;
+      /** The layout where a directive does not say it: "compact" for a task inside a text (default), "page" for the whole IDE with file tree and panels. */
+      layout?: "compact" | "page";
+      /** What readers can copy into their projects, comma-separated: folders of the book, a library.json, or addresses. */
+      assetLibrary?: string;
     };
     kirimoto?: ElementConfig & {
       height?: string;

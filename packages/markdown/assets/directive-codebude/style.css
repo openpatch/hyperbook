@@ -42,13 +42,14 @@
    760px, which is a 792px screen with the page's padding), and the stack often needs more room than the configured height.
    The height becomes a minimum: the element grows with its content and the
    page scrolls, instead of panels being cut off. Docked elements fill their
-   box and keep the fixed height; previews size to their result either way. */
+   box and keep the fixed height; previews size to their result either way, and
+   the page layout shows one part at a time. */
 @media screen and (max-width: 792px) {
-  .directive-codebude:not(.preview):not(.hb-docked) {
+  .directive-codebude:not(.preview):not(.page):not(.hb-docked) {
     height: auto;
     min-height: var(--codebude-height, 500px);
   }
-  .directive-codebude:not(.preview):not(.hb-docked) > codebude-ide {
+  .directive-codebude:not(.preview):not(.page):not(.hb-docked) > codebude-ide {
     height: auto;
     --codebude-min-height: var(--codebude-height, 500px);
     --codebude-output-max: none;

@@ -14,6 +14,26 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.131.0
+
+::::tabs
+
+:::tab{title="New :rocket:" id="new"}
+
+**codebude**: updated to version 0.4.1, with three new types of projects: [`blockflow`](/elements/codebude#sprites-with-blocks) has sprites and the blocks of Scratch, [`calliope`](/elements/codebude#calliope-mini-and-ev3) programs a Calliope mini with a simulator, and [`assembler`](/elements/codebude#assembler) is a mini PC whose memory can be watched.
+
+**codebude**: [`layout="page"`](/elements/codebude#the-whole-ide) shows the whole IDE with file tree, panels, class diagram and editors for pictures and sounds, for one element or, in `hyperbook.json`, for the whole book.
+
+**codebude**: [`asset-library="/folder"`](/elements/codebude#an-asset-library) offers readers pictures, sounds and other files that they can copy into their project. A folder of the book is enough, no list is needed.
+
+**codebude**: [`project="/folder"`](/elements/codebude#a-project-in-a-folder) takes all files of a folder as the project.
+
+**codebude**: a file `tutorial.md` in a project is [a card that shows one step at a time](/elements/codebude#a-tutorial).
+
+:::
+
+::::
+
 ## v0.130.2
 
 ::::tabs

@@ -12,6 +12,7 @@ import {
 } from "mdast-util-directive";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
+import { LibrarySource, assetLibraries, projectFiles } from "./codebudeAssets";
 import { elementAssetUrl } from "./elementAssets";
 import {
   expectDirective,
@@ -26,6 +27,7 @@ import {
   encodeWorkspace,
   FileAction,
   fileActionAttributes,
+  isTextPath,
   listAssetFiles,
   WorkspaceFile,
 } from "./ideWorkspace";
@@ -48,6 +50,10 @@ interface ProjectType {
   files?: FileAction[];
   /** It shows something by itself, so a page can show only that. */
   shows?: boolean;
+  /** Its files are not called like the main one: any will do. */
+  anyMain?: boolean;
+  /** There is no asset library for it. */
+  noLibrary?: boolean;
 }
 
 /** The project types of Codebude, by the name `type="…"` takes. */
@@ -58,6 +64,7 @@ export const CODEBUDE_TYPES: Record<string, ProjectType> = {
     main: "Main.java",
     parts: ["java"],
     files: ["create", "rename", "delete"],
+    anyMain: true,
   },
   python: { langs: ["python", "py"], main: "main.py", parts: ["python"] },
   web: { langs: ["html"], main: "index.html", parts: [], shows: true },
@@ -67,7 +74,13 @@ export const CODEBUDE_TYPES: Record<string, ProjectType> = {
     parts: ["p5"],
     shows: true,
   },
-  sql: { langs: ["sql", "mysql"], main: "main.sql", parts: ["sql"], shows: true },
+  sql: {
+    langs: ["sql", "mysql"],
+    main: "main.sql",
+    parts: ["sql"],
+    shows: true,
+    anyMain: true,
+  },
   typst: {
     langs: ["typ", "typst"],
     main: "main.typ",
@@ -89,7 +102,34 @@ export const CODEBUDE_TYPES: Record<string, ProjectType> = {
     files: ["upload"],
     shows: true,
   },
-  ev3: { langs: ["json", "blocks"], main: "main.blocks", parts: ["ev3"] },
+  ev3: {
+    langs: ["json", "blocks"],
+    main: "main.blocks",
+    parts: ["ev3"],
+    noLibrary: true,
+  },
+  calliope: {
+    langs: ["calliope"],
+    main: "main.calliope",
+    parts: ["calliope"],
+    noLibrary: true,
+  },
+  // Sprites with the blocks of Scratch: each is a folder with its blocks,
+  // costumes and sounds, so readers may add and change files.
+  blockflow: {
+    langs: ["scratch"],
+    main: "Stage/code.scratch",
+    parts: ["blockflow"],
+    files: ["create", "upload", "rename", "delete"],
+    shows: true,
+    anyMain: true,
+  },
+  assembler: {
+    langs: ["asm", "assembler"],
+    main: "main.asm",
+    parts: ["assembler"],
+    noLibrary: true,
+  },
 };
 
 type Directive = ContainerDirective | LeafDirective | TextDirective;
@@ -127,6 +167,9 @@ const TEXT_FILES = [
   ".atlas",
   ".sql",
   ".blocks",
+  ".calliope",
+  ".scratch",
+  ".asm",
 ];
 
 /** A path in a program: "assets/bee.png". */
@@ -159,14 +202,15 @@ interface AssetList {
   files: WorkspaceFile[];
 }
 
-const assetListNode = ({ id, files }: AssetList) => ({
+/** JSON for the client, once in a page however many IDEs read it. */
+const dataNode = (id: string, content: unknown) => ({
   type: "codebudeAssets",
   data: {
     hName: "script",
     hProperties: { type: "application/json", id },
     // Nothing in a file may end the script element.
     hChildren: [
-      { type: "text", value: JSON.stringify(files).replace(/</g, "\\u003c") },
+      { type: "text", value: JSON.stringify(content).replace(/</g, "\\u003c") },
     ],
   },
 });
@@ -182,6 +226,7 @@ export default (ctx: HyperbookContext) => () => {
   return (tree: Root, file: VFile) => {
     const assetLists = new Map<string, AssetList>();
     const lists: AssetList[] = [];
+    const libraryLists = new Map<string, { id: string; library: unknown }>();
     visit(tree, function (node) {
       if (!isDirective(node) || node.name !== name) return;
 
@@ -210,9 +255,38 @@ export default (ctx: HyperbookContext) => () => {
         );
       }
       const isPreview = mode === "preview";
+      const layout = attributes.layout ?? config?.layout ?? "compact";
+      if (!["compact", "page"].includes(layout)) {
+        warn(
+          "invalid-attribute-value",
+          `The codebude directive does not know layout="${layout}"; use compact or page.`,
+        );
+      }
+      if (isPreview && attributes.layout) {
+        warn("ignored-attribute", `mode="preview" has no layout="…".`);
+      }
+      const isPage = layout === "page" && !isPreview;
 
       recordStoredElement(file, name, id, node);
       expectDirective(node, file, name, ["leaf", "container"]);
+
+      // A project that lies in a folder of the book.
+      let given: WorkspaceFile[] = [];
+      if (attributes.project) {
+        const found = projectFiles(
+          attributes.project,
+          ctx,
+          (p) =>
+            isTextPath(p) ||
+            TEXT_FILES.includes(path.posix.extname(p).toLowerCase()),
+        );
+        if (found) given = found;
+        else
+          warn(
+            "missing-file",
+            `The folder "${attributes.project}" that project="…" names does not exist.`,
+          );
+      }
 
       const workspace = collectWorkspace(node, file, ctx, {
         name,
@@ -221,7 +295,8 @@ export default (ctx: HyperbookContext) => () => {
         textExtensions: TEXT_FILES,
         bareNames: true,
         solutionApart: true,
-        anyMain: typeName === "java" || typeName === "sql",
+        anyMain: !!type.anyMain,
+        given,
       });
       const { files } = workspace;
 
@@ -346,6 +421,38 @@ export default (ctx: HyperbookContext) => () => {
       );
       if (mainAt > 0) files.unshift(...files.splice(mainAt, 1));
 
+      // What readers can copy into their project.
+      const libraryNames = attributes["asset-library"] ?? config?.assetLibrary;
+      const sources: LibrarySource[] = [];
+      if (libraryNames && type.noLibrary) {
+        if (attributes["asset-library"])
+          warn(
+            "ignored-attribute",
+            `type="${typeName}" has no asset library, so asset-library="…" does nothing.`,
+          );
+      } else if (libraryNames && !isPreview) {
+        const found = assetLibraries(String(libraryNames), ctx);
+        for (const missing of found.missing)
+          warn(
+            "missing-file",
+            `The asset library "${missing}" does not exist.`,
+          );
+        sources.push(...found.sources);
+      }
+      // "#id" is a list in this page.
+      const libraryRefs = sources.map((source) => {
+        if ("url" in source) return source.url;
+        let list = libraryLists.get(source.folder);
+        if (!list) {
+          list = {
+            id: `codebude-library-${libraryLists.size + 1}`,
+            library: source.library,
+          };
+          libraryLists.set(source.folder, list);
+        }
+        return `#${list.id}`;
+      });
+
       registerDirective(file, name, ["client.js"], ["style.css"], []);
       const parts = [
         ...type.parts,
@@ -354,21 +461,36 @@ export default (ctx: HyperbookContext) => () => {
       for (const part of parts) registerDirective(file, `${name}-${part}`);
 
       const height =
-        attributes.height || (isPreview ? undefined : config?.height || "500px");
+        attributes.height || (isPreview ? undefined : config?.height || (isPage ? "700px" : "500px"));
       const { "data-files": fileActions = "none" } = fileActionAttributes(
         node,
         file,
         {
           name,
-          defaults: type.files,
+          // Taking something from a library makes a file.
+          defaults:
+            sources.length > 0
+              ? [...new Set<FileAction>([...(type.files ?? []), "create"])]
+              : type.files,
           accept: "",
           configured: config?.files,
         },
       );
 
+      if (
+        sources.length > 0 &&
+        attributes["asset-library"] &&
+        !fileActions.split(",").includes("create")
+      ) {
+        warn(
+          "ignored-attribute",
+          `Readers can only take something from the asset library if files="…" allows create.`,
+        );
+      }
+
       data.hName = "div";
       data.hProperties = {
-        class: ["directive-codebude", ...(isPreview ? ["preview"] : [])],
+        class: ["directive-codebude", ...(isPreview ? ["preview"] : []), ...(isPage ? ["page"] : [])],
         id,
         "data-src": elementAssetUrl(ctx, name, "include/codebude-ide.js"),
         "data-workspace": encodeWorkspace(workspace),
@@ -378,6 +500,10 @@ export default (ctx: HyperbookContext) => () => {
         "data-files": fileActions.split(",").join(" "),
         ...("readonly" in attributes ? { "data-readonly": "true" } : {}),
         ...(isPreview ? { "data-mode": "preview" } : {}),
+        ...(isPage ? { "data-layout": "page" } : {}),
+        ...(libraryRefs.length > 0
+          ? { "data-asset-library": JSON.stringify(libraryRefs) }
+          : {}),
         ...("autorun" in attributes || (isPreview && type.shows)
           ? { "data-autorun": "true" }
           : {}),
@@ -389,6 +515,9 @@ export default (ctx: HyperbookContext) => () => {
       };
       data.hChildren = [];
     });
-    for (const list of lists) tree.children.push(assetListNode(list) as never);
+    for (const { id, files } of lists)
+      tree.children.push(dataNode(id, files) as never);
+    for (const { id, library } of libraryLists.values())
+      tree.children.push(dataNode(id, library) as never);
   };
 };
