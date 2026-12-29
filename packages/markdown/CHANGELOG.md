@@ -1,5 +1,15 @@
 # @hyperbook/markdown
 
+## 0.103.0
+
+### Minor Changes
+
+- [`a3e0c9e`](https://github.com/openpatch/hyperbook/commit/a3e0c9ee71f27e2b41d846195d9250b01cd92e43) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Codebude: new types `calliope` (Calliope mini), `blockflow` (sprites with the blocks of Scratch) and `assembler` (a mini PC). `layout="page"` shows the whole IDE with file tree, panels and editors, for one element or the whole book. `project="/folder"` takes a project from a folder of the book, and `asset-library="/folder"` offers readers pictures, sounds and other files that they can copy into their project.
+
+### Patch Changes
+
+- [`e5c102f`](https://github.com/openpatch/hyperbook/commit/e5c102f178f35f9b54ba10eaa2ee581041b48895) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Codebude is no longer cut off on screens between 760 and 792 pixels wide.
+
 ## 0.102.2
 
 ### Patch Changes
