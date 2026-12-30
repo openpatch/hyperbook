@@ -1,5 +1,16 @@
 # @hyperbook/vscode-extension
 
+## 0.62.3
+
+### Patch Changes
+
+- [`af04dd0`](https://github.com/openpatch/hyperbook/commit/af04dd09e0956504ea0e6744c9991a15c08b9a35) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - In dark mode, text on brand-coloured buttons of Codebude, tiles, the share dialog and the account menu can be read, also in books whose `brandDark` and `brandText` are the same colour.
+
+  `/` can be typed in Codebude's editor. It opened the search of the book instead.
+
+- Updated dependencies [[`af04dd0`](https://github.com/openpatch/hyperbook/commit/af04dd09e0956504ea0e6744c9991a15c08b9a35)]:
+  - @hyperbook/markdown@0.103.3
+
 ## 0.62.2
 
 ### Patch Changes
