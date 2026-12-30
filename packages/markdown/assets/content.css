@@ -9,8 +9,23 @@ figure {
   font-family: hyperbook-body, sans-serif;
 }
 
+/* A word that is wider than the line, such as a web address used as link text,
+   breaks instead of pushing the page sideways on a phone. `break-word` rather
+   than `anywhere`: it leaves the minimum width of table cells alone, so wide
+   tables keep scrolling instead of squeezing their columns. */
+.hyperbook-markdown {
+  overflow-wrap: break-word;
+}
+
 .hyperbook-markdown a {
   color: var(--color-brand);
+}
+
+/* A formula wider than the page scrolls in its own box. */
+.hyperbook-markdown .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .hyperbook-markdown hr {

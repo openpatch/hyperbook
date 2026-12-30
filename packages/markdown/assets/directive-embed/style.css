@@ -1,5 +1,8 @@
 .directive-embed {
+  box-sizing: border-box;
   width: 100%;
+  /* The author can set a fixed width, which may be wider than the screen. */
+  max-width: 100%;
   position: relative;
   overflow: hidden;
   border-radius: 8px;
@@ -53,7 +56,8 @@
   max-width: 600px;
 }
 
-.directive-embed .consent-banner-url {
+.directive-embed .consent-banner-url,
+.directive-embed .directive-embed-consent-banner-url {
   font-size: 0.85em;
   word-break: break-all;
 }

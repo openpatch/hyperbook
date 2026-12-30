@@ -47,6 +47,18 @@ span>code:where(:not(.directive-bitflow *)) {
   border-radius: 8px;
   padding: 0.2rem;
   display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Long inline code wraps inside its box: a flex item has to be allowed to get
+   narrower than its text, and the copy button keeps its size. */
+span>code:where(:not(.directive-bitflow *))>[data-line] {
+  min-width: 0;
+}
+
+span>code:where(:not(.directive-bitflow *))>button.rehype-pretty-copy {
+  flex-shrink: 0;
 }
 
 code {

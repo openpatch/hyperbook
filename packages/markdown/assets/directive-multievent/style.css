@@ -31,6 +31,16 @@
   background-color: transparent;
 }
 
+/* A table the author wrote carries no class. On a phone it scrolls in its own
+   box, as tables do in the rest of the book. */
+@media screen and (max-width: 600px) {
+  .hyperbook-markdown .directive-multievent.multievent table:not([class]) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
 .hyperbook-markdown .directive-multievent.multievent table tr {
   background-color: transparent;
   border: none;
@@ -68,6 +78,14 @@
 
 .directive-multievent textarea {
   max-width: 100%;
+}
+
+/* A field sized to a long solution must not be wider than the page; the
+   padding and border come on top of the width. */
+.directive-multievent input.multiEvInp,
+.directive-multievent input.multiEvInpYZ,
+.directive-multievent select.multiEvSel {
+  max-width: calc(100% - 0.7em - 2px);
 }
 
 /* A select ignores line-height; give it the others' height. */

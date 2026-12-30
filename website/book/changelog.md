@@ -14,6 +14,22 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.131.1
+
+::::tabs
+
+:::tab{title="Fixed :bug:" id="fixed"}
+
+**markdown**: Pages no longer scroll sideways on phones. Long web addresses and long inline code wrap, wide formulas and tables inside [multievent](/elements/multievent) scroll in their own box, and embeds with a fixed width and quiz fields with long answers are never wider than the page.
+
+**embed**: The address in the consent box stays inside the box.
+
+**codebude**: updated to version 0.4.2. In dark mode, the mini PC of [`assembler`](/elements/codebude#assembler) can be read again, and the stages of `ev3`, `blockflow` and `calliope` are no longer on a light background.
+
+:::
+
+::::
+
 ## v0.131.0
 
 ::::tabs
