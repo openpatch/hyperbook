@@ -1,5 +1,13 @@
 # @hyperbook/vscode-extension
 
+## 0.62.2
+
+### Patch Changes
+
+- [`0da3390`](https://github.com/openpatch/hyperbook/commit/0da3390a3d4921497d8c952e061580ef9883247e) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Codebude with `layout="page"` has buttons to open and export a project as a ZIP file, to start over and for full screen. It no longer has a grey frame, which came from the style of the navigation.
+- Updated dependencies [[`0da3390`](https://github.com/openpatch/hyperbook/commit/0da3390a3d4921497d8c952e061580ef9883247e)]:
+  - @hyperbook/markdown@0.103.2
+
 ## 0.62.1
 
 ### Patch Changes
