@@ -1,5 +1,13 @@
 # hyperbook
 
+## 0.131.1
+
+### Patch Changes
+
+- [`bea221a`](https://github.com/openpatch/hyperbook/commit/bea221a8b69cffe2109fa43783cfc54f3dbb456a) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Pages no longer scroll sideways on phones because of long web addresses, long inline code, wide formulas, embeds with a fixed width, or quiz fields with long answers. The address in the consent box of an embed stays inside the box.
+
+  Codebude 0.4.2: assembler, EV3, Blockflow and Calliope mini are readable in dark mode.
+
 ## 0.131.0
 
 ### Minor Changes
