@@ -117,3 +117,17 @@ code[data-theme*=" "] span {
     transparent
   );
 }
+
+/* Text on a brand-coloured surface. `--color-brand-text` is made for the light
+   `--color-brand`; on the dark one it can be the very same colour, as in a book
+   whose `brandDark` and `brandText` match. The page background always reads. */
+:root .directive-codebude > codebude-ide {
+  --codebude-on-accent: var(--color-background);
+}
+
+:root .directive-tiles .tile.link:hover,
+:root .directive-tiles .tile.link:hover a,
+:root #share-dialog .copy-button,
+:root .user-info button {
+  color: var(--color-background);
+}

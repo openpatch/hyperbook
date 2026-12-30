@@ -108,12 +108,19 @@ hyperbook.bootstrap = (function () {
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
-      const active = document.activeElement;
+      // Elements such as <codebude-ide> have their editor in a shadow root, and
+      // the document only knows the element around it.
+      let active = document.activeElement;
+      while (active?.shadowRoot?.activeElement) {
+        active = active.shadowRoot.activeElement;
+      }
       const tag = active?.tagName;
       if (
         tag === "INPUT" ||
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
+        // a stage or a game, which has the keys while it has the focus
+        tag === "CANVAS" ||
         active?.isContentEditable
       ) {
         return;

@@ -14,6 +14,20 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.131.3
+
+::::tabs
+
+:::tab{title="Fixed :bug:" id="fixed"}
+
+**codebude**: `/` can be typed in the editor again. It opened the search of the book instead.
+
+**markdown**: In dark mode, text on buttons in the brand color can always be read, also if `brandDark` and `brandText` are the same color. This concerns [codebude](/elements/codebude), linked [tiles](/elements/tiles), the button to copy in the share dialog and the account menu.
+
+:::
+
+::::
+
 ## v0.131.2
 
 ::::tabs
