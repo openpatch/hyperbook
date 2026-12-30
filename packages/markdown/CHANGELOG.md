@@ -1,5 +1,11 @@
 # @hyperbook/markdown
 
+## 0.103.4
+
+### Patch Changes
+
+- [`6dc4e27`](https://github.com/openpatch/hyperbook/commit/6dc4e27d5cf1cf5785770d2420a634358243e198) Thanks [@mikebarkmin](https://github.com/mikebarkmin)! - Links, bold text and the icon of an alert can be read in every colour, in light and dark mode. In code, comments of the dark theme and parameters of the light theme have more contrast.
+
 ## 0.103.3
 
 ### Patch Changes
