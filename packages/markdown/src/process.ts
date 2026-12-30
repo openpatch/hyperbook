@@ -77,6 +77,7 @@ import remarkDirectiveKirimoto from "./remarkDirectiveKirimoto";
 import remarkDirectiveBitflow from "./remarkDirectiveBitflow";
 import remarkDock from "./remarkDock";
 import remarkChecklist from "./remarkChecklist";
+import { transformerReadableColors } from "./transformerReadableColors";
 
 export const remark = (
   ctx: HyperbookContext,
@@ -202,6 +203,7 @@ export const process = (md: string | VFile, ctx: HyperbookContext) => {
             ? false
             : ctx.config.elements?.code?.bypassInline,
         transformers: [
+          transformerReadableColors,
           makeTransformerCopyButton(ctx)({
             visibility: "always",
             feedbackDuration: 3_000,

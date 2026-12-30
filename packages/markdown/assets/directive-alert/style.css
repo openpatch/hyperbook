@@ -29,9 +29,12 @@
   border-left-style: solid;
   border-left-width: 0.25rem;
 
+  /* The colour alone is made for the border: as text, yellow or light blue
+     cannot be read. Half of the text's own colour makes it darker on a light
+     page and lighter on a dark one, whatever colour an author has chosen. */
   a,
   strong {
-    color: var(--alert-color);
+    color: color-mix(in srgb, var(--alert-color) 50%, var(--color-text));
   }
 
   :first-child {
@@ -57,7 +60,7 @@
   top: 0.5rem;
   color: #fff;
   content: var(--alert-content);
-  background-color: var(--alert-color);
+  background-color: color-mix(in srgb, var(--alert-color) 60%, black);
 }
 
 .directive-alert.success {

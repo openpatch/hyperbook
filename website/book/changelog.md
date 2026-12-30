@@ -14,6 +14,20 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.131.4
+
+::::tabs
+
+:::tab{title="Fixed :bug:" id="fixed"}
+
+**alert**: Links, bold text and the icon can be read in every color. They are darker on a light page and lighter on a dark one; the border keeps the color as it is.
+
+**code**: Comments in dark mode and parameters in light mode have more contrast. A `theme` of your own is not changed.
+
+:::
+
+::::
+
 ## v0.131.3
 
 ::::tabs
