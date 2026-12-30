@@ -33,6 +33,47 @@
   --codebude-stage-height: var(--codebude-height, 65vh);
 }
 
+/* The buttons in the header of the whole IDE, like Codebude's own there. */
+.directive-codebude .codebude-command {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  cursor: pointer;
+}
+
+.directive-codebude .codebude-command:hover {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.directive-codebude .codebude-command:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.directive-codebude .codebude-command svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (pointer: coarse) {
+  .directive-codebude .codebude-command {
+    width: 40px;
+    height: 44px;
+  }
+}
+
 .directive-codebude > .error {
   margin: 0;
   padding: 16px;
@@ -45,11 +86,11 @@
    box and keep the fixed height; previews size to their result either way, and
    the page layout shows one part at a time. */
 @media screen and (max-width: 792px) {
-  .directive-codebude:not(.preview):not(.page):not(.hb-docked) {
+  .directive-codebude:not(.preview):not(.whole):not(.hb-docked) {
     height: auto;
     min-height: var(--codebude-height, 500px);
   }
-  .directive-codebude:not(.preview):not(.page):not(.hb-docked) > codebude-ide {
+  .directive-codebude:not(.preview):not(.whole):not(.hb-docked) > codebude-ide {
     height: auto;
     --codebude-min-height: var(--codebude-height, 500px);
     --codebude-output-max: none;

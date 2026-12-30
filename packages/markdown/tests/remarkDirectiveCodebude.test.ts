@@ -400,7 +400,8 @@ ${F}
 
   it("shows the whole IDE with layout=page, but not in a preview", async () => {
     const page = await render(`:::codebude{layout="page"}\n${F}python\nx\n${F}\n:::`);
-    expect(page.html).toContain('class="directive-codebude page"');
+    // Not "page": that class is the link of a page in the navigation.
+    expect(page.html).toContain('class="directive-codebude whole"');
     expect(page.html).toContain('data-layout="page"');
     expect(page.html).toContain("--codebude-height: 700px");
     const preview = await render(

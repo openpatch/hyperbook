@@ -99,6 +99,40 @@ hyperbook.codebude = (function () {
   const hasScripts = async (table, id) =>
     !!((await table.get(id)) ?? (await table.get(`${id}-workspace`)));
 
+  /** What the whole IDE leaves to the page around it, by Codebude's command. */
+  const COMMANDS = {
+    open: "M3 19V5h6l2 3h8v3M3 19l3-8h16l-3 8z",
+    export: "M12 4v12M7 11l5 5 5-5M4 20h16",
+    reset: "M4 5v5h5M4.5 10A8 8 0 1 1 4 14",
+    full: "M8 3H3v5M21 8V3h-5M16 21h5v-5M3 16v5h5",
+  };
+
+  /**
+   * In a task these buttons are below the editor; the whole IDE has a place for
+   * them in its header instead, because an app would have menus there.
+   */
+  function addCommands(ide, { files = "", readonly }) {
+    // A ZIP file replaces the project, so readers must be allowed everything.
+    const mayOpen =
+      !readonly &&
+      ["create", "upload", "rename", "delete"].every((action) =>
+        files.split(" ").includes(action),
+      );
+    for (const [name, path] of Object.entries(COMMANDS)) {
+      if (name === "open" && !mayOpen) continue;
+      if (name === "reset" && readonly) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.slot = name === "full" ? "after" : "before";
+      button.className = "codebude-command";
+      button.title = hyperbook.i18n.get(`codebude-${name}`);
+      button.ariaLabel = button.title;
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+      button.addEventListener("click", () => ide.command(name));
+      ide.append(button);
+    }
+  }
+
   /** @param {HTMLElement} elem */
   async function start(elem) {
     const { src, libraries, readonly, mode, autorun, files, layout } =
@@ -124,6 +158,7 @@ hyperbook.codebude = (function () {
     if (elem.dataset.assetLibrary)
       ide.assetLibrary = librariesOf(elem.dataset.assetLibrary);
     if (autorun) ide.setAttribute("autorun", "");
+    if (layout === "page" && mode !== "preview") addCommands(ide, elem.dataset);
     const table = hyperbook.store.db.codebude;
     // Only the result: there is nothing a reader could change or lose.
     if (mode !== "preview")

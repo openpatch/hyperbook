@@ -14,6 +14,18 @@ If you need a new feature, open an [issue](https://github.com/openpatch/hyperboo
 
 :::
 
+## v0.131.2
+
+::::tabs
+
+:::tab{title="Fixed :bug:" id="fixed"}
+
+**codebude**: [The whole IDE](/elements/codebude#the-whole-ide) with `layout="page"` has buttons in its header to open a ZIP file, export the project as one, start over and fill the screen. The grey frame around it is gone.
+
+:::
+
+::::
+
 ## v0.131.1
 
 ::::tabs

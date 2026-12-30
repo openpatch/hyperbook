@@ -490,7 +490,7 @@ export default (ctx: HyperbookContext) => () => {
 
       data.hName = "div";
       data.hProperties = {
-        class: ["directive-codebude", ...(isPreview ? ["preview"] : []), ...(isPage ? ["page"] : [])],
+        class: ["directive-codebude", ...(isPreview ? ["preview"] : []), ...(isPage ? ["whole"] : [])],
         id,
         "data-src": elementAssetUrl(ctx, name, "include/codebude-ide.js"),
         "data-workspace": encodeWorkspace(workspace),
